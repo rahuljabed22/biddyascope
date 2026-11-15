@@ -37,3 +37,27 @@ export function toTelHref(raw?: string | null): string {
   }
   return `tel:${digits}`;
 }
+
+/**
+ * Collect unique, readable contact phone numbers from primary/secondary settings fields.
+ */
+export function getContactPhones(
+  primary?: string | null,
+  secondary?: string | null
+): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+
+  for (const field of [primary, secondary]) {
+    if (!field) continue;
+    for (const part of String(field).split(/[,/|]+/)) {
+      const formatted = formatBdPhoneDisplay(part);
+      if (formatted && !seen.has(formatted)) {
+        seen.add(formatted);
+        out.push(formatted);
+      }
+    }
+  }
+
+  return out;
+}

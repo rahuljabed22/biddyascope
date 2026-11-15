@@ -50,6 +50,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   serviceAreaBn:
     "খুলনা শহর (সোনাডাঙ্গা, বয়রা, নিরালা, খালিশপুর, দৌলতপুর, গল্লামারী ও পার্শ্ববর্তী এলাকা)",
   contactPhone: "01902413185",
+  contactPhoneSecondary: "01613854789",
   whatsappNumber: "8801851911262",
   contactEmail: "admissions@biddyascope.com",
   footerTagline:

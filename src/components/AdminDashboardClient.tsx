@@ -2033,12 +2033,23 @@ function SettingsTab({
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-3 gap-4">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
-          <label className="block text-xs font-bold mb-1">Contact Phone</label>
+          <label className="block text-xs font-bold mb-1">Contact Phone 1</label>
           <input
             value={form.contactPhone}
             onChange={(e) => setForm({ ...form, contactPhone: e.target.value })}
+            className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-bold mb-1">Contact Phone 2</label>
+          <input
+            value={form.contactPhoneSecondary || ""}
+            onChange={(e) =>
+              setForm({ ...form, contactPhoneSecondary: e.target.value })
+            }
+            placeholder="01613854789"
             className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
           />
         </div>

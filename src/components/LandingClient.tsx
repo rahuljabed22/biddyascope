@@ -13,7 +13,6 @@ import {
   Lock,
   MapPin,
   MessageCircle,
-  Phone,
   ShieldCheck,
   Sparkles,
   UserCheck,
@@ -21,13 +20,10 @@ import {
   XCircle,
 } from "lucide-react";
 import type { SiteSettings, Subject } from "@/lib/types";
-import {
-  formatBdPhoneDisplay,
-  toTelHref,
-  toWhatsAppDigits,
-} from "@/lib/contact";
+import { formatBdPhoneDisplay, toWhatsAppDigits } from "@/lib/contact";
 import TutorApplicationForm, { type Lang } from "./TutorApplicationForm";
 import FreeDemoNotice from "./FreeDemoNotice";
+import PhoneLinks from "./PhoneLinks";
 
 interface Props {
   settings: SiteSettings;
@@ -553,16 +549,13 @@ export default function LandingClient({ settings, subjects }: Props) {
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2.5">
-                  <Phone className="w-4 h-4 text-teal-700 shrink-0" />
-                  <a
-                    href={toTelHref(settings.contactPhone)}
-                    className="text-[#0B162C]/85 font-semibold hover:text-teal-800 hover:underline"
-                  >
-                    {isBn ? "কল:" : "Phone:"}{" "}
-                    {formatBdPhoneDisplay(settings.contactPhone)}
-                  </a>
-                </div>
+                <PhoneLinks
+                  primary={settings.contactPhone}
+                  secondary={settings.contactPhoneSecondary}
+                  prefix={isBn ? "কল:" : "Phone:"}
+                  iconClassName="w-4 h-4 text-teal-700 shrink-0"
+                  textClassName="text-[#0B162C]/85 font-semibold"
+                />
                 {toWhatsAppDigits(settings.whatsappNumber) && (
                   <div className="flex items-center gap-2.5">
                     <MessageCircle className="w-4 h-4 text-emerald-700 shrink-0" />
@@ -620,13 +613,12 @@ export default function LandingClient({ settings, subjects }: Props) {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5 text-xs">
-            <a
-              href={toTelHref(settings.contactPhone)}
-              className="inline-flex items-center gap-1.5 font-semibold text-[#0B162C] hover:text-teal-800 hover:underline"
-            >
-              <Phone className="w-3.5 h-3.5 text-teal-700" />
-              <span>{formatBdPhoneDisplay(settings.contactPhone)}</span>
-            </a>
+            <PhoneLinks
+              primary={settings.contactPhone}
+              secondary={settings.contactPhoneSecondary}
+              iconClassName="w-3.5 h-3.5 text-teal-700 shrink-0"
+              textClassName="font-semibold text-[#0B162C]"
+            />
             {toWhatsAppDigits(settings.whatsappNumber) && (
               <a
                 href={`https://wa.me/${toWhatsAppDigits(settings.whatsappNumber)}`}

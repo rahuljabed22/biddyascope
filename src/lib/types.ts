@@ -93,6 +93,7 @@ export interface SiteSettings {
   serviceArea: string;
   serviceAreaBn: string;
   contactPhone: string;
+  contactPhoneSecondary?: string;
   whatsappNumber: string;
   contactEmail: string;
   footerTagline: string;

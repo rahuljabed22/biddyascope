@@ -31,6 +31,7 @@ function resolveUpgradedSettings(existingData: Partial<SiteSettings>): {
   const needsPhoneUpgrade = LEGACY_CONTACT_PHONES.has(
     (existingData.contactPhone || "").trim()
   );
+  const needsSecondaryPhoneInit = existingData.contactPhoneSecondary === undefined;
   const needsWhatsappUpgrade = LEGACY_WHATSAPP_NUMBERS.has(
     (existingData.whatsappNumber || "").trim()
   );
@@ -57,6 +58,9 @@ function resolveUpgradedSettings(existingData: Partial<SiteSettings>): {
   if (needsPhoneUpgrade) {
     base.contactPhone = DEFAULT_SETTINGS.contactPhone;
   }
+  if (needsSecondaryPhoneInit) {
+    base.contactPhoneSecondary = DEFAULT_SETTINGS.contactPhoneSecondary;
+  }
   if (needsWhatsappUpgrade) {
     base.whatsappNumber = DEFAULT_SETTINGS.whatsappNumber;
   }
@@ -70,6 +74,7 @@ function resolveUpgradedSettings(existingData: Partial<SiteSettings>): {
   const changed =
     needsAntiMediaUpgrade ||
     needsPhoneUpgrade ||
+    needsSecondaryPhoneInit ||
     needsWhatsappUpgrade ||
     needsAnnouncementBnUpgrade ||
     needsAnnouncementEnUpgrade;
