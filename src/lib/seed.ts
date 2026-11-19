@@ -10,10 +10,18 @@ export const LEGACY_CONTACT_PHONES = new Set([
   "01700000000",
 ]);
 
+export const LEGACY_SECONDARY_PHONES = new Set([
+  "01613854789",
+  "8801613854789",
+  "+8801613854789",
+]);
+
 export const LEGACY_WHATSAPP_NUMBERS = new Set([
-  "",
   "8801700000000",
   "01700000000",
+  "8801851911262",
+  "01851911262",
+  "+8801851911262",
 ]);
 
 export const LEGACY_ANNOUNCEMENT_EN =
@@ -50,8 +58,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   serviceAreaBn:
     "খুলনা শহর (সোনাডাঙ্গা, বয়রা, নিরালা, খালিশপুর, দৌলতপুর, গল্লামারী ও পার্শ্ববর্তী এলাকা)",
   contactPhone: "01902413185",
-  contactPhoneSecondary: "01613854789",
-  whatsappNumber: "8801851911262",
+  contactPhoneSecondary: "",
+  whatsappNumber: "",
   contactEmail: "admissions@biddyascope.com",
   footerTagline:
     "Our own selective initiative — Verified, experienced HSC Science mentors from KUET & Khulna Medical College.",

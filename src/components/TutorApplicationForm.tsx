@@ -5,15 +5,13 @@ import {
   CheckCircle2,
   ChevronDown,
   Layers,
-  MessageCircle,
   ShieldCheck,
   Sparkles,
   User,
   Users,
 } from "lucide-react";
-import type { SiteSettings, Subject, TutorApplication } from "@/lib/types";
+import type { Subject, TutorApplication } from "@/lib/types";
 import { buildTwoSubjectCombos } from "@/lib/subjects-combo";
-import { toWhatsAppDigits } from "@/lib/contact";
 
 export type Lang = "bn" | "en";
 
@@ -33,14 +31,12 @@ export const KHULNA_AREAS = [
 interface Props {
   lang: Lang;
   subjects: Subject[];
-  settings: SiteSettings;
   preselectedSubjectId?: string;
 }
 
 export default function TutorApplicationForm({
   lang,
   subjects,
-  settings,
   preselectedSubjectId,
 }: Props) {
   const isBn = lang === "bn";
@@ -224,19 +220,6 @@ export default function TutorApplicationForm({
           >
             {isBn ? "আরেকটি আবেদন করুন" : "Submit Another Application"}
           </button>
-          {toWhatsAppDigits(settings.whatsappNumber) && (
-            <a
-              href={`https://wa.me/${toWhatsAppDigits(settings.whatsappNumber)}?text=${encodeURIComponent(
-                `Hello BiddyaScope, I registered (${submittedApp.trackingCode}) for ${submittedApp.subjectName} (${submittedApp.studyMode === "group" ? "2-3 Student Group Batch" : "Solo 1-on-1"}) in ${submittedApp.area}.`
-              )}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>WhatsApp</span>
-            </a>
-          )}
         </div>
       </div>
     );

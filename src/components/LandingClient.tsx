@@ -12,7 +12,6 @@ import {
   Languages,
   Lock,
   MapPin,
-  MessageCircle,
   ShieldCheck,
   Sparkles,
   UserCheck,
@@ -20,7 +19,6 @@ import {
   XCircle,
 } from "lucide-react";
 import type { SiteSettings, Subject } from "@/lib/types";
-import { formatBdPhoneDisplay, toWhatsAppDigits } from "@/lib/contact";
 import TutorApplicationForm, { type Lang } from "./TutorApplicationForm";
 import FreeDemoNotice from "./FreeDemoNotice";
 import PhoneLinks from "./PhoneLinks";
@@ -551,24 +549,10 @@ export default function LandingClient({ settings, subjects }: Props) {
                 </div>
                 <PhoneLinks
                   primary={settings.contactPhone}
-                  secondary={settings.contactPhoneSecondary}
                   prefix={isBn ? "কল:" : "Phone:"}
                   iconClassName="w-4 h-4 text-teal-700 shrink-0"
                   textClassName="text-[#0B162C]/85 font-semibold"
                 />
-                {toWhatsAppDigits(settings.whatsappNumber) && (
-                  <div className="flex items-center gap-2.5">
-                    <MessageCircle className="w-4 h-4 text-emerald-700 shrink-0" />
-                    <a
-                      href={`https://wa.me/${toWhatsAppDigits(settings.whatsappNumber)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[#0B162C]/85 font-semibold hover:text-emerald-800 hover:underline"
-                    >
-                      WhatsApp: {formatBdPhoneDisplay(settings.whatsappNumber)}
-                    </a>
-                  </div>
-                )}
                 <div className="pt-2 border-t border-[#0B162C]/10">
                   <Link
                     href="/apply"
@@ -589,7 +573,6 @@ export default function LandingClient({ settings, subjects }: Props) {
               <TutorApplicationForm
                 lang={lang}
                 subjects={subjects}
-                settings={settings}
                 preselectedSubjectId={preselectedSubjectId}
               />
             </div>
@@ -615,21 +598,9 @@ export default function LandingClient({ settings, subjects }: Props) {
           <div className="flex flex-wrap items-center gap-5 text-xs">
             <PhoneLinks
               primary={settings.contactPhone}
-              secondary={settings.contactPhoneSecondary}
               iconClassName="w-3.5 h-3.5 text-teal-700 shrink-0"
               textClassName="font-semibold text-[#0B162C]"
             />
-            {toWhatsAppDigits(settings.whatsappNumber) && (
-              <a
-                href={`https://wa.me/${toWhatsAppDigits(settings.whatsappNumber)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 font-semibold text-emerald-800 hover:underline"
-              >
-                <MessageCircle className="w-3.5 h-3.5 text-emerald-700" />
-                <span>WhatsApp: {formatBdPhoneDisplay(settings.whatsappNumber)}</span>
-              </a>
-            )}
             <span>{settings.contactEmail}</span>
           </div>
         </div>

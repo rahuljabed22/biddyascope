@@ -19,6 +19,7 @@ import {
   LEGACY_ANNOUNCEMENT_EN,
   LEGACY_ANTI_MEDIA_DESC_BN,
   LEGACY_CONTACT_PHONES,
+  LEGACY_SECONDARY_PHONES,
   LEGACY_WHATSAPP_NUMBERS,
 } from "./seed";
 
@@ -31,8 +32,10 @@ function resolveUpgradedSettings(existingData: Partial<SiteSettings>): {
   const needsPhoneUpgrade = LEGACY_CONTACT_PHONES.has(
     (existingData.contactPhone || "").trim()
   );
-  const needsSecondaryPhoneInit = existingData.contactPhoneSecondary === undefined;
-  const needsWhatsappUpgrade = LEGACY_WHATSAPP_NUMBERS.has(
+  const needsSecondaryPhoneClear =
+    existingData.contactPhoneSecondary === undefined ||
+    LEGACY_SECONDARY_PHONES.has((existingData.contactPhoneSecondary || "").trim());
+  const needsWhatsappClear = LEGACY_WHATSAPP_NUMBERS.has(
     (existingData.whatsappNumber || "").trim()
   );
   const needsAnnouncementBnUpgrade =
@@ -58,11 +61,11 @@ function resolveUpgradedSettings(existingData: Partial<SiteSettings>): {
   if (needsPhoneUpgrade) {
     base.contactPhone = DEFAULT_SETTINGS.contactPhone;
   }
-  if (needsSecondaryPhoneInit) {
-    base.contactPhoneSecondary = DEFAULT_SETTINGS.contactPhoneSecondary;
+  if (needsSecondaryPhoneClear) {
+    base.contactPhoneSecondary = "";
   }
-  if (needsWhatsappUpgrade) {
-    base.whatsappNumber = DEFAULT_SETTINGS.whatsappNumber;
+  if (needsWhatsappClear) {
+    base.whatsappNumber = "";
   }
   if (needsAnnouncementBnUpgrade) {
     base.announcementTextBn = DEFAULT_SETTINGS.announcementTextBn;
@@ -74,8 +77,8 @@ function resolveUpgradedSettings(existingData: Partial<SiteSettings>): {
   const changed =
     needsAntiMediaUpgrade ||
     needsPhoneUpgrade ||
-    needsSecondaryPhoneInit ||
-    needsWhatsappUpgrade ||
+    needsSecondaryPhoneClear ||
+    needsWhatsappClear ||
     needsAnnouncementBnUpgrade ||
     needsAnnouncementEnUpgrade;
   if (changed) {
