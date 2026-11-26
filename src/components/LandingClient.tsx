@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  Award,
   BookOpen,
   CheckCircle2,
   ExternalLink,
@@ -13,7 +12,6 @@ import {
   Lock,
   MapPin,
   ShieldCheck,
-  Sparkles,
   UserCheck,
   Users,
   XCircle,
@@ -57,22 +55,19 @@ export default function LandingClient({ settings, subjects }: Props) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F4] text-[#0B162C]">
+    <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-[#111827]">
       {/* Announcement Bar */}
       {settings.announcementActive && (
-        <div className="bg-[#0B162C] text-amber-100 text-xs sm:text-sm py-2.5 px-4 text-center border-b border-white/10">
-          <div className="max-w-6xl mx-auto flex items-center justify-center gap-2 font-medium">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span>
-              {isBn ? settings.announcementTextBn : settings.announcementText}
-            </span>
+        <div className="bg-[#F5F5F3] text-neutral-800 text-xs sm:text-[13px] py-2.5 px-4 text-center border-b border-neutral-200">
+          <div className="max-w-5xl mx-auto font-medium">
+            {isBn ? settings.announcementTextBn : settings.announcementText}
           </div>
         </div>
       )}
 
       {/* Navbar with Uploaded Logo Only (No 'BiddyaScope' text) */}
-      <header className="sticky top-0 z-40 backdrop-blur-md bg-white/90 border-b border-[#0B162C]/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-neutral-200">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-18 sm:h-20 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center">
             <Image
               src="/logo.png"
@@ -80,21 +75,21 @@ export default function LandingClient({ settings, subjects }: Props) {
               width={636}
               height={488}
               priority
-              className="h-14 sm:h-16 w-auto object-contain"
+              className="h-12 sm:h-14 w-auto object-contain"
             />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-[#0B162C]/80">
-            <a href="#why-us" className="hover:text-teal-800 transition-colors">
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-neutral-700">
+            <a href="#why-us" className="hover:text-[#111827] transition-colors">
               {isBn ? "কেন আমরা ভিন্ন" : "Why Us"}
             </a>
-            <a href="#subjects" className="hover:text-teal-800 transition-colors">
+            <a href="#subjects" className="hover:text-[#111827] transition-colors">
               {isBn ? "সাবজেক্টসমূহ" : "Subjects"}
             </a>
-            <a href="#apply" className="hover:text-teal-800 transition-colors">
+            <a href="#apply" className="hover:text-[#111827] transition-colors">
               {isBn ? "আবেদন ফর্ম" : "Apply Form"}
             </a>
-            <Link href="/apply" className="hover:text-teal-800 transition-colors">
+            <Link href="/apply" className="hover:text-[#111827] transition-colors">
               {isBn ? "রেজিস্ট্রেশন পেজ" : "Direct Form Page"}
             </Link>
           </nav>
@@ -103,16 +98,16 @@ export default function LandingClient({ settings, subjects }: Props) {
             <button
               type="button"
               onClick={() => setLang(isBn ? "en" : "bn")}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#0B162C]/15 bg-[#FAF8F4] text-xs font-semibold hover:bg-[#0B162C]/5 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs font-semibold text-neutral-800 hover:bg-neutral-50 transition-colors cursor-pointer"
               title="Switch Language"
             >
-              <Languages className="w-3.5 h-3.5 text-teal-700" />
+              <Languages className="w-3.5 h-3.5 text-neutral-600" />
               <span>{isBn ? "EN" : "বাংলা"}</span>
             </button>
 
             <Link
               href="/apply"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F766E] text-white text-xs sm:text-sm font-semibold hover:bg-[#0D5E58] transition-colors shadow-sm"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#111827] text-white text-xs sm:text-sm font-semibold hover:bg-neutral-800 transition-colors"
             >
               <span>{isBn ? "টিউটর নিন" : "Apply Now"}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -120,7 +115,7 @@ export default function LandingClient({ settings, subjects }: Props) {
 
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold text-[#0B162C]/65 hover:text-[#0B162C] hover:bg-[#0B162C]/5 transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-neutral-500 hover:text-[#111827] hover:bg-neutral-100 transition-colors"
               title="Admin Panel"
             >
               <Lock className="w-3.5 h-3.5" />
@@ -132,34 +127,26 @@ export default function LandingClient({ settings, subjects }: Props) {
 
       <main className="flex-1">
         {/* HERO SECTION */}
-        <section className="relative overflow-hidden border-b border-[#0B162C]/10">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none opacity-40"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle at 18% 20%, rgba(15, 118, 110, 0.14), transparent 42%), radial-gradient(circle at 85% 15%, rgba(217, 119, 6, 0.12), transparent 38%)",
-            }}
-          />
-          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid lg:grid-cols-12 gap-10 items-center">
+        <section className="bg-white border-b border-neutral-200">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-900/10 border border-teal-800/20 text-teal-900 text-xs font-bold tracking-wide">
-                <ShieldCheck className="w-4 h-4 text-teal-700" />
+              <div className="inline-flex items-center gap-2 border border-neutral-300 bg-[#FAFAF8] px-3 py-1 rounded-md text-xs font-semibold text-neutral-700 tracking-wide">
+                <ShieldCheck className="w-3.5 h-3.5 text-neutral-700" />
                 <span>{isBn ? settings.heroBadgeBn : settings.heroBadge}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.18] text-[#0B162C]">
+              <h1 className="text-3xl sm:text-[42px] font-extrabold tracking-tight leading-[1.22] text-[#111827]">
                 {isBn ? settings.heroTitleBn : settings.heroTitle}
               </h1>
 
-              <p className="text-base sm:text-lg text-[#0B162C]/75 leading-relaxed max-w-2xl">
+              <p className="text-[15px] sm:text-base text-neutral-700 leading-[1.8] max-w-2xl">
                 {isBn ? settings.heroSubtitleBn : settings.heroSubtitle}
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href="/apply"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#0B162C] text-white font-bold text-sm sm:text-base hover:bg-teal-900 transition-all shadow-lg shadow-[#0B162C]/15"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#111827] text-white font-semibold text-sm sm:text-base hover:bg-neutral-800 transition-colors"
                 >
                   <span>
                     {isBn
@@ -170,7 +157,7 @@ export default function LandingClient({ settings, subjects }: Props) {
                 </Link>
                 <a
                   href="#why-us"
-                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white border border-[#0B162C]/15 font-bold text-sm sm:text-base hover:border-teal-700/40 hover:bg-teal-50/40 transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-lg bg-white border border-neutral-300 text-[#111827] font-semibold text-sm sm:text-base hover:bg-neutral-50 transition-colors"
                 >
                   <span>
                     {isBn ? "কেন আমরা মিডিয়া নই" : "Why Not a Tuition Media"}
@@ -179,35 +166,35 @@ export default function LandingClient({ settings, subjects }: Props) {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 max-w-2xl">
-                <div className="rounded-xl bg-white/90 border border-[#0B162C]/10 p-3.5">
-                  <div className="text-xs text-[#0B162C]/60 font-semibold">
+                <div className="rounded-lg bg-[#FAFAF8] border border-neutral-200 p-3.5">
+                  <div className="text-xs text-neutral-500 font-medium">
                     {isBn ? "টিউটর সার্কল" : "Trusted Circle"}
                   </div>
-                  <div className="text-sm sm:text-base font-extrabold text-teal-900 mt-0.5">
+                  <div className="text-sm sm:text-[15px] font-bold text-[#111827] mt-0.5">
                     KUET & KMC
                   </div>
                 </div>
-                <div className="rounded-xl bg-white/90 border border-[#0B162C]/10 p-3.5">
-                  <div className="text-xs text-[#0B162C]/60 font-semibold">
+                <div className="rounded-lg bg-[#FAFAF8] border border-neutral-200 p-3.5">
+                  <div className="text-xs text-neutral-500 font-medium">
                     {isBn ? "ক্লাস ফোকাস" : "Focus Only"}
                   </div>
-                  <div className="text-sm sm:text-base font-extrabold text-[#0B162C] mt-0.5">
+                  <div className="text-sm sm:text-[15px] font-bold text-[#111827] mt-0.5">
                     HSC Science
                   </div>
                 </div>
-                <div className="rounded-xl bg-white/90 border border-[#0B162C]/10 p-3.5">
-                  <div className="text-xs text-[#0B162C]/60 font-semibold">
+                <div className="rounded-lg bg-[#FAFAF8] border border-neutral-200 p-3.5">
+                  <div className="text-xs text-neutral-500 font-medium">
                     {isBn ? "পড়ার ধরন" : "Study Format"}
                   </div>
-                  <div className="text-sm sm:text-base font-extrabold text-amber-800 mt-0.5">
+                  <div className="text-sm sm:text-[15px] font-bold text-[#111827] mt-0.5">
                     {isBn ? "একা / ২–৩ জন" : "Solo / 2–3 Group"}
                   </div>
                 </div>
-                <div className="rounded-xl bg-emerald-50/90 border border-emerald-300/70 p-3.5">
-                  <div className="text-xs text-emerald-900/70 font-semibold">
+                <div className="rounded-lg bg-[#FAFAF8] border border-neutral-200 p-3.5">
+                  <div className="text-xs text-neutral-500 font-medium">
                     {isBn ? "ডেমো ক্লাস" : "Demo Classes"}
                   </div>
-                  <div className="text-sm sm:text-base font-extrabold text-emerald-800 mt-0.5">
+                  <div className="text-sm sm:text-[15px] font-bold text-[#111827] mt-0.5">
                     {isBn ? "২টি ক্লাস ফ্রি" : "2 Free Demos"}
                   </div>
                 </div>
@@ -216,33 +203,30 @@ export default function LandingClient({ settings, subjects }: Props) {
 
             {/* Right Selective Verification Card */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl bg-white text-[#0B162C] p-6 sm:p-8 shadow-xl shadow-[#0B162C]/5 border border-[#0B162C]/10 relative overflow-hidden">
-                <div className="flex items-center justify-between border-b border-[#0B162C]/10 pb-4 mb-5">
-                  <div>
-                    <span className="text-[11px] uppercase tracking-widest text-amber-700 font-bold">
-                      {isBn ? "আমাদের নিজস্ব উদ্যোগ" : "Our Own Effort"}
-                    </span>
-                    <h2 className="text-lg font-extrabold mt-0.5">
-                      {isBn
-                        ? "টিউটর সিলেকশনের ৪টি মূলনীতি"
-                        : "4 Pillars of Our Selective Model"}
-                    </h2>
-                  </div>
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
-                    <Award className="w-5 h-5 text-amber-700" />
-                  </div>
+              <div className="rounded-xl bg-[#FAFAF8] text-[#111827] p-6 sm:p-7 border border-neutral-200">
+                <div className="border-b border-neutral-200 pb-4 mb-5">
+                  <span className="text-[11px] uppercase tracking-widest text-neutral-500 font-semibold">
+                    {isBn ? "আমাদের নিজস্ব উদ্যোগ" : "Our Own Effort"}
+                  </span>
+                  <h2 className="text-lg font-bold text-[#111827] mt-0.5">
+                    {isBn
+                      ? "টিউটর সিলেকশনের ৪টি মূলনীতি"
+                      : "4 Pillars of Our Selective Model"}
+                  </h2>
                 </div>
 
                 <ul className="space-y-4 text-sm">
                   <li className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
+                    <span className="font-mono-code text-xs font-semibold text-neutral-500 pt-0.5 shrink-0">
+                      01
+                    </span>
                     <div>
-                      <p className="font-bold">
+                      <p className="font-bold text-[#111827]">
                         {isBn
                           ? "নিজেদের বন্ধু ও ছোট ভাই-বোনদের প্রচেষ্টা"
                           : "Built With Trusted Friends & Juniors"}
                       </p>
-                      <p className="text-[#0B162C]/70 text-xs mt-0.5">
+                      <p className="text-neutral-600 text-xs sm:text-[13px] leading-[1.7] mt-1">
                         {isBn
                           ? "বাইরের অচেনা কাউকে নয়—আমাদের নিজের পরিচিত KUET ও খুলনা মেডিকেলের (৩য় ও ৪র্থ বর্ষ) সার্কল থেকেই টিচার নেওয়া হয়।"
                           : "No random outsiders—only trusted friends and juniors from KUET & Khulna Medical (3rd & 4th Year)."}
@@ -250,14 +234,16 @@ export default function LandingClient({ settings, subjects }: Props) {
                     </div>
                   </li>
                   <li className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
+                    <span className="font-mono-code text-xs font-semibold text-neutral-500 pt-0.5 shrink-0">
+                      02
+                    </span>
                     <div>
-                      <p className="font-bold">
+                      <p className="font-bold text-[#111827]">
                         {isBn
                           ? "অন্যান্য মিডিয়ার মতো কমিশনভিত্তিক নয়"
                           : "Zero Tuition-Media Commission"}
                       </p>
-                      <p className="text-[#0B162C]/70 text-xs mt-0.5">
+                      <p className="text-neutral-600 text-xs sm:text-[13px] leading-[1.7] mt-1">
                         {isBn
                           ? "গতানুগতিক টিউশন মিডিয়াগুলো যেভাবে কমিশনের জন্য কাজ করে, আমরা একদমই সেরকম নই—আমরা সম্পূর্ণ আলাদা।"
                           : "We completely reject commission-chasing media models and focus strictly on student outcomes."}
@@ -265,14 +251,16 @@ export default function LandingClient({ settings, subjects }: Props) {
                     </div>
                   </li>
                   <li className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
+                    <span className="font-mono-code text-xs font-semibold text-neutral-500 pt-0.5 shrink-0">
+                      03
+                    </span>
                     <div>
-                      <p className="font-bold">
+                      <p className="font-bold text-[#111827]">
                         {isBn
                           ? "দীর্ঘদিনের অভিজ্ঞ ও শুধুই HSC টিউটর"
                           : "Long-Experienced HSC-Only Mentors"}
                       </p>
-                      <p className="text-[#0B162C]/70 text-xs mt-0.5">
+                      <p className="text-neutral-600 text-xs sm:text-[13px] leading-[1.7] mt-1">
                         {isBn
                           ? "যারা অনেকদিন ধরে পড়াচ্ছেন এবং শুধুমাত্র HSC Science পড়ান, কেবল তাদেরকেই বাছাই করে বাসায় পাঠানো হয়।"
                           : "Every teacher has multi-year experience and teaches exclusively HSC Science."}
@@ -280,14 +268,16 @@ export default function LandingClient({ settings, subjects }: Props) {
                     </div>
                   </li>
                   <li className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
+                    <span className="font-mono-code text-xs font-semibold text-neutral-500 pt-0.5 shrink-0">
+                      04
+                    </span>
                     <div>
-                      <p className="font-bold">
+                      <p className="font-bold text-[#111827]">
                         {isBn
                           ? "বাসায় একেবারেই ভেরিফায়েড ও সিলেক্টিভ টিচার"
                           : "Verified Selective Home Delivery"}
                       </p>
-                      <p className="text-[#0B162C]/70 text-xs mt-0.5">
+                      <p className="text-neutral-600 text-xs sm:text-[13px] leading-[1.7] mt-1">
                         {isBn
                           ? "১টি বা ২টি সাবজেক্ট এবং একা কিংবা ২–৩ জনের গ্রুপে পড়ার সুযোগ—সরাসরি ভেরিফায়েড মেন্টর।"
                           : "1 or 2 subjects, solo or 2–3 student batch matching—always verified before visiting."}
@@ -303,16 +293,16 @@ export default function LandingClient({ settings, subjects }: Props) {
         {/* ANTI-TUITION-MEDIA COMPARISON */}
         <section
           id="why-us"
-          className="py-16 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6"
+          className="py-16 sm:py-20 max-w-5xl mx-auto px-4 sm:px-6"
         >
           <div className="max-w-3xl mx-auto text-center space-y-3 mb-12">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-teal-800 bg-teal-900/10 px-3 py-1 rounded-full">
+            <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
               {isBn ? "আমাদের দর্শন ও প্রচেষ্টা" : "Our Philosophy"}
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
               {isBn ? settings.antiMediaTitleBn : settings.antiMediaTitle}
             </h2>
-            <p className="text-sm sm:text-base text-[#0B162C]/75 leading-relaxed">
+            <p className="text-sm sm:text-base text-neutral-700 leading-[1.8]">
               {isBn
                 ? settings.antiMediaDescriptionBn
                 : settings.antiMediaDescription}
@@ -321,25 +311,25 @@ export default function LandingClient({ settings, subjects }: Props) {
 
           <div className="grid md:grid-cols-2 gap-6">
             {/* Conventional Tuition Media */}
-            <div className="rounded-2xl bg-white border border-rose-200 p-6 sm:p-8 shadow-sm">
+            <div className="rounded-xl bg-[#F5F5F3] border border-neutral-200 p-6 sm:p-7">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                  <XCircle className="w-6 h-6" />
+                <div className="w-9 h-9 rounded-lg bg-white border border-neutral-200 text-neutral-500 flex items-center justify-center shrink-0">
+                  <XCircle className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-rose-950">
+                  <h3 className="font-bold text-lg text-neutral-800">
                     {isBn
                       ? "অন্যান্য গতানুগতিক টিউশন মিডিয়া"
                       : "Conventional Tuition Media"}
                   </h3>
-                  <p className="text-xs text-rose-700/80">
+                  <p className="text-xs text-neutral-500">
                     {isBn ? "যা আমরা একদমই নই" : "What we completely reject"}
                   </p>
                 </div>
               </div>
-              <ul className="space-y-3 text-sm text-[#0B162C]/75">
+              <ul className="space-y-3 text-sm text-neutral-600 leading-[1.7]">
                 <li className="flex items-start gap-2.5">
-                  <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                  <XCircle className="w-4 h-4 text-neutral-400 shrink-0 mt-1" />
                   <span>
                     {isBn
                       ? "কমিশনভিত্তিক ব্যবসা—কমিশন পেলেই যাকে-তাকে যাচাই ছাড়াই বাসায় পাঠিয়ে দেয়।"
@@ -347,7 +337,7 @@ export default function LandingClient({ settings, subjects }: Props) {
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                  <XCircle className="w-4 h-4 text-neutral-400 shrink-0 mt-1" />
                   <span>
                     {isBn
                       ? "অনেকদিন পড়ানোর বাস্তব অভিজ্ঞতা আছে কি না বা শুধু HSC পড়ায় কি না তা দেখে না।"
@@ -355,7 +345,7 @@ export default function LandingClient({ settings, subjects }: Props) {
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <XCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                  <XCircle className="w-4 h-4 text-neutral-400 shrink-0 mt-1" />
                   <span>
                     {isBn
                       ? "টিউশন মিলিয়ে দেওয়ার পর শিক্ষার্থী বা অভিভাবকের সাথে কোনো দায়বদ্ধতা থাকে না।"
@@ -366,27 +356,27 @@ export default function LandingClient({ settings, subjects }: Props) {
             </div>
 
             {/* Our Own Selective Effort */}
-            <div className="rounded-2xl bg-white border-2 border-teal-700/30 p-6 sm:p-8 shadow-md">
+            <div className="rounded-xl bg-white border border-neutral-300 border-t-2 border-t-[#111827] p-6 sm:p-7">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-800 flex items-center justify-center">
-                  <UserCheck className="w-6 h-6" />
+                <div className="w-9 h-9 rounded-lg bg-[#FAFAF8] border border-neutral-200 text-[#111827] flex items-center justify-center shrink-0">
+                  <UserCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-[#0B162C]">
+                  <h3 className="font-bold text-lg text-[#111827]">
                     {isBn
                       ? "আমাদের নিজস্ব সিলেক্টিভ প্রচেষ্টা"
                       : "Our Selective Mentor Standard"}
                   </h3>
-                  <p className="text-xs text-teal-800 font-semibold">
+                  <p className="text-xs text-neutral-600 font-medium">
                     {isBn
                       ? "সম্পূর্ণ আলাদা, স্বচ্ছ ও ভেরিফায়েড সিস্টেম"
                       : "Completely different, verified & personal"}
                   </p>
                 </div>
               </div>
-              <ul className="space-y-3 text-sm text-[#0B162C]/85">
+              <ul className="space-y-3 text-sm text-neutral-800 leading-[1.7]">
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#111827] shrink-0 mt-1" />
                   <span>
                     {isBn
                       ? "এটা আমাদের নিজেদেরই উদ্যোগ—নিজেদের পরিচিত বন্ধু ও ছোট ভাই-বোনদের (KUET ও খুলনা মেডিকেল) মধ্য থেকেই সিলেক্টিভ টিচার বাছাই।"
@@ -394,7 +384,7 @@ export default function LandingClient({ settings, subjects }: Props) {
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#111827] shrink-0 mt-1" />
                   <span>
                     {isBn
                       ? "কেবল যারা অনেকদিন ধরে পড়াচ্ছেন, অভিজ্ঞ এবং শুধুমাত্র HSC-ই পড়ান—শুধু তাদেরকেই রাখা হয়।"
@@ -402,7 +392,7 @@ export default function LandingClient({ settings, subjects }: Props) {
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#111827] shrink-0 mt-1" />
                   <span>
                     {isBn
                       ? "স্টুডেন্টের বাসায় একেবারেই ভেরিফায়েড টিচার পাঠানো হয়—একা অথবা ২–৩ জনের গ্রুপে পড়ার পূর্ণ সুবিধা।"
@@ -410,8 +400,8 @@ export default function LandingClient({ settings, subjects }: Props) {
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                  <span className="font-semibold text-emerald-950">
+                  <CheckCircle2 className="w-4 h-4 text-[#111827] shrink-0 mt-1" />
+                  <span className="font-semibold text-[#111827]">
                     {isBn
                       ? "শুরুতেই ২টি ডেমো ক্লাস সম্পূর্ণ ফ্রি—ক্লাস ভালো লাগলে তবেই নিয়মিত টিউশন কনফার্ম করবেন।"
                       : "First 2 demo classes are completely free—confirm regular tuition only after you are fully satisfied."}
@@ -425,26 +415,26 @@ export default function LandingClient({ settings, subjects }: Props) {
         {/* SUBJECTS SECTION */}
         <section
           id="subjects"
-          className="py-16 bg-white border-y border-[#0B162C]/10"
+          className="py-16 bg-white border-y border-neutral-200"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <div>
-                <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-amber-800 bg-amber-100 px-3 py-1 rounded-full">
+                <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
                   HSC Science Only
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2">
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827] mt-2">
                   {isBn
                     ? "বর্তমানে যেসব সাবজেক্টে হোম টিউটর দেওয়া হচ্ছে"
                     : "Active HSC Science Subjects"}
                 </h2>
-                <p className="text-sm text-[#0B162C]/70 mt-1">
+                <p className="text-sm text-neutral-600 mt-1.5 leading-[1.7]">
                   {isBn
                     ? "যেকোনো ১টি সাবজেক্ট অথবা নিচের ফরম থেকে ২টি সাবজেক্টের সেরা কম্বো বেছে নিয়ে আবেদন করুন।"
                     : "Choose a single subject below or pick a best 2-subject combination in the form."}
                 </p>
               </div>
-              <div className="text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-3 py-2 rounded-xl">
+              <div className="text-xs font-medium text-neutral-600 bg-[#F5F5F3] border border-neutral-200 px-3 py-1.5 rounded-lg shrink-0">
                 {isBn
                   ? `মোট সক্রিয় সাবজেক্ট: ${subjects.length}টি`
                   : `${subjects.length} Active Subjects`}
@@ -455,21 +445,19 @@ export default function LandingClient({ settings, subjects }: Props) {
               {subjects.map((subj) => (
                 <div
                   key={subj.id}
-                  className="group rounded-2xl bg-[#FAF8F4] border border-[#0B162C]/10 p-6 flex flex-col justify-between hover:border-teal-700/40 hover:shadow-lg transition-all"
+                  className="rounded-xl bg-[#FAFAF8] border border-neutral-200 p-5 sm:p-6 flex flex-col justify-between hover:border-neutral-400 transition-colors"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <span className="w-10 h-10 rounded-xl bg-[#0B162C] text-amber-300 flex items-center justify-center group-hover:bg-teal-800 transition-colors">
-                        <BookOpen className="w-5 h-5" />
-                      </span>
-                      <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white border border-[#0B162C]/10 text-[#0B162C]/70">
+                      <BookOpen className="w-5 h-5 text-neutral-700" />
+                      <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white border border-neutral-200 text-neutral-500">
                         {subj.level}
                       </span>
                     </div>
-                    <h3 className="text-lg font-extrabold text-[#0B162C]">
+                    <h3 className="text-lg font-bold text-[#111827]">
                       {isBn ? subj.nameBn || subj.name : subj.name}
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#0B162C]/70 mt-2 leading-relaxed">
+                    <p className="text-xs sm:text-[13px] text-neutral-600 mt-2 leading-[1.7]">
                       {isBn
                         ? subj.descriptionBn || subj.description
                         : subj.description}
@@ -479,7 +467,7 @@ export default function LandingClient({ settings, subjects }: Props) {
                   <button
                     type="button"
                     onClick={() => handleSelectSubjectAndScroll(subj.id)}
-                    className="mt-5 w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-white border border-[#0B162C]/15 text-xs font-bold text-[#0B162C] group-hover:bg-[#0F766E] group-hover:text-white group-hover:border-[#0F766E] transition-colors cursor-pointer"
+                    className="mt-5 w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg bg-white border border-neutral-300 text-xs font-semibold text-[#111827] hover:bg-[#111827] hover:text-white hover:border-[#111827] transition-colors cursor-pointer"
                   >
                     <span>
                       {isBn
@@ -494,38 +482,38 @@ export default function LandingClient({ settings, subjects }: Props) {
           </div>
         </section>
 
-        {/* LIGHT THEME STUDENT APPLICATION SECTION ABOVE FOOTER */}
+        {/* CLASSIC LIGHT APPLICATION SECTION ABOVE FOOTER */}
         <section
           id="apply"
-          className="py-16 sm:py-20 bg-gradient-to-b from-[#FAF8F4] to-white text-[#0B162C] border-t border-[#0B162C]/10"
+          className="py-16 sm:py-20 bg-[#FAFAF8] text-[#111827]"
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-start">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-5">
-              <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-teal-900 bg-teal-900/10 border border-teal-800/20 px-3 py-1 rounded-full">
+              <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
                 {isBn ? "হোম টিউটর রেজিস্ট্রেশন" : "Student Registration"}
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-[1.3] text-[#111827]">
                 {isBn
                   ? "বাসায় ভেরিফায়েড ও সিলেক্টিভ হোম টিউটরের জন্য আবেদন করুন"
                   : "Request a Verified, Selective Home Tutor"}
               </h2>
-              <p className="text-sm sm:text-base text-[#0B162C]/75 leading-relaxed">
+              <p className="text-sm sm:text-[15px] text-neutral-700 leading-[1.8]">
                 {isBn
                   ? "অন্য টিউশন মিডিয়ার মতো কমিশনভিত্তিক কোনো ব্যবস্থা নয়—নিজেদের পরিচিত অভিজ্ঞ বন্ধু ও ছোট ভাই-বোনদের (KUET ও খুলনা মেডিকেল) মধ্য থেকে শুধুমাত্র HSC-তে দক্ষ মেন্টরকেই আপনার বাসায় পাঠানো হয়।"
                   : "No commission-based tuition media shortcuts—we match you with a long-experienced, verified HSC Science mentor from our own KUET & Khulna Medical circle."}
               </p>
 
               {/* Group Batch Policy Highlight */}
-              <div className="rounded-2xl bg-amber-50 border border-amber-300/80 p-4 space-y-2 shadow-sm">
-                <div className="flex items-center gap-2 text-amber-950 text-xs font-extrabold uppercase tracking-wider">
-                  <Users className="w-4 h-4 text-amber-700" />
+              <div className="rounded-xl bg-white border border-neutral-200 p-4 sm:p-5 space-y-1.5">
+                <div className="flex items-center gap-2 text-[#111827] text-xs sm:text-sm font-bold">
+                  <Users className="w-4 h-4 text-neutral-700" />
                   <span>
                     {isBn
                       ? "২–৩ জনের ছোট গ্রুপ ব্যাচ সুবিধা"
                       : "2–3 Student Group Batch Policy"}
                   </span>
                 </div>
-                <p className="text-xs text-amber-950/85 leading-relaxed">
+                <p className="text-xs sm:text-[13px] text-neutral-700 leading-[1.7]">
                   {isBn
                     ? "আপনি যদি ২–৩ জনের সাথে একসাথে পড়তে চান, সমস্যা নেই! আপাতত রেজিস্ট্রেশন করে রাখুন। আপনার এলাকায় আরও কেউ একই সাবজেক্টে রেজিস্ট্রেশন করলে আমরা আপনাদের একসাথে ম্যাচ করানোর চেষ্টা করব। ব্যাচ অ্যাপ্রুভ হলেই একসাথে পড়তে পারবেন।"
                     : "Want to study with 2–3 students? Register now! When other students in your area apply for the same subject, we'll match you together and start once the batch is approved."}
@@ -535,14 +523,14 @@ export default function LandingClient({ settings, subjects }: Props) {
               {/* 2 Free Demo Classes Highlight */}
               <FreeDemoNotice isBn={isBn} />
 
-              <div className="rounded-2xl bg-white border border-[#0B162C]/10 p-5 space-y-3 text-sm shadow-sm">
+              <div className="rounded-xl bg-white border border-neutral-200 p-5 space-y-3 text-sm">
                 <div className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-neutral-600 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold block text-[#0B162C]">
+                    <span className="font-bold block text-[#111827]">
                       {isBn ? "সার্ভিস এরিয়া" : "Service Coverage"}
                     </span>
-                    <span className="text-[#0B162C]/70 text-xs">
+                    <span className="text-neutral-600 text-xs sm:text-[13px] leading-[1.7]">
                       {isBn ? settings.serviceAreaBn : settings.serviceArea}
                     </span>
                   </div>
@@ -550,13 +538,13 @@ export default function LandingClient({ settings, subjects }: Props) {
                 <PhoneLinks
                   primary={settings.contactPhone}
                   prefix={isBn ? "কল:" : "Phone:"}
-                  iconClassName="w-4 h-4 text-teal-700 shrink-0"
-                  textClassName="text-[#0B162C]/85 font-semibold"
+                  iconClassName="w-4 h-4 text-neutral-600 shrink-0"
+                  textClassName="text-neutral-800 font-semibold"
                 />
-                <div className="pt-2 border-t border-[#0B162C]/10">
+                <div className="pt-2 border-t border-neutral-200">
                   <Link
                     href="/apply"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-800 hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827] hover:underline"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>
@@ -580,9 +568,9 @@ export default function LandingClient({ settings, subjects }: Props) {
         </section>
       </main>
 
-      {/* CLEAN LIGHT FOOTER WITH LOGO (NO 'BiddyaScope' text) */}
-      <footer className="bg-white text-[#0B162C]/75 py-10 border-t border-[#0B162C]/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      {/* CLEAN CLASSIC FOOTER WITH LOGO (NO 'BiddyaScope' text) */}
+      <footer className="bg-white text-neutral-600 py-10 border-t border-neutral-200">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-2">
             <Image
               src="/logo.png"
@@ -591,15 +579,15 @@ export default function LandingClient({ settings, subjects }: Props) {
               height={488}
               className="h-12 w-auto object-contain"
             />
-            <p className="text-xs max-w-md text-[#0B162C]/65">
+            <p className="text-xs max-w-md text-neutral-600 leading-[1.6]">
               {isBn ? settings.footerTaglineBn : settings.footerTagline}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5 text-xs">
             <PhoneLinks
               primary={settings.contactPhone}
-              iconClassName="w-3.5 h-3.5 text-teal-700 shrink-0"
-              textClassName="font-semibold text-[#0B162C]"
+              iconClassName="w-3.5 h-3.5 text-neutral-600 shrink-0"
+              textClassName="font-semibold text-[#111827]"
             />
             <span>{settings.contactEmail}</span>
           </div>

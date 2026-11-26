@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Layers,
   ShieldCheck,
-  Sparkles,
   User,
   Users,
 } from "lucide-react";
@@ -145,17 +144,17 @@ export default function TutorApplicationForm({
 
   if (submittedApp) {
     return (
-      <div className="rounded-2xl bg-white text-[#0B162C] p-7 sm:p-9 shadow-2xl space-y-5 border border-[#0B162C]/10">
-        <div className="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center">
-          <CheckCircle2 className="w-7 h-7" />
+      <div className="rounded-xl bg-white text-[#111827] p-6 sm:p-8 border border-neutral-200 space-y-5">
+        <div className="w-11 h-11 rounded-full bg-neutral-100 border border-neutral-200 text-[#111827] flex items-center justify-center">
+          <CheckCircle2 className="w-6 h-6" />
         </div>
         <div>
-          <h3 className="text-2xl font-extrabold">
+          <h3 className="text-2xl font-bold">
             {isBn
               ? "আপনার রেজিস্ট্রেশন সফলভাবে সম্পন্ন হয়েছে!"
               : "Registration Submitted Successfully!"}
           </h3>
-          <p className="text-sm text-[#0B162C]/70 mt-1">
+          <p className="text-sm text-neutral-600 mt-1.5 leading-[1.7]">
             {submittedApp.studyMode === "group"
               ? isBn
                 ? "আপনার ২–৩ জনের গ্রুপ ব্যাচ আবেদনটি জমা হয়েছে। একই এলাকায় আরও শিক্ষার্থী মিললে বা আপনার গ্রুপ কনফার্ম হলে আমরা দ্রুত যোগাযোগ করে ব্যাচ অ্যাপ্রুভ করব।"
@@ -166,35 +165,35 @@ export default function TutorApplicationForm({
           </p>
         </div>
 
-        <div className="rounded-xl bg-[#FAF8F4] border border-[#0B162C]/10 p-4 space-y-2 text-sm">
+        <div className="rounded-lg bg-[#FAFAF8] border border-neutral-200 p-4 space-y-2 text-sm">
           <div className="flex justify-between gap-3">
-            <span className="text-[#0B162C]/60">
+            <span className="text-neutral-500">
               {isBn ? "ট্র্যাকিং কোড:" : "Tracking Code:"}
             </span>
-            <span className="font-mono-code font-bold text-teal-800">
+            <span className="font-mono-code font-bold text-[#111827]">
               {submittedApp.trackingCode}
             </span>
           </div>
           <div className="flex justify-between gap-3">
-            <span className="text-[#0B162C]/60">
+            <span className="text-neutral-500">
               {isBn ? "শিক্ষার্থী:" : "Student:"}
             </span>
-            <span className="font-bold">{submittedApp.studentName}</span>
+            <span className="font-semibold">{submittedApp.studentName}</span>
           </div>
           <div className="flex justify-between gap-3">
-            <span className="text-[#0B162C]/60">
+            <span className="text-neutral-500">
               {isBn ? "সাবজেক্ট:" : "Subject(s):"}
             </span>
-            <span className="font-bold text-right">
+            <span className="font-semibold text-right">
               {submittedApp.subjectName} ({submittedApp.subjectCount}{" "}
               {isBn ? "টি" : submittedApp.subjectCount === 2 ? "Subjects" : "Subject"})
             </span>
           </div>
           <div className="flex justify-between gap-3">
-            <span className="text-[#0B162C]/60">
+            <span className="text-neutral-500">
               {isBn ? "পড়ার ধরন:" : "Study Format:"}
             </span>
-            <span className="font-bold">
+            <span className="font-semibold">
               {submittedApp.studyMode === "group"
                 ? isBn
                   ? "২–৩ জনের গ্রুপ ব্যাচ"
@@ -205,10 +204,10 @@ export default function TutorApplicationForm({
             </span>
           </div>
           <div className="flex justify-between gap-3">
-            <span className="text-[#0B162C]/60">
+            <span className="text-neutral-500">
               {isBn ? "এলাকা:" : "Area:"}
             </span>
-            <span className="font-bold">{submittedApp.area}</span>
+            <span className="font-semibold">{submittedApp.area}</span>
           </div>
         </div>
 
@@ -216,7 +215,7 @@ export default function TutorApplicationForm({
           <button
             type="button"
             onClick={() => setSubmittedApp(null)}
-            className="px-5 py-2.5 rounded-xl bg-[#0B162C] text-white text-sm font-bold hover:bg-teal-900 transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-lg bg-[#111827] text-white text-sm font-semibold hover:bg-neutral-800 transition-colors cursor-pointer"
           >
             {isBn ? "আরেকটি আবেদন করুন" : "Submit Another Application"}
           </button>
@@ -225,28 +224,32 @@ export default function TutorApplicationForm({
     );
   }
 
+  const inputClass =
+    "w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-neutral-400 focus:outline-none focus:border-[#111827] focus:ring-1 focus:ring-[#111827]";
+  const selectClass =
+    "w-full appearance-none rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-[#111827] focus:outline-none focus:border-[#111827] focus:ring-1 focus:ring-[#111827] cursor-pointer";
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl bg-white text-[#0B162C] p-6 sm:p-8 shadow-lg shadow-[#0B162C]/5 space-y-5 border border-[#0B162C]/10"
+      className="rounded-xl bg-white text-[#111827] p-5 sm:p-8 border border-neutral-200 space-y-6"
     >
       {/* TRUST & PERSONAL INITIATIVE BANNER INSIDE FORM */}
-      <div className="rounded-xl bg-teal-50/70 border border-teal-700/20 p-4 space-y-2">
+      <div className="rounded-lg bg-[#F5F5F3] border border-neutral-200 border-l-2 border-l-[#111827] p-4 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-teal-900 font-extrabold text-xs sm:text-sm">
-            <ShieldCheck className="w-4 h-4 text-teal-700 shrink-0" />
+          <div className="flex items-center gap-2 text-[#111827] font-bold text-xs sm:text-sm">
+            <ShieldCheck className="w-4 h-4 text-neutral-700 shrink-0" />
             <span>
               {isBn
                 ? "কমিশনভিত্তিক টিউশন মিডিয়া নয় — সম্পূর্ণ ভেরিফায়েড ও সিলেক্টিভ হোম টিউটর"
                 : "Not a Commission-Based Tuition Media — Verified Selective Tutors Only"}
             </span>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-900">
-            <Sparkles className="w-3 h-3 text-emerald-700" />
-            <span>{isBn ? "২টি ডেমো ক্লাস ফ্রি" : "2 Free Demo Classes"}</span>
+          <span className="inline-flex items-center rounded-md bg-white border border-neutral-300 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-800">
+            {isBn ? "২টি ডেমো ক্লাস ফ্রি" : "2 Free Demo Classes"}
           </span>
         </div>
-        <p className="text-[11px] sm:text-xs text-[#0B162C]/75 leading-relaxed">
+        <p className="text-xs text-neutral-700 leading-[1.7]">
           {isBn
             ? "এটি আমাদের নিজেদের একটি উদ্যোগ—নিজেদের বন্ধু ও ছোট ভাই-বোনদের সার্কল (KUET ও খুলনা মেডিকেল) থেকে কেবল যারা দীর্ঘদিন ধরে অভিজ্ঞ এবং শুধুমাত্র HSC Science পড়ান, কেবল তাদেরকেই সরাসরি আপনার বাসায় পাঠানো হয়। শুরুতেই ২টি ডেমো ক্লাস একদম ফ্রি পাবেন।"
             : "This is our own personal effort—selecting strictly from our trusted circle of friends and juniors (KUET & Khulna Medical) who have years of experience teaching exclusively HSC Science. Your first 2 demo classes are completely free."}
@@ -254,10 +257,10 @@ export default function TutorApplicationForm({
       </div>
 
       {/* STEP 1: SUBJECT COUNT & SUBJECT/COMBO SELECTION */}
-      <div className="rounded-xl bg-[#FAF8F4] border border-[#0B162C]/10 p-4 space-y-3.5">
+      <div className="rounded-lg bg-[#FAFAF8] border border-neutral-200 p-4 space-y-3.5">
         <div>
-          <label className="flex items-center gap-1.5 text-xs font-extrabold text-[#0B162C] mb-2">
-            <Layers className="w-3.5 h-3.5 text-teal-700" />
+          <label className="flex items-center gap-1.5 text-xs font-bold text-[#111827] mb-2">
+            <Layers className="w-3.5 h-3.5 text-neutral-600" />
             <span>
               {isBn
                 ? "১. কয়টি সাবজেক্ট পড়তে চান? *"
@@ -268,10 +271,10 @@ export default function TutorApplicationForm({
             <button
               type="button"
               onClick={() => setSubjectCount(1)}
-              className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+              className={`py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                 subjectCount === 1
-                  ? "bg-[#0B162C] text-white border-[#0B162C] shadow-sm"
-                  : "bg-white text-[#0B162C]/80 border-[#0B162C]/15 hover:border-teal-700/40"
+                  ? "bg-[#111827] text-white border-[#111827]"
+                  : "bg-white text-neutral-700 border-neutral-300 hover:border-neutral-500"
               }`}
             >
               {isBn ? "১টি সাবজেক্ট (Single)" : "1 Subject (Single)"}
@@ -280,10 +283,10 @@ export default function TutorApplicationForm({
               type="button"
               onClick={() => setSubjectCount(2)}
               disabled={combos.length === 0}
-              className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer disabled:opacity-50 ${
+              className={`py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
                 subjectCount === 2
-                  ? "bg-[#0F766E] text-white border-[#0F766E] shadow-sm"
-                  : "bg-white text-[#0B162C]/80 border-[#0B162C]/15 hover:border-teal-700/40"
+                  ? "bg-[#111827] text-white border-[#111827]"
+                  : "bg-white text-neutral-700 border-neutral-300 hover:border-neutral-500"
               }`}
             >
               {isBn ? "২টি সাবজেক্ট (Combo)" : "2 Subjects (Best Combo)"}
@@ -292,7 +295,7 @@ export default function TutorApplicationForm({
         </div>
 
         <div>
-          <label className="block text-xs font-bold mb-1.5">
+          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
             {subjectCount === 2
               ? isBn
                 ? "২. সেরা ২-সাবজেক্ট কম্বিনেশন নির্বাচন করুন (HSC Science) *"
@@ -308,7 +311,7 @@ export default function TutorApplicationForm({
                 required
                 value={singleSubjectId}
                 onChange={(e) => setSingleSubjectId(e.target.value)}
-                className="w-full appearance-none rounded-xl border-2 border-teal-700/30 bg-white px-3.5 py-2.5 pr-9 text-sm font-bold text-[#0B162C] focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer"
+                className={`${selectClass} font-semibold`}
               >
                 {subjects.length === 0 && (
                   <option value="">No active subjects</option>
@@ -321,7 +324,7 @@ export default function TutorApplicationForm({
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-4 h-4 text-teal-800 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           ) : (
             <div className="relative">
@@ -329,7 +332,7 @@ export default function TutorApplicationForm({
                 required
                 value={comboId}
                 onChange={(e) => setComboId(e.target.value)}
-                className="w-full appearance-none rounded-xl border-2 border-teal-700/30 bg-white px-3.5 py-2.5 pr-9 text-sm font-bold text-[#0B162C] focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer"
+                className={`${selectClass} font-semibold`}
               >
                 {combos.map((combo) => (
                   <option key={combo.id} value={combo.id}>
@@ -337,16 +340,16 @@ export default function TutorApplicationForm({
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-4 h-4 text-teal-800 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           )}
         </div>
       </div>
 
       {/* STEP 2: SOLO VS 2-3 STUDENT GROUP BATCH */}
-      <div className="rounded-xl bg-amber-50/70 border border-amber-300/70 p-4 space-y-3">
+      <div className="rounded-lg bg-[#FAFAF8] border border-neutral-200 p-4 space-y-3">
         <div>
-          <label className="block text-xs font-extrabold text-[#0B162C] mb-2">
+          <label className="block text-xs font-bold text-[#111827] mb-2">
             {isBn
               ? "৩. কীভাবে পড়তে চান? (একা নাকি ২–৩ জনের ছোট ব্যাচ) *"
               : "3. Study Format (Solo or 2–3 Student Group) *"}
@@ -355,10 +358,10 @@ export default function TutorApplicationForm({
             <button
               type="button"
               onClick={() => setStudyMode("solo")}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                 studyMode === "solo"
-                  ? "bg-[#0B162C] text-white border-[#0B162C] shadow-sm"
-                  : "bg-white text-[#0B162C]/80 border-[#0B162C]/15 hover:border-amber-500"
+                  ? "bg-[#111827] text-white border-[#111827]"
+                  : "bg-white text-neutral-700 border-neutral-300 hover:border-neutral-500"
               }`}
             >
               <User className="w-4 h-4" />
@@ -367,10 +370,10 @@ export default function TutorApplicationForm({
             <button
               type="button"
               onClick={() => setStudyMode("group")}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                 studyMode === "group"
-                  ? "bg-amber-700 text-white border-amber-700 shadow-sm"
-                  : "bg-white text-[#0B162C]/80 border-[#0B162C]/15 hover:border-amber-500"
+                  ? "bg-[#111827] text-white border-[#111827]"
+                  : "bg-white text-neutral-700 border-neutral-300 hover:border-neutral-500"
               }`}
             >
               <Users className="w-4 h-4" />
@@ -385,14 +388,14 @@ export default function TutorApplicationForm({
 
         {studyMode === "group" && (
           <div>
-            <label className="block text-xs font-bold mb-1 text-amber-950">
+            <label className="block text-xs font-semibold mb-1 text-neutral-800">
               {isBn ? "গ্রুপের অবস্থা নির্বাচন করুন" : "Group Status"}
             </label>
             <div className="relative">
               <select
                 value={groupPreference}
                 onChange={(e) => setGroupPreference(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-amber-400 bg-white px-3.5 py-2 pr-9 text-xs font-semibold text-[#0B162C] focus:outline-none focus:ring-2 focus:ring-amber-600 cursor-pointer"
+                className="w-full appearance-none rounded-lg border border-neutral-300 bg-white px-3.5 py-2 pr-9 text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#111827] focus:ring-1 focus:ring-[#111827] cursor-pointer"
               >
                 <option value="Need matching with 1-2 other students in my area">
                   {isBn
@@ -410,13 +413,12 @@ export default function TutorApplicationForm({
                     : "We already have a 3-student group ready"}
                 </option>
               </select>
-              <ChevronDown className="w-4 h-4 text-amber-800 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
         )}
 
-        <div className="flex items-start gap-2 text-[11px] sm:text-xs text-amber-950/90 leading-relaxed bg-white/80 rounded-lg p-2.5 border border-amber-200">
-          <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+        <div className="rounded-lg bg-white border border-neutral-200 p-3 text-xs text-neutral-700 leading-[1.7]">
           <p>
             {isBn
               ? "২–৩ জন একসাথে পড়তে চাইলে কোনো সমস্যা নেই—আপাতত রেজিস্ট্রেশন করে রাখুন। আপনার এলাকায় একই সাবজেক্টে আরও কেউ আবেদন করলে আমরা আপনাদেরকে একসাথে ম্যাচ করানোর চেষ্টা করব। ব্যাচ অ্যাপ্রুভ হলেই আপনারা ২–৩ জন একসাথে পড়তে পারবেন।"
@@ -428,7 +430,7 @@ export default function TutorApplicationForm({
       {/* STUDENT DETAILS */}
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold mb-1.5">
+          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
             {isBn ? "শিক্ষার্থীর নাম *" : "Student Name *"}
           </label>
           <input
@@ -437,11 +439,11 @@ export default function TutorApplicationForm({
             value={studentName}
             onChange={(e) => setStudentName(e.target.value)}
             placeholder={isBn ? "যেমন: সাদমান সাকিব" : "e.g., Sadman Sakib"}
-            className="w-full rounded-xl border border-[#0B162C]/15 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+            className={inputClass}
           />
         </div>
         <div>
-          <label className="block text-xs font-bold mb-1.5">
+          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
             {isBn ? "মোবাইল নম্বর *" : "Phone Number *"}
           </label>
           <input
@@ -450,14 +452,14 @@ export default function TutorApplicationForm({
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="017XXXXXXXX"
-            className="w-full rounded-xl border border-[#0B162C]/15 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+            className={inputClass}
           />
         </div>
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold mb-1.5">
+          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
             {isBn ? "অভিভাবকের নম্বর (ঐচ্ছিক)" : "Guardian Phone (Optional)"}
           </label>
           <input
@@ -465,11 +467,11 @@ export default function TutorApplicationForm({
             value={guardianPhone}
             onChange={(e) => setGuardianPhone(e.target.value)}
             placeholder="018XXXXXXXX"
-            className="w-full rounded-xl border border-[#0B162C]/15 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+            className={inputClass}
           />
         </div>
         <div>
-          <label className="block text-xs font-bold mb-1.5">
+          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
             {isBn ? "কলেজের নাম" : "College Name"}
           </label>
           <input
@@ -481,21 +483,21 @@ export default function TutorApplicationForm({
                 ? "যেমন: সরকারি বিএল / এমএম সিটি কলেজ"
                 : "e.g., Govt. MM City College"
             }
-            className="w-full rounded-xl border border-[#0B162C]/15 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+            className={inputClass}
           />
         </div>
       </div>
 
       <div className="grid sm:grid-cols-3 gap-4">
         <div>
-          <label className="block text-xs font-bold mb-1.5">
+          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
             {isBn ? "শ্রেণি / ব্যাচ *" : "HSC Batch *"}
           </label>
           <div className="relative">
             <select
               value={hscBatch}
               onChange={(e) => setHscBatch(e.target.value)}
-              className="w-full appearance-none rounded-xl border border-[#0B162C]/15 bg-white px-3.5 py-2.5 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer"
+              className={selectClass}
             >
               <option value="HSC 1st Year">
                 {isBn ? "HSC ১ম বর্ষ" : "HSC 1st Year"}
@@ -507,19 +509,19 @@ export default function TutorApplicationForm({
                 {isBn ? "HSC পরীক্ষার্থী" : "HSC Candidate"}
               </option>
             </select>
-            <ChevronDown className="w-4 h-4 text-[#0B162C]/50 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold mb-1.5">
+          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
             {isBn ? "এলাকা (খুলনা) *" : "Area / Location *"}
           </label>
           <div className="relative">
             <select
               value={area}
               onChange={(e) => setArea(e.target.value)}
-              className="w-full appearance-none rounded-xl border border-[#0B162C]/15 bg-white px-3.5 py-2.5 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer"
+              className={selectClass}
             >
               {KHULNA_AREAS.map((a) => (
                 <option key={a} value={a}>
@@ -527,19 +529,19 @@ export default function TutorApplicationForm({
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-4 h-4 text-[#0B162C]/50 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold mb-1.5">
+          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
             {isBn ? "সপ্তাহে কত দিন?" : "Days / Week"}
           </label>
           <div className="relative">
             <select
               value={daysPerWeek}
               onChange={(e) => setDaysPerWeek(Number(e.target.value))}
-              className="w-full appearance-none rounded-xl border border-[#0B162C]/15 bg-white px-3.5 py-2.5 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer"
+              className={selectClass}
             >
               {[2, 3, 4, 5, 6].map((d) => (
                 <option key={d} value={d}>
@@ -547,14 +549,14 @@ export default function TutorApplicationForm({
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-4 h-4 text-[#0B162C]/50 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold mb-1.5">
+          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
             {isBn ? "পূর্ণ ঠিকানা" : "Detailed Address"}
           </label>
           <input
@@ -562,18 +564,18 @@ export default function TutorApplicationForm({
             value={fullAddress}
             onChange={(e) => setFullAddress(e.target.value)}
             placeholder={isBn ? "বাসা/রোড নম্বর..." : "House / Road details..."}
-            className="w-full rounded-xl border border-[#0B162C]/15 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+            className={inputClass}
           />
         </div>
         <div>
-          <label className="block text-xs font-bold mb-1.5">
+          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
             {isBn ? "টিউটর পছন্দ" : "Mentor Preference"}
           </label>
           <div className="relative">
             <select
               value={tutorGenderPref}
               onChange={(e) => setTutorGenderPref(e.target.value)}
-              className="w-full appearance-none rounded-xl border border-[#0B162C]/15 bg-white px-3.5 py-2.5 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer"
+              className={selectClass}
             >
               <option value="Any">
                 {isBn ? "যেকোনো (KUET / KMC)" : "Any (KUET / KMC)"}
@@ -591,13 +593,13 @@ export default function TutorApplicationForm({
                 {isBn ? "মহিলা টিউটর" : "Female Tutor"}
               </option>
             </select>
-            <ChevronDown className="w-4 h-4 text-[#0B162C]/50 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
       </div>
 
       <div>
-        <label className="block text-xs font-bold mb-1.5">
+        <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
           {isBn
             ? "পছন্দের সময় / বিশেষ নোট (ঐচ্ছিক)"
             : "Preferred Time & Notes (Optional)"}
@@ -611,12 +613,12 @@ export default function TutorApplicationForm({
               ? "যেমন: বিকাল ৫টার পর, অথবা নির্দিষ্ট কোন অধ্যায়ে দুর্বলতা..."
               : "e.g., After 5 PM, need focus on Organic Chemistry or Calculus..."
           }
-          className="w-full rounded-xl border border-[#0B162C]/15 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+          className="w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-neutral-400 focus:outline-none focus:border-[#111827] focus:ring-1 focus:ring-[#111827]"
         />
       </div>
 
       {errorMsg && (
-        <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+        <div className="rounded-lg bg-neutral-50 border border-red-300 px-3.5 py-2.5 text-xs font-medium text-red-700">
           {errorMsg}
         </div>
       )}
@@ -624,7 +626,7 @@ export default function TutorApplicationForm({
       <button
         type="submit"
         disabled={submitting || subjects.length === 0}
-        className="w-full py-3.5 px-6 rounded-xl bg-[#0F766E] text-white font-bold text-sm sm:text-base hover:bg-[#0D5E58] disabled:opacity-60 transition-all shadow-lg shadow-teal-900/15 cursor-pointer"
+        className="w-full py-3.5 px-6 rounded-lg bg-[#111827] text-white font-semibold text-sm sm:text-base hover:bg-neutral-800 disabled:opacity-60 transition-colors cursor-pointer"
       >
         {submitting
           ? isBn
@@ -639,7 +641,7 @@ export default function TutorApplicationForm({
           : "Submit Home Tutor Application"}
       </button>
 
-      <p className="text-center text-xs font-semibold text-emerald-800">
+      <p className="text-center text-xs font-medium text-neutral-600">
         {isBn
           ? "✓ আবেদনের পর শুরুতেই ২টি ডেমো ক্লাস সম্পূর্ণ ফ্রি — কোনো অগ্রিম ফি নেই।"
           : "✓ First 2 demo classes are completely free — no upfront fee."}

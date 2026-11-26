@@ -61,7 +61,7 @@ export default function RootLayout({
       lang="bn"
       className={`${jakarta.variable} ${hind.variable} ${mono.variable}`}
     >
-      <body className="min-h-screen antialiased selection:bg-teal-700 selection:text-white">
+      <body className="min-h-screen antialiased selection:bg-[#111827] selection:text-white">
         {children}
       </body>
     </html>

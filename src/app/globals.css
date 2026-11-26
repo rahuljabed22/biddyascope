@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --bg-ivory: #faf8f4;
-  --ink-navy: #0b162c;
-  --emerald-accent: #0f766e;
-  --gold-accent: #b45309;
+  --bg-paper: #fafaf8;
+  --surface-white: #ffffff;
+  --surface-muted: #f5f5f3;
+  --ink-primary: #111827;
+  --ink-body: #374151;
+  --border-subtle: #e5e5e2;
 }
 
 html {
@@ -12,8 +14,9 @@ html {
 }
 
 body {
-  background-color: var(--bg-ivory);
-  color: var(--ink-navy);
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  line-height: 1.65;
   font-family: var(--font-jakarta), var(--font-hind), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }

@@ -19,8 +19,8 @@ export default function PhoneLinks({
   primary,
   secondary,
   prefix,
-  iconClassName = "w-4 h-4 text-teal-700 shrink-0",
-  textClassName = "text-[#0B162C]/85 font-semibold",
+  iconClassName = "w-4 h-4 text-neutral-600 shrink-0",
+  textClassName = "text-neutral-800 font-semibold",
 }: Props) {
   const phones = getContactPhones(primary, secondary);
   if (phones.length === 0) return null;
@@ -31,10 +31,10 @@ export default function PhoneLinks({
       {prefix && <span className={textClassName}>{prefix}</span>}
       {phones.map((num, idx) => (
         <React.Fragment key={num}>
-          {idx > 0 && <span className="text-[#0B162C]/35">/</span>}
+          {idx > 0 && <span className="text-neutral-300">/</span>}
           <a
             href={toTelHref(num)}
-            className={`${textClassName} hover:text-teal-800 hover:underline`}
+            className={`${textClassName} hover:text-[#111827] hover:underline`}
           >
             {num}
           </a>
