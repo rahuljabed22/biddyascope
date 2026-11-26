@@ -1,14 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  CheckCircle2,
-  ChevronDown,
-  Layers,
-  ShieldCheck,
-  User,
-  Users,
-} from "lucide-react";
+import { CheckCircle2, ChevronDown } from "lucide-react";
 import type { Subject, TutorApplication } from "@/lib/types";
 import { buildTwoSubjectCombos } from "@/lib/subjects-combo";
 
@@ -224,6 +217,7 @@ export default function TutorApplicationForm({
     );
   }
 
+  const labelClass = "block text-xs font-semibold text-neutral-700 mb-1.5";
   const inputClass =
     "w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-neutral-400 focus:outline-none focus:border-[#111827] focus:ring-1 focus:ring-[#111827]";
   const selectClass =
@@ -232,86 +226,62 @@ export default function TutorApplicationForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-xl bg-white text-[#111827] p-5 sm:p-8 border border-neutral-200 space-y-6"
+      className="rounded-xl bg-white text-[#111827] p-5 sm:p-8 border border-neutral-200 space-y-5"
     >
-      {/* TRUST & PERSONAL INITIATIVE BANNER INSIDE FORM */}
-      <div className="rounded-lg bg-[#F5F5F3] border border-neutral-200 border-l-2 border-l-[#111827] p-4 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-[#111827] font-bold text-xs sm:text-sm">
-            <ShieldCheck className="w-4 h-4 text-neutral-700 shrink-0" />
-            <span>
-              {isBn
-                ? "কমিশনভিত্তিক টিউশন মিডিয়া নয় — সম্পূর্ণ ভেরিফায়েড ও সিলেক্টিভ হোম টিউটর"
-                : "Not a Commission-Based Tuition Media — Verified Selective Tutors Only"}
-            </span>
-          </div>
-          <span className="inline-flex items-center rounded-md bg-white border border-neutral-300 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-800">
-            {isBn ? "২টি ডেমো ক্লাস ফ্রি" : "2 Free Demo Classes"}
-          </span>
-        </div>
-        <p className="text-xs text-neutral-700 leading-[1.7]">
+      {/* Classic Form Header */}
+      <div className="border-b border-neutral-200 pb-4">
+        <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[#111827]">
+          {isBn ? "হোম টিউটর রেজিস্ট্রেশন ফর্ম" : "Home Tutor Registration Form"}
+        </h2>
+        <p className="text-xs sm:text-[13px] text-neutral-500 mt-1">
           {isBn
-            ? "এটি আমাদের নিজেদের একটি উদ্যোগ—নিজেদের বন্ধু ও ছোট ভাই-বোনদের সার্কল (KUET ও খুলনা মেডিকেল) থেকে কেবল যারা দীর্ঘদিন ধরে অভিজ্ঞ এবং শুধুমাত্র HSC Science পড়ান, কেবল তাদেরকেই সরাসরি আপনার বাসায় পাঠানো হয়। শুরুতেই ২টি ডেমো ক্লাস একদম ফ্রি পাবেন।"
-            : "This is our own personal effort—selecting strictly from our trusted circle of friends and juniors (KUET & Khulna Medical) who have years of experience teaching exclusively HSC Science. Your first 2 demo classes are completely free."}
+            ? "নিচের তথ্যগুলো পূরণ করে জমা দিন — শুরুতেই ২টি ডেমো ক্লাস ফ্রি।"
+            : "Fill out the details below — first 2 demo classes are free."}
         </p>
       </div>
 
-      {/* STEP 1: SUBJECT COUNT & SUBJECT/COMBO SELECTION */}
-      <div className="rounded-lg bg-[#FAFAF8] border border-neutral-200 p-4 space-y-3.5">
+      {/* Row 1: Subject Count & Subject/Combo Selection */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="flex items-center gap-1.5 text-xs font-bold text-[#111827] mb-2">
-            <Layers className="w-3.5 h-3.5 text-neutral-600" />
-            <span>
-              {isBn
-                ? "১. কয়টি সাবজেক্ট পড়তে চান? *"
-                : "1. How many subjects do you want to study? *"}
-            </span>
+          <label className={labelClass}>
+            {isBn ? "কয়টি সাবজেক্ট পড়তে চান? *" : "Number of Subjects *"}
           </label>
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => setSubjectCount(1)}
-              className={`py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                subjectCount === 1
-                  ? "bg-[#111827] text-white border-[#111827]"
-                  : "bg-white text-neutral-700 border-neutral-300 hover:border-neutral-500"
-              }`}
+          <div className="relative">
+            <select
+              value={subjectCount}
+              onChange={(e) =>
+                setSubjectCount(Number(e.target.value) === 2 ? 2 : 1)
+              }
+              className={selectClass}
             >
-              {isBn ? "১টি সাবজেক্ট (Single)" : "1 Subject (Single)"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubjectCount(2)}
-              disabled={combos.length === 0}
-              className={`py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
-                subjectCount === 2
-                  ? "bg-[#111827] text-white border-[#111827]"
-                  : "bg-white text-neutral-700 border-neutral-300 hover:border-neutral-500"
-              }`}
-            >
-              {isBn ? "২টি সাবজেক্ট (Combo)" : "2 Subjects (Best Combo)"}
-            </button>
+              <option value={1}>
+                {isBn ? "১টি সাবজেক্ট" : "1 Subject"}
+              </option>
+              <option value={2} disabled={combos.length === 0}>
+                {isBn ? "২টি সাবজেক্ট (কম্বো)" : "2 Subjects (Combo)"}
+              </option>
+            </select>
+            <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
+          <label className={labelClass}>
             {subjectCount === 2
               ? isBn
-                ? "২. সেরা ২-সাবজেক্ট কম্বিনেশন নির্বাচন করুন (HSC Science) *"
-                : "2. Select Best 2-Subject Combination (HSC Science) *"
+                ? "২-সাবজেক্ট কম্বিনেশন *"
+                : "2-Subject Combination *"
               : isBn
-              ? "২. সাবজেক্ট নির্বাচন করুন (HSC Science) *"
-              : "2. Select Subject (HSC Science) *"}
+              ? "সাবজেক্ট নির্বাচন করুন *"
+              : "Select Subject *"}
           </label>
-
           {subjectCount === 1 ? (
             <div className="relative">
               <select
                 required
                 value={singleSubjectId}
                 onChange={(e) => setSingleSubjectId(e.target.value)}
-                className={`${selectClass} font-semibold`}
+                className={selectClass}
               >
                 {subjects.length === 0 && (
                   <option value="">No active subjects</option>
@@ -332,7 +302,7 @@ export default function TutorApplicationForm({
                 required
                 value={comboId}
                 onChange={(e) => setComboId(e.target.value)}
-                className={`${selectClass} font-semibold`}
+                className={selectClass}
               >
                 {combos.map((combo) => (
                   <option key={combo.id} value={combo.id}>
@@ -346,91 +316,86 @@ export default function TutorApplicationForm({
         </div>
       </div>
 
-      {/* STEP 2: SOLO VS 2-3 STUDENT GROUP BATCH */}
-      <div className="rounded-lg bg-[#FAFAF8] border border-neutral-200 p-4 space-y-3">
-        <div>
-          <label className="block text-xs font-bold text-[#111827] mb-2">
-            {isBn
-              ? "৩. কীভাবে পড়তে চান? (একা নাকি ২–৩ জনের ছোট ব্যাচ) *"
-              : "3. Study Format (Solo or 2–3 Student Group) *"}
-          </label>
-          <div className="grid sm:grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => setStudyMode("solo")}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                studyMode === "solo"
-                  ? "bg-[#111827] text-white border-[#111827]"
-                  : "bg-white text-neutral-700 border-neutral-300 hover:border-neutral-500"
-              }`}
-            >
-              <User className="w-4 h-4" />
-              <span>{isBn ? "একা পড়ব (Solo 1-on-1)" : "Solo (1-on-1 Tutor)"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setStudyMode("group")}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                studyMode === "group"
-                  ? "bg-[#111827] text-white border-[#111827]"
-                  : "bg-white text-neutral-700 border-neutral-300 hover:border-neutral-500"
-              }`}
-            >
-              <Users className="w-4 h-4" />
-              <span>
-                {isBn
-                  ? "২–৩ জন একসাথে পড়ব (Group)"
-                  : "2–3 Students Group Batch"}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {studyMode === "group" && (
+      {/* Row 2: Study Format (Solo vs 2-3 Group Batch) */}
+      <div className="space-y-1.5">
+        <div
+          className={
+            studyMode === "group"
+              ? "grid grid-cols-1 sm:grid-cols-2 gap-4"
+              : ""
+          }
+        >
           <div>
-            <label className="block text-xs font-semibold mb-1 text-neutral-800">
-              {isBn ? "গ্রুপের অবস্থা নির্বাচন করুন" : "Group Status"}
+            <label className={labelClass}>
+              {isBn
+                ? "পড়ার ধরন (একা নাকি ২–৩ জনের ব্যাচ) *"
+                : "Study Format *"}
             </label>
             <div className="relative">
               <select
-                value={groupPreference}
-                onChange={(e) => setGroupPreference(e.target.value)}
-                className="w-full appearance-none rounded-lg border border-neutral-300 bg-white px-3.5 py-2 pr-9 text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#111827] focus:ring-1 focus:ring-[#111827] cursor-pointer"
+                value={studyMode}
+                onChange={(e) =>
+                  setStudyMode(e.target.value === "group" ? "group" : "solo")
+                }
+                className={selectClass}
               >
-                <option value="Need matching with 1-2 other students in my area">
-                  {isBn
-                    ? "আমি একা রেজিস্ট্রেশন করছি — এলাকার অন্য ২–১ জনের সাথে ম্যাচ করে দিন"
-                    : "Registering solo — match me with 1–2 students in my area"}
+                <option value="solo">
+                  {isBn ? "একা পড়ব (Solo 1-on-1)" : "Solo (1-on-1 Tutor)"}
                 </option>
-                <option value="Already have 2 students (open to 3rd)">
+                <option value="group">
                   {isBn
-                    ? "আমরা ২ জন বন্ধু আছি (দরকার হলে ৩য় জন ম্যাচ করা যাবে)"
-                    : "We are 2 friends (open to adding a 3rd student)"}
-                </option>
-                <option value="Already have 3 students ready">
-                  {isBn
-                    ? "আমরা ৩ জন বন্ধু একসাথে রেডি আছি"
-                    : "We already have a 3-student group ready"}
+                    ? "২–৩ জন একসাথে পড়ব (গ্রুপ ব্যাচ)"
+                    : "2–3 Students Group Batch"}
                 </option>
               </select>
               <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
-        )}
 
-        <div className="rounded-lg bg-white border border-neutral-200 p-3 text-xs text-neutral-700 leading-[1.7]">
-          <p>
-            {isBn
-              ? "২–৩ জন একসাথে পড়তে চাইলে কোনো সমস্যা নেই—আপাতত রেজিস্ট্রেশন করে রাখুন। আপনার এলাকায় একই সাবজেক্টে আরও কেউ আবেদন করলে আমরা আপনাদেরকে একসাথে ম্যাচ করানোর চেষ্টা করব। ব্যাচ অ্যাপ্রুভ হলেই আপনারা ২–৩ জন একসাথে পড়তে পারবেন।"
-              : "Want to study with 2–3 students? Go ahead and register now! When other students in your area apply for the same subject, we will match you together. Once the batch is approved, you can study together."}
-          </p>
+          {studyMode === "group" && (
+            <div>
+              <label className={labelClass}>
+                {isBn ? "গ্রুপের অবস্থা" : "Group Status"}
+              </label>
+              <div className="relative">
+                <select
+                  value={groupPreference}
+                  onChange={(e) => setGroupPreference(e.target.value)}
+                  className={selectClass}
+                >
+                  <option value="Need matching with 1-2 other students in my area">
+                    {isBn
+                      ? "আমি একা রেজিস্ট্রেশন করছি — এলাকার অন্য ২–১ জনের সাথে ম্যাচ করে দিন"
+                      : "Registering solo — match me with 1–2 students in my area"}
+                  </option>
+                  <option value="Already have 2 students (open to 3rd)">
+                    {isBn
+                      ? "আমরা ২ জন বন্ধু আছি (দরকার হলে ৩য় জন ম্যাচ করা যাবে)"
+                      : "We are 2 friends (open to adding a 3rd student)"}
+                  </option>
+                  <option value="Already have 3 students ready">
+                    {isBn
+                      ? "আমরা ৩ জন বন্ধু একসাথে রেডি আছি"
+                      : "We already have a 3-student group ready"}
+                  </option>
+                </select>
+                <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+          )}
         </div>
+
+        <p className="text-xs text-neutral-500 leading-[1.65]">
+          {isBn
+            ? "২–৩ জন একসাথে পড়তে চাইলে আপাতত রেজিস্ট্রেশন করে রাখুন—একই এলাকায় আরও শিক্ষার্থী মিললে ম্যাচ করে ব্যাচ অ্যাপ্রুভ করা হবে।"
+            : "Want a 2–3 student group? Register now—when peers in your area apply for the same subject, we will match and approve your batch."}
+        </p>
       </div>
 
-      {/* STUDENT DETAILS */}
-      <div className="grid sm:grid-cols-2 gap-4">
+      {/* Row 3: Student Name & Phone */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
+          <label className={labelClass}>
             {isBn ? "শিক্ষার্থীর নাম *" : "Student Name *"}
           </label>
           <input
@@ -443,7 +408,7 @@ export default function TutorApplicationForm({
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
+          <label className={labelClass}>
             {isBn ? "মোবাইল নম্বর *" : "Phone Number *"}
           </label>
           <input
@@ -457,9 +422,10 @@ export default function TutorApplicationForm({
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-4">
+      {/* Row 4: Guardian Phone & College */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
+          <label className={labelClass}>
             {isBn ? "অভিভাবকের নম্বর (ঐচ্ছিক)" : "Guardian Phone (Optional)"}
           </label>
           <input
@@ -471,7 +437,7 @@ export default function TutorApplicationForm({
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
+          <label className={labelClass}>
             {isBn ? "কলেজের নাম" : "College Name"}
           </label>
           <input
@@ -488,9 +454,10 @@ export default function TutorApplicationForm({
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-3 gap-4">
+      {/* Row 5: HSC Batch & Area */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
+          <label className={labelClass}>
             {isBn ? "শ্রেণি / ব্যাচ *" : "HSC Batch *"}
           </label>
           <div className="relative">
@@ -514,7 +481,7 @@ export default function TutorApplicationForm({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
+          <label className={labelClass}>
             {isBn ? "এলাকা (খুলনা) *" : "Area / Location *"}
           </label>
           <div className="relative">
@@ -532,9 +499,12 @@ export default function TutorApplicationForm({
             <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
+      </div>
 
+      {/* Row 6: Days/Week & Mentor Preference */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
+          <label className={labelClass}>
             {isBn ? "সপ্তাহে কত দিন?" : "Days / Week"}
           </label>
           <div className="relative">
@@ -552,23 +522,9 @@ export default function TutorApplicationForm({
             <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
-      </div>
 
-      <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
-            {isBn ? "পূর্ণ ঠিকানা" : "Detailed Address"}
-          </label>
-          <input
-            type="text"
-            value={fullAddress}
-            onChange={(e) => setFullAddress(e.target.value)}
-            placeholder={isBn ? "বাসা/রোড নম্বর..." : "House / Road details..."}
-            className={inputClass}
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
+          <label className={labelClass}>
             {isBn ? "টিউটর পছন্দ" : "Mentor Preference"}
           </label>
           <div className="relative">
@@ -598,8 +554,23 @@ export default function TutorApplicationForm({
         </div>
       </div>
 
+      {/* Row 7: Detailed Address */}
       <div>
-        <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
+        <label className={labelClass}>
+          {isBn ? "পূর্ণ ঠিকানা" : "Detailed Address"}
+        </label>
+        <input
+          type="text"
+          value={fullAddress}
+          onChange={(e) => setFullAddress(e.target.value)}
+          placeholder={isBn ? "বাসা/রোড নম্বর..." : "House / Road details..."}
+          className={inputClass}
+        />
+      </div>
+
+      {/* Row 8: Preferred Time & Notes */}
+      <div>
+        <label className={labelClass}>
           {isBn
             ? "পছন্দের সময় / বিশেষ নোট (ঐচ্ছিক)"
             : "Preferred Time & Notes (Optional)"}
@@ -641,10 +612,10 @@ export default function TutorApplicationForm({
           : "Submit Home Tutor Application"}
       </button>
 
-      <p className="text-center text-xs font-medium text-neutral-600">
+      <p className="text-center text-xs font-medium text-neutral-500">
         {isBn
-          ? "✓ আবেদনের পর শুরুতেই ২টি ডেমো ক্লাস সম্পূর্ণ ফ্রি — কোনো অগ্রিম ফি নেই।"
-          : "✓ First 2 demo classes are completely free — no upfront fee."}
+          ? "আবেদনের পর শুরুতেই ২টি ডেমো ক্লাস সম্পূর্ণ ফ্রি — কোনো অগ্রিম ফি নেই।"
+          : "First 2 demo classes are completely free — no upfront fee."}
       </p>
     </form>
   );

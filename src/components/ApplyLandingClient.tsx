@@ -206,18 +206,6 @@ export default function ApplyLandingClient({ settings, subjects }: Props) {
 
           {/* Right Column on Desktop (First on Mobile): Application Form */}
           <div className="lg:col-span-7 order-1 lg:order-2">
-            <div className="lg:hidden mb-4 space-y-1.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-600">
-                {isBn
-                  ? "হোম টিউটর রেজিস্ট্রেশন ফর্ম • ২টি ডেমো ক্লাস ফ্রি"
-                  : "Tutor Registration Form • 2 Free Demo Classes"}
-              </p>
-              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111827]">
-                {isBn
-                  ? "ফর্ম পূরণ করে হোম টিউটরের আবেদন করুন"
-                  : "Fill Out the Form for a Verified Home Tutor"}
-              </h2>
-            </div>
             <TutorApplicationForm
               lang={lang}
               subjects={subjects}
