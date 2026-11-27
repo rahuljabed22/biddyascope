@@ -106,6 +106,9 @@ export interface SmsConfig {
   apiKey: string;
   senderId: string;
   messageTemplate: string;
+  adminAlertEnabled?: boolean;
+  adminPhone?: string;
+  adminMessageTemplate?: string;
   updatedAt?: string;
 }
 

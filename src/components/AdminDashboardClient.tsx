@@ -1718,6 +1718,7 @@ function BulkSmsSettingsCard({
   const [saving, setSaving] = useState(false);
   const [checkingBalance, setCheckingBalance] = useState(false);
   const [sendingTest, setSendingTest] = useState(false);
+  const [sendingAdminTest, setSendingAdminTest] = useState(false);
 
   const [enabled, setEnabled] = useState(false);
   const [apiKeyInput, setApiKeyInput] = useState("");
@@ -1728,6 +1729,11 @@ function BulkSmsSettingsCard({
   const [senderId, setSenderId] = useState("");
   const [messageTemplate, setMessageTemplate] = useState("");
   const [defaultTemplate, setDefaultTemplate] = useState("");
+
+  const [adminAlertEnabled, setAdminAlertEnabled] = useState(false);
+  const [adminPhone, setAdminPhone] = useState("");
+  const [adminMessageTemplate, setAdminMessageTemplate] = useState("");
+  const [defaultAdminTemplate, setDefaultAdminTemplate] = useState("");
 
   const [testPhone, setTestPhone] = useState("");
   const [statusFeedback, setStatusFeedback] = useState<{
@@ -1749,6 +1755,10 @@ function BulkSmsSettingsCard({
         setSenderId(String(data.senderId || ""));
         setMessageTemplate(String(data.messageTemplate || ""));
         setDefaultTemplate(String(data.defaultTemplate || ""));
+        setAdminAlertEnabled(Boolean(data.adminAlertEnabled));
+        setAdminPhone(String(data.adminPhone || ""));
+        setAdminMessageTemplate(String(data.adminMessageTemplate || ""));
+        setDefaultAdminTemplate(String(data.defaultAdminTemplate || ""));
       })
       .catch(() => {})
       .finally(() => {
@@ -1771,6 +1781,9 @@ function BulkSmsSettingsCard({
           enabled,
           senderId,
           messageTemplate,
+          adminAlertEnabled,
+          adminPhone,
+          adminMessageTemplate,
           ...(apiKeyInput.trim() ? { apiKey: apiKeyInput.trim() } : {}),
         }),
       });
@@ -1787,6 +1800,9 @@ function BulkSmsSettingsCard({
         setUsingEnvApiKey(Boolean(json.usingEnvApiKey));
         setUsingEnvSenderId(Boolean(json.usingEnvSenderId));
         setMessageTemplate(String(json.messageTemplate || ""));
+        setAdminAlertEnabled(Boolean(json.adminAlertEnabled));
+        setAdminPhone(String(json.adminPhone || ""));
+        setAdminMessageTemplate(String(json.adminMessageTemplate || ""));
         showToast("BulkSMSBD settings saved!");
       }
     } catch {
@@ -1858,6 +1874,41 @@ function BulkSmsSettingsCard({
     }
   }
 
+  async function handleSendTestAdminSms() {
+    setSendingAdminTest(true);
+    setStatusFeedback(null);
+    try {
+      const res = await fetch("/api/admin/sms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "test_admin",
+          adminPhone,
+          adminMessageTemplate,
+          senderId,
+          ...(apiKeyInput.trim() ? { apiKey: apiKeyInput.trim() } : {}),
+        }),
+      });
+      const json = await res.json();
+      const targetList = Array.isArray(json.recipients)
+        ? json.recipients.join(", ")
+        : adminPhone;
+      setStatusFeedback({
+        ok: Boolean(json.ok),
+        text: json.ok
+          ? `Admin alert test sent to ${targetList}: ${json.message}`
+          : json.message || "Admin test SMS failed.",
+      });
+    } catch {
+      setStatusFeedback({
+        ok: false,
+        text: "Network error while sending admin test SMS.",
+      });
+    } finally {
+      setSendingAdminTest(false);
+    }
+  }
+
   return (
     <form
       onSubmit={handleSaveSms}
@@ -1873,7 +1924,7 @@ function BulkSmsSettingsCard({
               BulkSMSBD Auto-SMS Settings
             </h3>
             <p className="text-xs text-[#0B162C]/60">
-              Automatically sends a confirmation SMS to valid student &amp; guardian numbers after registration.
+              Automatically sends confirmation SMS to student/guardian numbers and alert SMS to admin after registration.
             </p>
           </div>
         </div>
@@ -1896,6 +1947,14 @@ function BulkSmsSettingsCard({
         </div>
       </div>
 
+      <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-[11px] text-amber-950 leading-relaxed">
+        <strong>BulkSMSBD Note:</strong> If you see{" "}
+        <code>Server IP not whitelisted in BulkSMSBD (code 1032)</code>, disable
+        IP Whitelist in your BulkSMSBD panel (or call BulkSMSBD support at{" "}
+        <code>01611216276</code>) because Vercel serverless deployments use
+        dynamic IPs.
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="inline-flex items-center gap-2.5 text-xs font-bold cursor-pointer">
           <input
@@ -1904,7 +1963,7 @@ function BulkSmsSettingsCard({
             onChange={(e) => setEnabled(e.target.checked)}
             className="w-4 h-4 accent-[#0F766E]"
           />
-          <span>Enable Automatic Confirmation SMS on Registration</span>
+          <span>Enable Automatic Confirmation SMS to Student &amp; Guardian</span>
         </label>
         {(usingEnvApiKey || usingEnvSenderId) && (
           <span className="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
@@ -1947,7 +2006,7 @@ function BulkSmsSettingsCard({
       <div>
         <div className="flex items-center justify-between gap-2 mb-1">
           <label className="block text-xs font-bold">
-            SMS Message Template
+            Student Confirmation SMS Template
           </label>
           {defaultTemplate && messageTemplate !== defaultTemplate && (
             <button
@@ -1972,10 +2031,87 @@ function BulkSmsSettingsCard({
         </p>
       </div>
 
+      <div className="rounded-xl bg-[#FAF8F4] border border-[#0B162C]/10 p-4 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 className="text-xs font-extrabold text-[#0B162C]">
+              Admin Notification SMS (New Application Alert)
+            </h4>
+            <p className="text-[11px] text-[#0B162C]/60">
+              Receive an instant SMS alert on your mobile whenever a student applies.
+            </p>
+          </div>
+          <label className="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+            <input
+              type="checkbox"
+              checked={adminAlertEnabled}
+              onChange={(e) => setAdminAlertEnabled(e.target.checked)}
+              className="w-4 h-4 accent-[#0F766E]"
+            />
+            <span>Send Admin Alert SMS</span>
+          </label>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold mb-1">
+              Admin Mobile Number(s)
+            </label>
+            <input
+              type="text"
+              value={adminPhone}
+              onChange={(e) => setAdminPhone(e.target.value)}
+              placeholder="01902413185 (or comma-separated)"
+              className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2 text-xs"
+            />
+          </div>
+          <div className="flex items-end">
+            <button
+              type="button"
+              disabled={sendingAdminTest || !adminPhone.trim()}
+              onClick={handleSendTestAdminSms}
+              className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#0B162C] text-white text-xs font-bold hover:bg-teal-900 cursor-pointer disabled:opacity-50"
+            >
+              {sendingAdminTest ? "Sending Admin Test..." : "Send Test Admin SMS"}
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <label className="block text-xs font-bold">
+              Admin Alert SMS Template
+            </label>
+            {defaultAdminTemplate &&
+              adminMessageTemplate !== defaultAdminTemplate && (
+                <button
+                  type="button"
+                  onClick={() => setAdminMessageTemplate(defaultAdminTemplate)}
+                  className="text-[11px] font-semibold text-teal-800 hover:underline cursor-pointer"
+                >
+                  Reset to Default
+                </button>
+              )}
+          </div>
+          <textarea
+            rows={2}
+            value={adminMessageTemplate}
+            onChange={(e) => setAdminMessageTemplate(e.target.value)}
+            className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2 text-xs"
+          />
+          <p className="text-[11px] text-[#0B162C]/60 mt-1">
+            Placeholders: <code>{"{code}"}</code>, <code>{"{name}"}</code>,{" "}
+            <code>{"{phone}"}</code>, <code>{"{guardianPhone}"}</code>,{" "}
+            <code>{"{subject}"}</code>, <code>{"{mode}"}</code>,{" "}
+            <code>{"{area}"}</code>
+          </p>
+        </div>
+      </div>
+
       <div className="pt-2 border-t border-[#0B162C]/10 flex flex-col sm:flex-row sm:items-end gap-3">
         <div className="flex-1">
           <label className="block text-xs font-bold mb-1">
-            Send Test SMS (Mobile Number)
+            Send Test Student SMS (Mobile Number)
           </label>
           <input
             type="tel"

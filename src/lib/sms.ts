@@ -1,8 +1,14 @@
 import { getSmsConfig } from "./db";
 import type { SmsConfig, TutorApplication } from "./types";
 
-export const DEFAULT_SMS_TEMPLATE =
+export const LEGACY_SMS_TEMPLATE =
   "আপনার রেজিস্ট্রেশন সফল হয়েছে ({code})। ৬–২৪ ঘণ্টার মধ্যে আমাদের টিম আপনার সাথে যোগাযোগ করবে। ধন্যবাদ, বিদ্যাস্কোপের সাথে থাকুন।";
+
+export const DEFAULT_SMS_TEMPLATE =
+  "আপনার রেজিস্ট্রেশন সফল হয়েছে। কোড: {code}, নাম: {name}, সাবজেক্ট: {subject}। ৬–২৪ ঘণ্টার মধ্যে আমাদের টিম যোগাযোগ করবে। বিদ্যাস্কোপের সাথে থাকুন। www.biddyascope.online";
+
+export const DEFAULT_ADMIN_SMS_TEMPLATE =
+  "নতুন টিউটর আবেদন ({code})! নাম: {name}, ফোন: {phone}, সাবজেক্ট: {subject}, ধরন: {mode}, এলাকা: {area}। - বিদ্যাস্কোপ";
 
 export const BULKSMSBD_ERROR_CODES: Record<number, string> = {
   202: "SMS Submitted Successfully",
@@ -65,6 +71,23 @@ export function normalizeBdMobileForSms(raw?: string | null): string | null {
 }
 
 /**
+ * Parse a comma/space/slash separated list of Bangladesh mobile numbers into unique 8801XXXXXXXXX numbers.
+ */
+export function parseBdMobileList(raw?: string | null): string[] {
+  const seen = new Set<string>();
+  const text = String(raw || "").trim();
+  if (!text) return [];
+
+  for (const token of text.split(/[,/;\s]+/)) {
+    const normalized = normalizeBdMobileForSms(token);
+    if (normalized) {
+      seen.add(normalized);
+    }
+  }
+  return Array.from(seen);
+}
+
+/**
  * Collect valid, unique Bangladesh mobile recipients from student and guardian phone fields.
  */
 export function collectValidSmsRecipients(
@@ -86,13 +109,24 @@ export function collectValidSmsRecipients(
  */
 export function renderSmsTemplate(
   template: string,
-  vars: { code: string; name: string; subject: string; area: string }
+  vars: {
+    code: string;
+    name: string;
+    subject: string;
+    area: string;
+    phone?: string;
+    guardianPhone?: string;
+    mode?: string;
+  }
 ): string {
   return template
     .replace(/\{code\}/g, vars.code)
     .replace(/\{name\}/g, vars.name)
     .replace(/\{subject\}/g, vars.subject)
-    .replace(/\{area\}/g, vars.area);
+    .replace(/\{area\}/g, vars.area)
+    .replace(/\{phone\}/g, vars.phone ?? "")
+    .replace(/\{guardianPhone\}/g, vars.guardianPhone ?? "")
+    .replace(/\{mode\}/g, vars.mode ?? "");
 }
 
 /**
@@ -109,7 +143,13 @@ export function maskSecret(secret: string): string {
  * Resolve active SMS configuration from DB first, falling back to Vercel environment variables.
  */
 export async function getEffectiveSmsConfig(): Promise<
-  SmsConfig & { usingEnvApiKey: boolean; usingEnvSenderId: boolean }
+  SmsConfig & {
+    adminAlertEnabled: boolean;
+    adminPhone: string;
+    adminMessageTemplate: string;
+    usingEnvApiKey: boolean;
+    usingEnvSenderId: boolean;
+  }
 > {
   const dbCfg = await getSmsConfig();
   const dbApiKey = (dbCfg?.apiKey || "").trim();
@@ -123,15 +163,34 @@ export async function getEffectiveSmsConfig(): Promise<
     typeof dbCfg?.enabled === "boolean"
       ? dbCfg.enabled
       : Boolean(apiKey && senderId);
+
+  const savedStudentTemplate = (dbCfg?.messageTemplate || "").trim();
   const messageTemplate =
-    (dbCfg?.messageTemplate || DEFAULT_SMS_TEMPLATE).trim() ||
-    DEFAULT_SMS_TEMPLATE;
+    !savedStudentTemplate || savedStudentTemplate === LEGACY_SMS_TEMPLATE
+      ? DEFAULT_SMS_TEMPLATE
+      : savedStudentTemplate;
+
+  const adminPhone = (
+    dbCfg?.adminPhone ||
+    process.env.BULKSMSBD_ADMIN_PHONE ||
+    ""
+  ).trim();
+  const adminAlertEnabled =
+    typeof dbCfg?.adminAlertEnabled === "boolean"
+      ? dbCfg.adminAlertEnabled
+      : Boolean(adminPhone);
+  const adminMessageTemplate =
+    (dbCfg?.adminMessageTemplate || DEFAULT_ADMIN_SMS_TEMPLATE).trim() ||
+    DEFAULT_ADMIN_SMS_TEMPLATE;
 
   return {
     enabled,
     apiKey,
     senderId,
     messageTemplate,
+    adminAlertEnabled,
+    adminPhone,
+    adminMessageTemplate,
     updatedAt: dbCfg?.updatedAt,
     usingEnvApiKey: !dbApiKey && Boolean(envApiKey),
     usingEnvSenderId: !dbSenderId && Boolean(envSenderId),
@@ -281,7 +340,7 @@ export async function checkBulkSmsBdBalance(apiKey: string): Promise<{
 }
 
 /**
- * Best-effort automatic confirmation SMS right after a student application is created.
+ * Best-effort confirmation SMS to student/guardian and alert SMS to admin right after registration.
  * Never throws so SMS gateway failures never block registration saving.
  */
 export async function sendRegistrationSms(application: TutorApplication): Promise<{
@@ -290,66 +349,85 @@ export async function sendRegistrationSms(application: TutorApplication): Promis
   recipients: string[];
   responseCode?: number;
   reason?: string;
+  adminAttempted: boolean;
+  adminSent: boolean;
+  adminRecipients: string[];
 }> {
   try {
     const cfg = await getEffectiveSmsConfig();
-    if (!cfg.enabled) {
-      return {
-        attempted: false,
-        sent: false,
-        recipients: [],
-        reason: "SMS disabled",
-      };
-    }
     if (!cfg.apiKey || !cfg.senderId) {
       return {
         attempted: false,
         sent: false,
         recipients: [],
         reason: "BulkSMSBD credentials not configured",
+        adminAttempted: false,
+        adminSent: false,
+        adminRecipients: [],
       };
     }
 
-    const recipients = collectValidSmsRecipients(
-      application.phone,
-      application.guardianPhone
-    );
-    if (recipients.length === 0) {
-      return {
-        attempted: false,
-        sent: false,
-        recipients: [],
-        reason: "No valid Bangladesh mobile number provided",
-      };
-    }
-
-    const message = renderSmsTemplate(cfg.messageTemplate, {
+    const vars = {
       code: application.trackingCode,
       name: application.studentName,
       subject: application.subjectName,
       area: application.area,
-    });
+      phone: application.phone,
+      guardianPhone: application.guardianPhone || "-",
+      mode: application.studyMode === "group" ? "Group (2-3)" : "Solo",
+    };
 
-    const result = await sendBulkSmsBd({
-      apiKey: cfg.apiKey,
-      senderId: cfg.senderId,
-      numbers: recipients,
-      message,
-    });
+    const studentRecipients = cfg.enabled
+      ? collectValidSmsRecipients(application.phone, application.guardianPhone)
+      : [];
+    const adminRecipients = cfg.adminAlertEnabled
+      ? parseBdMobileList(cfg.adminPhone)
+      : [];
 
-    if (!result.ok) {
+    const studentTask =
+      studentRecipients.length > 0
+        ? sendBulkSmsBd({
+            apiKey: cfg.apiKey,
+            senderId: cfg.senderId,
+            numbers: studentRecipients,
+            message: renderSmsTemplate(cfg.messageTemplate, vars),
+          })
+        : Promise.resolve(null);
+
+    const adminTask =
+      adminRecipients.length > 0
+        ? sendBulkSmsBd({
+            apiKey: cfg.apiKey,
+            senderId: cfg.senderId,
+            numbers: adminRecipients,
+            message: renderSmsTemplate(cfg.adminMessageTemplate, vars),
+          })
+        : Promise.resolve(null);
+
+    const [studentRes, adminRes] = await Promise.all([studentTask, adminTask]);
+
+    if (studentRes && !studentRes.ok) {
       console.error(
-        `BulkSMSBD send failed for ${application.trackingCode}:`,
-        result.message
+        `BulkSMSBD student SMS failed for ${application.trackingCode}:`,
+        studentRes.message
+      );
+    }
+    if (adminRes && !adminRes.ok) {
+      console.error(
+        `BulkSMSBD admin SMS failed for ${application.trackingCode}:`,
+        adminRes.message
       );
     }
 
     return {
-      attempted: true,
-      sent: result.ok,
-      recipients,
-      responseCode: result.responseCode,
-      reason: result.ok ? undefined : result.message,
+      attempted: Boolean(studentRes),
+      sent: Boolean(studentRes?.ok),
+      recipients: studentRecipients,
+      responseCode: studentRes?.responseCode,
+      reason: studentRes && !studentRes.ok ? studentRes.message : undefined,
+      adminAttempted: Boolean(adminRes),
+      adminSent: Boolean(adminRes?.ok),
+      adminRecipients,
     };
   } catch (err) {
     console.error("Unexpected sendRegistrationSms error:", err);
@@ -358,6 +436,9 @@ export async function sendRegistrationSms(application: TutorApplication): Promis
       sent: false,
       recipients: [],
       reason: "Unexpected SMS error",
+      adminAttempted: false,
+      adminSent: false,
+      adminRecipients: [],
     };
   }
 }

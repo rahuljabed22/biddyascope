@@ -3,26 +3,34 @@ import { isAdminAuthenticated } from "@/lib/auth";
 import { getSmsConfig, saveSmsConfig } from "@/lib/db";
 import {
   checkBulkSmsBdBalance,
+  DEFAULT_ADMIN_SMS_TEMPLATE,
   DEFAULT_SMS_TEMPLATE,
   getEffectiveSmsConfig,
   maskSecret,
   normalizeBdMobileForSms,
+  parseBdMobileList,
   renderSmsTemplate,
   sendBulkSmsBd,
 } from "@/lib/sms";
 
 export const dynamic = "force-dynamic";
 
-function toAdminSmsSummary(cfg: Awaited<ReturnType<typeof getEffectiveSmsConfig>>) {
+function toAdminSmsSummary(
+  cfg: Awaited<ReturnType<typeof getEffectiveSmsConfig>>
+) {
   return {
     enabled: cfg.enabled,
     senderId: cfg.senderId,
     messageTemplate: cfg.messageTemplate,
+    adminAlertEnabled: cfg.adminAlertEnabled,
+    adminPhone: cfg.adminPhone,
+    adminMessageTemplate: cfg.adminMessageTemplate,
     hasApiKey: Boolean(cfg.apiKey),
     apiKeyMasked: maskSecret(cfg.apiKey),
     usingEnvApiKey: cfg.usingEnvApiKey,
     usingEnvSenderId: cfg.usingEnvSenderId,
     defaultTemplate: DEFAULT_SMS_TEMPLATE,
+    defaultAdminTemplate: DEFAULT_ADMIN_SMS_TEMPLATE,
   };
 }
 
@@ -73,11 +81,30 @@ export async function PUT(req: NextRequest) {
         : (existing?.messageTemplate || DEFAULT_SMS_TEMPLATE).trim() ||
           DEFAULT_SMS_TEMPLATE;
 
+    const adminAlertEnabled =
+      typeof body?.adminAlertEnabled === "boolean"
+        ? body.adminAlertEnabled
+        : existing?.adminAlertEnabled ?? false;
+    const adminPhone =
+      typeof body?.adminPhone === "string"
+        ? body.adminPhone.trim()
+        : (existing?.adminPhone || "").trim();
+    const adminMessageTemplate =
+      typeof body?.adminMessageTemplate === "string" &&
+      body.adminMessageTemplate.trim()
+        ? body.adminMessageTemplate.trim()
+        : (
+            existing?.adminMessageTemplate || DEFAULT_ADMIN_SMS_TEMPLATE
+          ).trim() || DEFAULT_ADMIN_SMS_TEMPLATE;
+
     await saveSmsConfig({
       enabled,
       apiKey,
       senderId,
       messageTemplate,
+      adminAlertEnabled,
+      adminPhone,
+      adminMessageTemplate,
       updatedAt: new Date().toISOString(),
     });
 
@@ -155,6 +182,9 @@ export async function POST(req: NextRequest) {
         name: "Test Student",
         subject: "Physics",
         area: "Khulna",
+        phone: "01712345678",
+        guardianPhone: "01812345678",
+        mode: "Solo",
       });
 
       const res = await sendBulkSmsBd({
@@ -166,6 +196,62 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json(
         { ...res, recipient },
+        { status: res.ok ? 200 : 400 }
+      );
+    }
+
+    if (action === "test_admin") {
+      if (!apiKey || !senderId) {
+        return NextResponse.json(
+          {
+            ok: false,
+            message: "Both BulkSMSBD API Key and Sender ID are required.",
+          },
+          { status: 400 }
+        );
+      }
+
+      const rawAdminPhone =
+        typeof body?.adminPhone === "string" && body.adminPhone.trim()
+          ? body.adminPhone
+          : effective.adminPhone;
+      const recipients = parseBdMobileList(rawAdminPhone);
+      if (recipients.length === 0) {
+        return NextResponse.json(
+          {
+            ok: false,
+            message:
+              "Enter a valid Bangladesh admin mobile number (e.g., 019XXXXXXXX).",
+          },
+          { status: 400 }
+        );
+      }
+
+      const adminTemplate =
+        typeof body?.adminMessageTemplate === "string" &&
+        body.adminMessageTemplate.trim()
+          ? body.adminMessageTemplate.trim()
+          : effective.adminMessageTemplate;
+
+      const message = renderSmsTemplate(adminTemplate, {
+        code: "BS-TEST",
+        name: "Sadman Sakib",
+        phone: "01712345678",
+        guardianPhone: "01812345678",
+        subject: "Physics + Higher Math",
+        mode: "Solo",
+        area: "Sonadanga",
+      });
+
+      const res = await sendBulkSmsBd({
+        apiKey,
+        senderId,
+        numbers: recipients,
+        message,
+      });
+
+      return NextResponse.json(
+        { ...res, recipients },
         { status: res.ok ? 200 : 400 }
       );
     }
