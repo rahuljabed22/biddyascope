@@ -7,6 +7,7 @@ import {
   ApplicationStatus,
   PageView,
   SiteSettings,
+  SmsConfig,
   Subject,
   Tutor,
   TutorApplication,
@@ -96,6 +97,7 @@ interface StoreShape {
   applications: TutorApplication[];
   pageViews: PageView[];
   adminPasswordHash?: string;
+  smsConfig?: SmsConfig;
 }
 
 const PG_CONN = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
@@ -154,6 +156,10 @@ async function readLocalStore(): Promise<StoreShape> {
       adminPasswordHash:
         typeof parsed.adminPasswordHash === "string"
           ? parsed.adminPasswordHash
+          : undefined,
+      smsConfig:
+        parsed.smsConfig && typeof parsed.smsConfig === "object"
+          ? parsed.smsConfig
           : undefined,
     };
   } catch {
@@ -382,6 +388,39 @@ export async function setAdminPasswordHash(passwordHash: string): Promise<void> 
     store.adminPasswordHash = passwordHash;
     await writeLocalStore(store);
   });
+}
+
+export async function getSmsConfig(): Promise<Partial<SmsConfig> | null> {
+  if (PG_CONN) {
+    await ensurePgReady();
+    const res = await getPool().query("SELECT data FROM bs_settings WHERE id = 'sms_config'");
+    const data = res.rows[0]?.data;
+    return data && typeof data === "object" ? (data as Partial<SmsConfig>) : null;
+  }
+  const store = await readLocalStore();
+  return store.smsConfig || null;
+}
+
+export async function saveSmsConfig(config: SmsConfig): Promise<SmsConfig> {
+  const next: SmsConfig = {
+    ...config,
+    updatedAt: new Date().toISOString(),
+  };
+  if (PG_CONN) {
+    await ensurePgReady();
+    await getPool().query(
+      `INSERT INTO bs_settings (id, data, updated_at) VALUES ('sms_config', $1::jsonb, NOW())
+       ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`,
+      [JSON.stringify(next)]
+    );
+    return next;
+  }
+  await withFileLock(async () => {
+    const store = await readLocalStore();
+    store.smsConfig = next;
+    await writeLocalStore(store);
+  });
+  return next;
 }
 
 // ---------------- SUBJECTS ----------------

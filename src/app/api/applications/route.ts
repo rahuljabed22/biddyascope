@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createApplication, listSubjects } from "@/lib/db";
 import { extractRequestMeta } from "@/lib/request-info";
 import { buildTwoSubjectCombos } from "@/lib/subjects-combo";
+import { sendRegistrationSms } from "@/lib/sms";
 
 export const dynamic = "force-dynamic";
 
@@ -89,7 +90,18 @@ export async function POST(req: NextRequest) {
       ipAddress: meta.ipAddress,
     });
 
-    return NextResponse.json({ application }, { status: 201 });
+    const smsResult = await sendRegistrationSms(application);
+
+    return NextResponse.json(
+      {
+        application,
+        sms: {
+          sent: smsResult.sent,
+          recipientsCount: smsResult.recipients.length,
+        },
+      },
+      { status: 201 }
+    );
   } catch (err) {
     console.error("Create application error:", err);
     return NextResponse.json({ error: "Failed to submit application." }, { status: 500 });

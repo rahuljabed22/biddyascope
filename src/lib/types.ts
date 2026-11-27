@@ -101,6 +101,14 @@ export interface SiteSettings {
   updatedAt: string;
 }
 
+export interface SmsConfig {
+  enabled: boolean;
+  apiKey: string;
+  senderId: string;
+  messageTemplate: string;
+  updatedAt?: string;
+}
+
 export interface AnalyticsSummary {
   totalViews: number;
   uniqueIps: number;

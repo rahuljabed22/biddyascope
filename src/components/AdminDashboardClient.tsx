@@ -16,6 +16,7 @@ import {
   GraduationCap,
   Lock,
   LogOut,
+  MessageSquare,
   Plus,
   RefreshCw,
   Search,
@@ -1708,6 +1709,307 @@ function TutorRow({
 
 // ==================== TAB 5: SITE CONTENT & SETTINGS ====================
 
+function BulkSmsSettingsCard({
+  showToast,
+}: {
+  showToast: (m: string) => void;
+}) {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [checkingBalance, setCheckingBalance] = useState(false);
+  const [sendingTest, setSendingTest] = useState(false);
+
+  const [enabled, setEnabled] = useState(false);
+  const [apiKeyInput, setApiKeyInput] = useState("");
+  const [hasApiKey, setHasApiKey] = useState(false);
+  const [apiKeyMasked, setApiKeyMasked] = useState("");
+  const [usingEnvApiKey, setUsingEnvApiKey] = useState(false);
+  const [usingEnvSenderId, setUsingEnvSenderId] = useState(false);
+  const [senderId, setSenderId] = useState("");
+  const [messageTemplate, setMessageTemplate] = useState("");
+  const [defaultTemplate, setDefaultTemplate] = useState("");
+
+  const [testPhone, setTestPhone] = useState("");
+  const [statusFeedback, setStatusFeedback] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/sms")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setEnabled(Boolean(data.enabled));
+        setHasApiKey(Boolean(data.hasApiKey));
+        setApiKeyMasked(String(data.apiKeyMasked || ""));
+        setUsingEnvApiKey(Boolean(data.usingEnvApiKey));
+        setUsingEnvSenderId(Boolean(data.usingEnvSenderId));
+        setSenderId(String(data.senderId || ""));
+        setMessageTemplate(String(data.messageTemplate || ""));
+        setDefaultTemplate(String(data.defaultTemplate || ""));
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handleSaveSms(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setStatusFeedback(null);
+    try {
+      const res = await fetch("/api/admin/sms", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          enabled,
+          senderId,
+          messageTemplate,
+          ...(apiKeyInput.trim() ? { apiKey: apiKeyInput.trim() } : {}),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setStatusFeedback({
+          ok: false,
+          text: json.error || "Failed to save SMS configuration.",
+        });
+      } else {
+        setApiKeyInput("");
+        setHasApiKey(Boolean(json.hasApiKey));
+        setApiKeyMasked(String(json.apiKeyMasked || ""));
+        setUsingEnvApiKey(Boolean(json.usingEnvApiKey));
+        setUsingEnvSenderId(Boolean(json.usingEnvSenderId));
+        setMessageTemplate(String(json.messageTemplate || ""));
+        showToast("BulkSMSBD settings saved!");
+      }
+    } catch {
+      setStatusFeedback({
+        ok: false,
+        text: "Network error while saving SMS configuration.",
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleCheckBalance() {
+    setCheckingBalance(true);
+    setStatusFeedback(null);
+    try {
+      const res = await fetch("/api/admin/sms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "balance",
+          ...(apiKeyInput.trim() ? { apiKey: apiKeyInput.trim() } : {}),
+        }),
+      });
+      const json = await res.json();
+      setStatusFeedback({
+        ok: Boolean(json.ok),
+        text: json.message || "Could not fetch balance.",
+      });
+    } catch {
+      setStatusFeedback({
+        ok: false,
+        text: "Network error while checking balance.",
+      });
+    } finally {
+      setCheckingBalance(false);
+    }
+  }
+
+  async function handleSendTestSms() {
+    setSendingTest(true);
+    setStatusFeedback(null);
+    try {
+      const res = await fetch("/api/admin/sms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "test",
+          testPhone,
+          senderId,
+          messageTemplate,
+          ...(apiKeyInput.trim() ? { apiKey: apiKeyInput.trim() } : {}),
+        }),
+      });
+      const json = await res.json();
+      setStatusFeedback({
+        ok: Boolean(json.ok),
+        text: json.ok
+          ? `Test SMS sent to ${json.recipient}: ${json.message}`
+          : json.message || "Test SMS failed.",
+      });
+    } catch {
+      setStatusFeedback({
+        ok: false,
+        text: "Network error while sending test SMS.",
+      });
+    } finally {
+      setSendingTest(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={handleSaveSms}
+      className="rounded-2xl bg-white p-6 sm:p-8 border border-[#0B162C]/10 shadow-sm space-y-5"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#0B162C]/10 pb-4">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-[#0B162C] text-white flex items-center justify-center">
+            <MessageSquare className="w-4 h-4" />
+          </div>
+          <div>
+            <h3 className="font-extrabold text-base">
+              BulkSMSBD Auto-SMS Settings
+            </h3>
+            <p className="text-xs text-[#0B162C]/60">
+              Automatically sends a confirmation SMS to valid student &amp; guardian numbers after registration.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={loading || checkingBalance}
+            onClick={handleCheckBalance}
+            className="px-4 py-2 rounded-xl border border-[#0B162C]/15 bg-[#FAF8F4] text-xs font-bold text-[#0B162C] hover:bg-[#0B162C]/5 cursor-pointer disabled:opacity-60"
+          >
+            {checkingBalance ? "Checking..." : "Check Balance"}
+          </button>
+          <button
+            type="submit"
+            disabled={loading || saving}
+            className="px-5 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-bold hover:bg-[#0D5E58] cursor-pointer disabled:opacity-60"
+          >
+            {saving ? "Saving..." : "Save SMS Settings"}
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label className="inline-flex items-center gap-2.5 text-xs font-bold cursor-pointer">
+          <input
+            type="checkbox"
+            checked={enabled}
+            onChange={(e) => setEnabled(e.target.checked)}
+            className="w-4 h-4 accent-[#0F766E]"
+          />
+          <span>Enable Automatic Confirmation SMS on Registration</span>
+        </label>
+        {(usingEnvApiKey || usingEnvSenderId) && (
+          <span className="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
+            Using Vercel ENV fallback
+          </span>
+        )}
+      </div>
+
+      <div className="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-xs font-bold mb-1">
+            BulkSMSBD API Key
+          </label>
+          <input
+            type="password"
+            value={apiKeyInput}
+            onChange={(e) => setApiKeyInput(e.target.value)}
+            placeholder={
+              hasApiKey
+                ? `Saved: ${apiKeyMasked} (leave blank to keep)`
+                : "Paste your BulkSMSBD API key"
+            }
+            className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-bold mb-1">
+            Approved Sender ID
+          </label>
+          <input
+            type="text"
+            value={senderId}
+            onChange={(e) => setSenderId(e.target.value)}
+            placeholder="e.g., 880961761XXXX or Masking ID"
+            className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
+          />
+        </div>
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <label className="block text-xs font-bold">
+            SMS Message Template
+          </label>
+          {defaultTemplate && messageTemplate !== defaultTemplate && (
+            <button
+              type="button"
+              onClick={() => setMessageTemplate(defaultTemplate)}
+              className="text-[11px] font-semibold text-teal-800 hover:underline cursor-pointer"
+            >
+              Reset to Default
+            </button>
+          )}
+        </div>
+        <textarea
+          rows={2}
+          value={messageTemplate}
+          onChange={(e) => setMessageTemplate(e.target.value)}
+          className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
+        />
+        <p className="text-[11px] text-[#0B162C]/60 mt-1">
+          Placeholders: <code>{"{code}"}</code> (Tracking code),{" "}
+          <code>{"{name}"}</code> (Student name), <code>{"{subject}"}</code>,{" "}
+          <code>{"{area}"}</code>
+        </p>
+      </div>
+
+      <div className="pt-2 border-t border-[#0B162C]/10 flex flex-col sm:flex-row sm:items-end gap-3">
+        <div className="flex-1">
+          <label className="block text-xs font-bold mb-1">
+            Send Test SMS (Mobile Number)
+          </label>
+          <input
+            type="tel"
+            value={testPhone}
+            onChange={(e) => setTestPhone(e.target.value)}
+            placeholder="017XXXXXXXX"
+            className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
+          />
+        </div>
+        <button
+          type="button"
+          disabled={sendingTest || !testPhone.trim()}
+          onClick={handleSendTestSms}
+          className="px-4 py-2 rounded-xl bg-[#0B162C] text-white text-xs font-bold hover:bg-teal-900 cursor-pointer disabled:opacity-50"
+        >
+          {sendingTest ? "Sending Test..." : "Send Test SMS"}
+        </button>
+      </div>
+
+      {statusFeedback && (
+        <div
+          className={`rounded-xl px-3.5 py-2.5 text-xs font-semibold border ${
+            statusFeedback.ok
+              ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+              : "bg-rose-50 border-rose-200 text-rose-700"
+          }`}
+        >
+          {statusFeedback.text}
+        </div>
+      )}
+    </form>
+  );
+}
+
 function SettingsTab({
   settings,
   onRefresh,
@@ -1856,6 +2158,8 @@ function SettingsTab({
           </div>
         )}
       </form>
+
+      <BulkSmsSettingsCard showToast={showToast} />
 
       <form
         onSubmit={handleSave}

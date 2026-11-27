@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ChevronDown } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import type { Subject, TutorApplication } from "@/lib/types";
 import { buildTwoSubjectCombos } from "@/lib/subjects-combo";
+import ClassicSelect from "./ClassicSelect";
 
 export type Lang = "bn" | "en";
 
@@ -61,12 +62,14 @@ export default function TutorApplicationForm({
   const [submittedApp, setSubmittedApp] = useState<TutorApplication | null>(
     null
   );
+  const [smsSent, setSmsSent] = useState(false);
 
   useEffect(() => {
     if (preselectedSubjectId) {
       setSubjectCount(1);
       setSingleSubjectId(preselectedSubjectId);
       setSubmittedApp(null);
+      setSmsSent(false);
     }
   }, [preselectedSubjectId]);
 
@@ -117,6 +120,7 @@ export default function TutorApplicationForm({
         setErrorMsg(data.error || "Something went wrong.");
       } else {
         setSubmittedApp(data.application);
+        setSmsSent(Boolean(data.sms?.sent));
         setStudentName("");
         setPhone("");
         setGuardianPhone("");
@@ -156,6 +160,13 @@ export default function TutorApplicationForm({
               ? "খুব শীঘ্রই আমাদের টিম আপনার নম্বরে যোগাযোগ করে অভিজ্ঞ মেন্টর কনফার্ম করবে।"
               : "Our academic team will reach out shortly to confirm your selective home tutor match."}
           </p>
+          {smsSent && (
+            <p className="text-xs font-semibold text-neutral-700 mt-2">
+              {isBn
+                ? "✓ আপনার মোবাইল নম্বরে কনফার্মেশন SMS পাঠানো হয়েছে।"
+                : "✓ A confirmation SMS has been sent to your phone."}
+            </p>
+          )}
         </div>
 
         <div className="rounded-lg bg-[#FAFAF8] border border-neutral-200 p-4 space-y-2 text-sm">
@@ -179,7 +190,12 @@ export default function TutorApplicationForm({
             </span>
             <span className="font-semibold text-right">
               {submittedApp.subjectName} ({submittedApp.subjectCount}{" "}
-              {isBn ? "টি" : submittedApp.subjectCount === 2 ? "Subjects" : "Subject"})
+              {isBn
+                ? "টি"
+                : submittedApp.subjectCount === 2
+                ? "Subjects"
+                : "Subject"}
+              )
             </span>
           </div>
           <div className="flex justify-between gap-3">
@@ -207,7 +223,10 @@ export default function TutorApplicationForm({
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
-            onClick={() => setSubmittedApp(null)}
+            onClick={() => {
+              setSubmittedApp(null);
+              setSmsSent(false);
+            }}
             className="px-5 py-2.5 rounded-lg bg-[#111827] text-white text-sm font-semibold hover:bg-neutral-800 transition-colors cursor-pointer"
           >
             {isBn ? "আরেকটি আবেদন করুন" : "Submit Another Application"}
@@ -220,8 +239,26 @@ export default function TutorApplicationForm({
   const labelClass = "block text-xs font-semibold text-neutral-700 mb-1.5";
   const inputClass =
     "w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-neutral-400 focus:outline-none focus:border-[#111827] focus:ring-1 focus:ring-[#111827]";
-  const selectClass =
-    "w-full appearance-none rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-[#111827] focus:outline-none focus:border-[#111827] focus:ring-1 focus:ring-[#111827] cursor-pointer";
+
+  const subjectCountLabel = isBn
+    ? "কয়টি সাবজেক্ট পড়তে চান? *"
+    : "Number of Subjects *";
+  const subjectSelectionLabel =
+    subjectCount === 2
+      ? isBn
+        ? "২-সাবজেক্ট কম্বিনেশন *"
+        : "2-Subject Combination *"
+      : isBn
+      ? "সাবজেক্ট নির্বাচন করুন *"
+      : "Select Subject *";
+  const studyFormatLabel = isBn
+    ? "পড়ার ধরন (একা নাকি ২–৩ জনের ব্যাচ) *"
+    : "Study Format *";
+  const groupStatusLabel = isBn ? "গ্রুপের অবস্থা" : "Group Status";
+  const batchLabel = isBn ? "শ্রেণি / ব্যাচ *" : "HSC Batch *";
+  const areaLabel = isBn ? "এলাকা (খুলনা) *" : "Area / Location *";
+  const daysLabel = isBn ? "সপ্তাহে কত দিন?" : "Days / Week";
+  const mentorPrefLabel = isBn ? "টিউটর পছন্দ" : "Mentor Preference";
 
   return (
     <form
@@ -243,75 +280,50 @@ export default function TutorApplicationForm({
       {/* Row 1: Subject Count & Subject/Combo Selection */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className={labelClass}>
-            {isBn ? "কয়টি সাবজেক্ট পড়তে চান? *" : "Number of Subjects *"}
-          </label>
-          <div className="relative">
-            <select
-              value={subjectCount}
-              onChange={(e) =>
-                setSubjectCount(Number(e.target.value) === 2 ? 2 : 1)
-              }
-              className={selectClass}
-            >
-              <option value={1}>
-                {isBn ? "১টি সাবজেক্ট" : "1 Subject"}
-              </option>
-              <option value={2} disabled={combos.length === 0}>
-                {isBn ? "২টি সাবজেক্ট (কম্বো)" : "2 Subjects (Combo)"}
-              </option>
-            </select>
-            <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div>
+          <label className={labelClass}>{subjectCountLabel}</label>
+          <ClassicSelect
+            label={subjectCountLabel}
+            value={String(subjectCount)}
+            onChange={(val) => setSubjectCount(val === "2" ? 2 : 1)}
+            options={[
+              { value: "1", label: isBn ? "১টি সাবজেক্ট" : "1 Subject" },
+              {
+                value: "2",
+                label: isBn ? "২টি সাবজেক্ট (কম্বো)" : "2 Subjects (Combo)",
+                disabled: combos.length === 0,
+              },
+            ]}
+          />
         </div>
 
         <div>
-          <label className={labelClass}>
-            {subjectCount === 2
-              ? isBn
-                ? "২-সাবজেক্ট কম্বিনেশন *"
-                : "2-Subject Combination *"
-              : isBn
-              ? "সাবজেক্ট নির্বাচন করুন *"
-              : "Select Subject *"}
-          </label>
+          <label className={labelClass}>{subjectSelectionLabel}</label>
           {subjectCount === 1 ? (
-            <div className="relative">
-              <select
-                required
-                value={singleSubjectId}
-                onChange={(e) => setSingleSubjectId(e.target.value)}
-                className={selectClass}
-              >
-                {subjects.length === 0 && (
-                  <option value="">No active subjects</option>
-                )}
-                {subjects.map((subj) => (
-                  <option key={subj.id} value={subj.id}>
-                    {isBn
-                      ? `${subj.nameBn || subj.name} — ${subj.level}`
-                      : `${subj.name} (${subj.level})`}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
+            <ClassicSelect
+              label={subjectSelectionLabel}
+              value={singleSubjectId}
+              onChange={(val) => setSingleSubjectId(val)}
+              disabled={subjects.length === 0}
+              placeholder={isBn ? "সাবজেক্ট বেছে নিন" : "Select subject"}
+              options={subjects.map((subj) => ({
+                value: subj.id,
+                label: isBn
+                  ? `${subj.nameBn || subj.name} — ${subj.level}`
+                  : `${subj.name} (${subj.level})`,
+              }))}
+            />
           ) : (
-            <div className="relative">
-              <select
-                required
-                value={comboId}
-                onChange={(e) => setComboId(e.target.value)}
-                className={selectClass}
-              >
-                {combos.map((combo) => (
-                  <option key={combo.id} value={combo.id}>
-                    {isBn ? combo.labelBn : combo.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
+            <ClassicSelect
+              label={subjectSelectionLabel}
+              value={comboId}
+              onChange={(val) => setComboId(val)}
+              disabled={combos.length === 0}
+              placeholder={isBn ? "কম্বিনেশন বেছে নিন" : "Select combo"}
+              options={combos.map((combo) => ({
+                value: combo.id,
+                label: isBn ? combo.labelBn : combo.label,
+              }))}
+            />
           )}
         </div>
       </div>
@@ -326,61 +338,54 @@ export default function TutorApplicationForm({
           }
         >
           <div>
-            <label className={labelClass}>
-              {isBn
-                ? "পড়ার ধরন (একা নাকি ২–৩ জনের ব্যাচ) *"
-                : "Study Format *"}
-            </label>
-            <div className="relative">
-              <select
-                value={studyMode}
-                onChange={(e) =>
-                  setStudyMode(e.target.value === "group" ? "group" : "solo")
-                }
-                className={selectClass}
-              >
-                <option value="solo">
-                  {isBn ? "একা পড়ব (Solo 1-on-1)" : "Solo (1-on-1 Tutor)"}
-                </option>
-                <option value="group">
-                  {isBn
+            <label className={labelClass}>{studyFormatLabel}</label>
+            <ClassicSelect
+              label={studyFormatLabel}
+              value={studyMode}
+              onChange={(val) => setStudyMode(val === "group" ? "group" : "solo")}
+              options={[
+                {
+                  value: "solo",
+                  label: isBn ? "একা পড়ব (Solo 1-on-1)" : "Solo (1-on-1 Tutor)",
+                },
+                {
+                  value: "group",
+                  label: isBn
                     ? "২–৩ জন একসাথে পড়ব (গ্রুপ ব্যাচ)"
-                    : "2–3 Students Group Batch"}
-                </option>
-              </select>
-              <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
+                    : "2–3 Students Group Batch",
+                },
+              ]}
+            />
           </div>
 
           {studyMode === "group" && (
             <div>
-              <label className={labelClass}>
-                {isBn ? "গ্রুপের অবস্থা" : "Group Status"}
-              </label>
-              <div className="relative">
-                <select
-                  value={groupPreference}
-                  onChange={(e) => setGroupPreference(e.target.value)}
-                  className={selectClass}
-                >
-                  <option value="Need matching with 1-2 other students in my area">
-                    {isBn
+              <label className={labelClass}>{groupStatusLabel}</label>
+              <ClassicSelect
+                label={groupStatusLabel}
+                value={groupPreference}
+                onChange={(val) => setGroupPreference(val)}
+                options={[
+                  {
+                    value: "Need matching with 1-2 other students in my area",
+                    label: isBn
                       ? "আমি একা রেজিস্ট্রেশন করছি — এলাকার অন্য ২–১ জনের সাথে ম্যাচ করে দিন"
-                      : "Registering solo — match me with 1–2 students in my area"}
-                  </option>
-                  <option value="Already have 2 students (open to 3rd)">
-                    {isBn
+                      : "Registering solo — match me with 1–2 students in my area",
+                  },
+                  {
+                    value: "Already have 2 students (open to 3rd)",
+                    label: isBn
                       ? "আমরা ২ জন বন্ধু আছি (দরকার হলে ৩য় জন ম্যাচ করা যাবে)"
-                      : "We are 2 friends (open to adding a 3rd student)"}
-                  </option>
-                  <option value="Already have 3 students ready">
-                    {isBn
+                      : "We are 2 friends (open to adding a 3rd student)",
+                  },
+                  {
+                    value: "Already have 3 students ready",
+                    label: isBn
                       ? "আমরা ৩ জন বন্ধু একসাথে রেডি আছি"
-                      : "We already have a 3-student group ready"}
-                  </option>
-                </select>
-                <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
+                      : "We already have a 3-student group ready",
+                  },
+                ]}
+              />
             </div>
           )}
         </div>
@@ -457,100 +462,82 @@ export default function TutorApplicationForm({
       {/* Row 5: HSC Batch & Area */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className={labelClass}>
-            {isBn ? "শ্রেণি / ব্যাচ *" : "HSC Batch *"}
-          </label>
-          <div className="relative">
-            <select
-              value={hscBatch}
-              onChange={(e) => setHscBatch(e.target.value)}
-              className={selectClass}
-            >
-              <option value="HSC 1st Year">
-                {isBn ? "HSC ১ম বর্ষ" : "HSC 1st Year"}
-              </option>
-              <option value="HSC 2nd Year">
-                {isBn ? "HSC ২য় বর্ষ" : "HSC 2nd Year"}
-              </option>
-              <option value="HSC Test / Board Exam">
-                {isBn ? "HSC পরীক্ষার্থী" : "HSC Candidate"}
-              </option>
-            </select>
-            <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div>
+          <label className={labelClass}>{batchLabel}</label>
+          <ClassicSelect
+            label={batchLabel}
+            value={hscBatch}
+            onChange={(val) => setHscBatch(val)}
+            options={[
+              {
+                value: "HSC 1st Year",
+                label: isBn ? "HSC ১ম বর্ষ" : "HSC 1st Year",
+              },
+              {
+                value: "HSC 2nd Year",
+                label: isBn ? "HSC ২য় বর্ষ" : "HSC 2nd Year",
+              },
+              {
+                value: "HSC Test / Board Exam",
+                label: isBn ? "HSC পরীক্ষার্থী" : "HSC Candidate",
+              },
+            ]}
+          />
         </div>
 
         <div>
-          <label className={labelClass}>
-            {isBn ? "এলাকা (খুলনা) *" : "Area / Location *"}
-          </label>
-          <div className="relative">
-            <select
-              value={area}
-              onChange={(e) => setArea(e.target.value)}
-              className={selectClass}
-            >
-              {KHULNA_AREAS.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div>
+          <label className={labelClass}>{areaLabel}</label>
+          <ClassicSelect
+            label={areaLabel}
+            value={area}
+            onChange={(val) => setArea(val)}
+            options={KHULNA_AREAS.map((a) => ({ value: a, label: a }))}
+          />
         </div>
       </div>
 
       {/* Row 6: Days/Week & Mentor Preference */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className={labelClass}>
-            {isBn ? "সপ্তাহে কত দিন?" : "Days / Week"}
-          </label>
-          <div className="relative">
-            <select
-              value={daysPerWeek}
-              onChange={(e) => setDaysPerWeek(Number(e.target.value))}
-              className={selectClass}
-            >
-              {[2, 3, 4, 5, 6].map((d) => (
-                <option key={d} value={d}>
-                  {d} {isBn ? "দিন / সপ্তাহ" : "Days / Week"}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div>
+          <label className={labelClass}>{daysLabel}</label>
+          <ClassicSelect
+            label={daysLabel}
+            value={String(daysPerWeek)}
+            onChange={(val) => setDaysPerWeek(Number(val))}
+            options={[2, 3, 4, 5, 6].map((d) => ({
+              value: String(d),
+              label: `${d} ${isBn ? "দিন / সপ্তাহ" : "Days / Week"}`,
+            }))}
+          />
         </div>
 
         <div>
-          <label className={labelClass}>
-            {isBn ? "টিউটর পছন্দ" : "Mentor Preference"}
-          </label>
-          <div className="relative">
-            <select
-              value={tutorGenderPref}
-              onChange={(e) => setTutorGenderPref(e.target.value)}
-              className={selectClass}
-            >
-              <option value="Any">
-                {isBn ? "যেকোনো (KUET / KMC)" : "Any (KUET / KMC)"}
-              </option>
-              <option value="KUET Preferred">
-                {isBn ? "KUET শিক্ষার্থী" : "KUET Preferred"}
-              </option>
-              <option value="Khulna Medical Preferred">
-                {isBn ? "খুলনা মেডিকেল শিক্ষার্থী" : "Khulna Medical Preferred"}
-              </option>
-              <option value="Male Tutor">
-                {isBn ? "পুরুষ টিউটর" : "Male Tutor"}
-              </option>
-              <option value="Female Tutor">
-                {isBn ? "মহিলা টিউটর" : "Female Tutor"}
-              </option>
-            </select>
-            <ChevronDown className="w-4 h-4 text-neutral-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div>
+          <label className={labelClass}>{mentorPrefLabel}</label>
+          <ClassicSelect
+            label={mentorPrefLabel}
+            value={tutorGenderPref}
+            onChange={(val) => setTutorGenderPref(val)}
+            options={[
+              {
+                value: "Any",
+                label: isBn ? "যেকোনো (KUET / KMC)" : "Any (KUET / KMC)",
+              },
+              {
+                value: "KUET Preferred",
+                label: isBn ? "KUET শিক্ষার্থী" : "KUET Preferred",
+              },
+              {
+                value: "Khulna Medical Preferred",
+                label: isBn
+                  ? "খুলনা মেডিকেল শিক্ষার্থী"
+                  : "Khulna Medical Preferred",
+              },
+              { value: "Male Tutor", label: isBn ? "পুরুষ টিউটর" : "Male Tutor" },
+              {
+                value: "Female Tutor",
+                label: isBn ? "মহিলা টিউটর" : "Female Tutor",
+              },
+            ]}
+          />
         </div>
       </div>
 
