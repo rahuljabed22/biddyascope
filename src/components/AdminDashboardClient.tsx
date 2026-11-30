@@ -33,6 +33,7 @@ import type {
   TutorApplication,
 } from "@/lib/types";
 import type { StorageMode } from "@/lib/db";
+import AdminStudentCornerTab from "./AdminStudentCornerTab";
 
 interface OverviewResponse {
   storageMode: StorageMode;
@@ -44,7 +45,13 @@ interface OverviewResponse {
   analytics: AnalyticsSummary;
 }
 
-type TabKey = "analytics" | "applications" | "subjects" | "tutors" | "settings";
+type TabKey =
+  | "analytics"
+  | "applications"
+  | "student-corner"
+  | "subjects"
+  | "tutors"
+  | "settings";
 
 export default function AdminDashboardClient({
   initialAuthenticated,
@@ -301,6 +308,11 @@ export default function AdminDashboardClient({
               icon: FileText,
             },
             {
+              key: "student-corner" as TabKey,
+              label: "Student Corner",
+              icon: GraduationCap,
+            },
+            {
               key: "subjects" as TabKey,
               label: `Subjects (${data?.subjects.length ?? 0})`,
               icon: BookOpen,
@@ -352,6 +364,9 @@ export default function AdminDashboardClient({
                 onRefresh={loadOverview}
                 showToast={showToast}
               />
+            )}
+            {activeTab === "student-corner" && (
+              <AdminStudentCornerTab showToast={showToast} />
             )}
             {activeTab === "subjects" && (
               <SubjectsTab

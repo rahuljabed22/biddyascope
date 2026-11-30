@@ -119,6 +119,14 @@ function getPool(): Pool {
   return pgPool;
 }
 
+export function hasPgConnection(): boolean {
+  return Boolean(PG_CONN);
+}
+
+export function getPgPool(): Pool {
+  return getPool();
+}
+
 export function getStorageMode(): StorageMode {
   if (PG_CONN) return "postgres";
   if (process.env.VERCEL === "1") return "ephemeral-tmp";

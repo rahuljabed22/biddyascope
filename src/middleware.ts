@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 const STATIC_EXT_RE =
   /\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js|map|woff|woff2|ttf|txt|xml|json)$/i;
 
-const KNOWN_ROUTES = new Set(["/", "/apply", "/admin"]);
+const KNOWN_ROUTES = new Set(["/", "/apply", "/admin", "/student-corner"]);
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;

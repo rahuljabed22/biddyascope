@@ -89,12 +89,26 @@ export default function LandingClient({ settings, subjects }: Props) {
             <a href="#apply" className="hover:text-[#111827] transition-colors">
               {isBn ? "আবেদন ফর্ম" : "Apply Form"}
             </a>
+            <Link
+              href="/student-corner"
+              className="hover:text-[#111827] transition-colors"
+            >
+              {isBn ? "স্টুডেন্ট কর্নার" : "Student Corner"}
+            </Link>
             <Link href="/apply" className="hover:text-[#111827] transition-colors">
               {isBn ? "রেজিস্ট্রেশন পেজ" : "Direct Form Page"}
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <Link
+              href="/student-corner"
+              className="md:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs font-semibold text-[#111827] hover:bg-neutral-50 transition-colors"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-neutral-700" />
+              <span>{isBn ? "স্টুডেন্ট কর্নার" : "Portal"}</span>
+            </Link>
+
             <button
               type="button"
               onClick={() => setLang(isBn ? "en" : "bn")}
@@ -584,6 +598,12 @@ export default function LandingClient({ settings, subjects }: Props) {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5 text-xs">
+            <Link
+              href="/student-corner"
+              className="font-semibold text-[#111827] hover:underline"
+            >
+              {isBn ? "স্টুডেন্ট কর্নার" : "Student Corner"}
+            </Link>
             <PhoneLinks
               primary={settings.contactPhone}
               iconClassName="w-3.5 h-3.5 text-neutral-600 shrink-0"
