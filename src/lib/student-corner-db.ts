@@ -4,9 +4,11 @@ import crypto from "crypto";
 import { getPgPool, hasPgConnection } from "./db";
 import { hashPassword, verifyPasswordHash } from "./auth";
 import { DEFAULT_HSC_CHAPTERS } from "./hsc-curriculum";
+import { BUILTIN_LECTURE_MODULES } from "./lecture-modules-meta";
 import type {
   CornerChapter,
   CornerSubjectKey,
+  InteractiveSlide,
   LectureMaterial,
   MaterialType,
   PaperNumber,
@@ -20,9 +22,9 @@ interface StoredStudentRecord extends StudentAccount {
 interface CornerStoreShape {
   chapters: CornerChapter[];
   materials: LectureMaterial[];
-  files: Record<string, string>;
   students: StoredStudentRecord[];
   access: Record<string, string[]>;
+  seededDefaultLectures?: boolean;
 }
 
 let cornerPgInitPromise: Promise<void> | null = null;
@@ -49,30 +51,165 @@ function buildSeededChapters(): CornerChapter[] {
   return DEFAULT_HSC_CHAPTERS.map((c) => ({ ...c, createdAt: now }));
 }
 
+function buildSeededLectures(): LectureMaterial[] {
+  const now = new Date().toISOString();
+  return BUILTIN_LECTURE_MODULES.map((m) => ({
+    id: `lec-${m.key}`,
+    chapterId: m.defaultChapterId,
+    lectureNo: m.defaultLectureNo,
+    title: m.title,
+    description: m.summary,
+    materialType: "nextjs" as MaterialType,
+    componentKey: m.key,
+    slides: [],
+    customCode: "",
+    active: true,
+    createdAt: now,
+    updatedAt: now,
+  }));
+}
+
+function parseSlidesJson(raw: unknown): InteractiveSlide[] {
+  if (Array.isArray(raw)) return normalizeSlides(raw);
+  if (typeof raw !== "string" || !raw.trim()) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? normalizeSlides(parsed) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function normalizeSlides(input: unknown[]): InteractiveSlide[] {
+  const out: InteractiveSlide[] = [];
+  for (let i = 0; i < input.length; i++) {
+    const item = input[i] as Record<string, unknown> | null;
+    if (!item || typeof item !== "object") continue;
+    const title = String(item.title || "").trim();
+    const concept = String(item.concept || "").trim();
+    if (!title && !concept) continue;
+
+    const bulletPoints = Array.isArray(item.bulletPoints)
+      ? item.bulletPoints.map((b) => String(b || "").trim()).filter(Boolean)
+      : [];
+
+    let quiz: InteractiveSlide["quiz"] = undefined;
+    if (item.quiz && typeof item.quiz === "object") {
+      const q = item.quiz as Record<string, unknown>;
+      const question = String(q.question || "").trim();
+      const options = Array.isArray(q.options)
+        ? q.options.map((o) => String(o || "").trim()).filter(Boolean)
+        : [];
+      if (question && options.length >= 2) {
+        const rawIdx = Number(q.correctIndex ?? 0);
+        const correctIndex =
+          Number.isFinite(rawIdx) && rawIdx >= 0 && rawIdx < options.length
+            ? Math.floor(rawIdx)
+            : 0;
+        quiz = {
+          question,
+          options,
+          correctIndex,
+          explanation: String(q.explanation || "").trim(),
+        };
+      }
+    }
+
+    out.push({
+      id: String(item.id || `slide-${i + 1}`),
+      title: title || `Step ${i + 1}`,
+      subtitle: String(item.subtitle || "").trim() || undefined,
+      concept,
+      formula: String(item.formula || "").trim() || undefined,
+      bulletPoints,
+      callout: String(item.callout || "").trim() || undefined,
+      quiz,
+    });
+  }
+  return out;
+}
+
+function normalizeMaterialType(raw: unknown): MaterialType {
+  const mt = String(raw || "nextjs");
+  if (mt === "slides" || mt === "code" || mt === "nextjs") return mt;
+  return "slides";
+}
+
+function normalizeStoredMaterial(
+  raw: Record<string, unknown>
+): LectureMaterial {
+  const materialType = normalizeMaterialType(raw.materialType ?? raw.material_type);
+  const slides = parseSlidesJson(raw.slides ?? raw.slides_json);
+  const legacyNote = String(raw.noteContent ?? raw.note_content ?? "").trim();
+  const normalizedSlides =
+    materialType === "slides" && slides.length === 0 && legacyNote
+      ? [
+          {
+            id: "slide-1",
+            title: String(raw.title || "Overview"),
+            concept: legacyNote,
+            bulletPoints: [],
+          },
+        ]
+      : slides;
+
+  return {
+    id: String(raw.id),
+    chapterId: String(raw.chapterId ?? raw.chapter_id ?? ""),
+    lectureNo: Number(raw.lectureNo ?? raw.lecture_no ?? 1),
+    title: String(raw.title || ""),
+    description: String(raw.description || ""),
+    materialType,
+    componentKey: String(raw.componentKey ?? raw.component_key ?? ""),
+    slides: normalizedSlides,
+    customCode: String(raw.customCode ?? raw.custom_code ?? ""),
+    active: raw.active !== false,
+    createdAt: raw.createdAt
+      ? String(raw.createdAt)
+      : raw.created_at
+      ? new Date(String(raw.created_at)).toISOString()
+      : new Date().toISOString(),
+    updatedAt: raw.updatedAt
+      ? String(raw.updatedAt)
+      : raw.updated_at
+      ? new Date(String(raw.updated_at)).toISOString()
+      : new Date().toISOString(),
+  };
+}
+
 async function readCornerLocalStore(): Promise<CornerStoreShape> {
   const filePath = getCornerFilePath();
   try {
     const raw = await fs.readFile(filePath, "utf8");
     const parsed = JSON.parse(raw) as Partial<CornerStoreShape>;
+    const chapters =
+      Array.isArray(parsed.chapters) && parsed.chapters.length > 0
+        ? parsed.chapters
+        : buildSeededChapters();
+    const materials = Array.isArray(parsed.materials)
+      ? parsed.materials.map((m) =>
+          normalizeStoredMaterial(m as unknown as Record<string, unknown>)
+        )
+      : [];
+    const seededDefaultLectures = Boolean(parsed.seededDefaultLectures);
     return {
-      chapters:
-        Array.isArray(parsed.chapters) && parsed.chapters.length > 0
-          ? parsed.chapters
-          : buildSeededChapters(),
-      materials: Array.isArray(parsed.materials) ? parsed.materials : [],
-      files:
-        parsed.files && typeof parsed.files === "object" ? parsed.files : {},
+      chapters,
+      materials:
+        materials.length === 0 && !seededDefaultLectures
+          ? buildSeededLectures()
+          : materials,
       students: Array.isArray(parsed.students) ? parsed.students : [],
       access:
         parsed.access && typeof parsed.access === "object" ? parsed.access : {},
+      seededDefaultLectures: true,
     };
   } catch {
     const initial: CornerStoreShape = {
       chapters: buildSeededChapters(),
-      materials: [],
-      files: {},
+      materials: buildSeededLectures(),
       students: [],
       access: {},
+      seededDefaultLectures: true,
     };
     await writeCornerLocalStore(initial);
     return initial;
@@ -107,7 +244,10 @@ async function ensureCornerPgReady(): Promise<void> {
           lecture_no INTEGER NOT NULL DEFAULT 1,
           title TEXT NOT NULL,
           description TEXT NOT NULL DEFAULT '',
-          material_type TEXT NOT NULL DEFAULT 'file',
+          material_type TEXT NOT NULL DEFAULT 'nextjs',
+          component_key TEXT NOT NULL DEFAULT '',
+          slides_json TEXT NOT NULL DEFAULT '[]',
+          custom_code TEXT NOT NULL DEFAULT '',
           external_url TEXT NOT NULL DEFAULT '',
           file_name TEXT NOT NULL DEFAULT '',
           file_mime TEXT NOT NULL DEFAULT '',
@@ -118,10 +258,9 @@ async function ensureCornerPgReady(): Promise<void> {
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
 
-        CREATE TABLE IF NOT EXISTS bs_material_files (
-          material_id TEXT PRIMARY KEY REFERENCES bs_materials(id) ON DELETE CASCADE,
-          file_data TEXT NOT NULL
-        );
+        ALTER TABLE bs_materials ADD COLUMN IF NOT EXISTS component_key TEXT NOT NULL DEFAULT '';
+        ALTER TABLE bs_materials ADD COLUMN IF NOT EXISTS slides_json TEXT NOT NULL DEFAULT '[]';
+        ALTER TABLE bs_materials ADD COLUMN IF NOT EXISTS custom_code TEXT NOT NULL DEFAULT '';
 
         CREATE TABLE IF NOT EXISTS bs_students (
           id TEXT PRIMARY KEY,
@@ -161,6 +300,35 @@ async function ensureCornerPgReady(): Promise<void> {
           );
         }
       }
+
+      const matCount = await pool.query(
+        "SELECT COUNT(*)::int AS cnt FROM bs_materials"
+      );
+      if ((matCount.rows[0]?.cnt ?? 0) === 0) {
+        const seeded = buildSeededLectures();
+        for (const m of seeded) {
+          await pool.query(
+            `INSERT INTO bs_materials
+             (id, chapter_id, lecture_no, title, description, material_type, component_key, slides_json, custom_code, active, created_at, updated_at)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+             ON CONFLICT (id) DO NOTHING`,
+            [
+              m.id,
+              m.chapterId,
+              m.lectureNo,
+              m.title,
+              m.description,
+              m.materialType,
+              m.componentKey,
+              JSON.stringify(m.slides),
+              m.customCode,
+              m.active,
+              m.createdAt,
+              m.updatedAt,
+            ]
+          );
+        }
+      }
     })().catch((err) => {
       cornerPgInitPromise = null;
       throw err;
@@ -184,29 +352,7 @@ function mapChapterRow(r: Record<string, unknown>): CornerChapter {
 }
 
 function mapMaterialRow(r: Record<string, unknown>): LectureMaterial {
-  const mt = String(r.material_type || "file");
-  const materialType: MaterialType =
-    mt === "link" || mt === "note" ? mt : "file";
-  return {
-    id: String(r.id),
-    chapterId: String(r.chapter_id),
-    lectureNo: Number(r.lecture_no ?? 1),
-    title: String(r.title || ""),
-    description: String(r.description || ""),
-    materialType,
-    externalUrl: String(r.external_url || ""),
-    fileName: String(r.file_name || ""),
-    fileMime: String(r.file_mime || ""),
-    fileSize: Number(r.file_size ?? 0),
-    noteContent: String(r.note_content || ""),
-    active: Boolean(r.active),
-    createdAt: r.created_at
-      ? new Date(String(r.created_at)).toISOString()
-      : new Date().toISOString(),
-    updatedAt: r.updated_at
-      ? new Date(String(r.updated_at)).toISOString()
-      : new Date().toISOString(),
-  };
+  return normalizeStoredMaterial(r);
 }
 
 function mapStudentRow(r: Record<string, unknown>): StudentAccount {
@@ -273,6 +419,20 @@ export async function listChapters(): Promise<CornerChapter[]> {
   }
   const store = await readCornerLocalStore();
   return sortChapters(store.chapters);
+}
+
+export async function getChapterById(id: string): Promise<CornerChapter | null> {
+  if (hasPgConnection()) {
+    await ensureCornerPgReady();
+    const res = await getPgPool().query(
+      "SELECT * FROM bs_chapters WHERE id = $1",
+      [id]
+    );
+    if (res.rowCount === 0) return null;
+    return mapChapterRow(res.rows[0]);
+  }
+  const store = await readCornerLocalStore();
+  return store.chapters.find((c) => c.id === id) || null;
 }
 
 export async function createChapter(input: {
@@ -394,9 +554,6 @@ export async function deleteChapter(id: string): Promise<boolean> {
       store.materials.filter((m) => m.chapterId === id).map((m) => m.id)
     );
     store.materials = store.materials.filter((m) => m.chapterId !== id);
-    for (const mid of removedMatIds) {
-      delete store.files[mid];
-    }
     for (const sid of Object.keys(store.access)) {
       store.access[sid] = (store.access[sid] || []).filter(
         (mid) => !removedMatIds.has(mid)
@@ -407,7 +564,7 @@ export async function deleteChapter(id: string): Promise<boolean> {
   });
 }
 
-// ---------------- MATERIALS ----------------
+// ---------------- DYNAMIC LECTURE MATERIALS ----------------
 
 export async function listMaterials(
   onlyActive = false
@@ -443,34 +600,21 @@ export async function getMaterialById(
   return store.materials.find((m) => m.id === id) || null;
 }
 
-export async function getMaterialFileData(
-  materialId: string
-): Promise<string | null> {
-  if (hasPgConnection()) {
-    await ensureCornerPgReady();
-    const res = await getPgPool().query(
-      "SELECT file_data FROM bs_material_files WHERE material_id = $1",
-      [materialId]
-    );
-    return typeof res.rows[0]?.file_data === "string"
-      ? res.rows[0].file_data
-      : null;
-  }
-  const store = await readCornerLocalStore();
-  return typeof store.files[materialId] === "string"
-    ? store.files[materialId]
-    : null;
-}
-
 export async function createMaterial(
-  input: Omit<LectureMaterial, "id" | "createdAt" | "updatedAt">,
-  fileBase64?: string | null
+  input: Omit<LectureMaterial, "id" | "createdAt" | "updatedAt">
 ): Promise<LectureMaterial> {
   const now = new Date().toISOString();
   const material: LectureMaterial = {
-    ...input,
-    id: `mat-${crypto.randomUUID().slice(0, 10)}`,
+    id: `lec-${crypto.randomUUID().slice(0, 10)}`,
+    chapterId: input.chapterId,
     lectureNo: Math.max(1, Math.floor(input.lectureNo || 1)),
+    title: input.title.trim(),
+    description: input.description.trim(),
+    materialType: normalizeMaterialType(input.materialType),
+    componentKey: String(input.componentKey || "").trim(),
+    slides: normalizeSlides(input.slides || []),
+    customCode: String(input.customCode || ""),
+    active: input.active !== false,
     createdAt: now,
     updatedAt: now,
   };
@@ -480,8 +624,8 @@ export async function createMaterial(
     const pool = getPgPool();
     await pool.query(
       `INSERT INTO bs_materials
-       (id, chapter_id, lecture_no, title, description, material_type, external_url, file_name, file_mime, file_size, note_content, active, created_at, updated_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+       (id, chapter_id, lecture_no, title, description, material_type, component_key, slides_json, custom_code, active, created_at, updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
       [
         material.id,
         material.chapterId,
@@ -489,32 +633,20 @@ export async function createMaterial(
         material.title,
         material.description,
         material.materialType,
-        material.externalUrl,
-        material.fileName,
-        material.fileMime,
-        material.fileSize,
-        material.noteContent,
+        material.componentKey,
+        JSON.stringify(material.slides),
+        material.customCode,
         material.active,
         material.createdAt,
         material.updatedAt,
       ]
     );
-    if (fileBase64 && material.materialType === "file") {
-      await pool.query(
-        `INSERT INTO bs_material_files (material_id, file_data) VALUES ($1, $2)
-         ON CONFLICT (material_id) DO UPDATE SET file_data = EXCLUDED.file_data`,
-        [material.id, fileBase64]
-      );
-    }
     return material;
   }
 
   return withCornerFileLock(async () => {
     const store = await readCornerLocalStore();
     store.materials.push(material);
-    if (fileBase64 && material.materialType === "file") {
-      store.files[material.id] = fileBase64;
-    }
     await writeCornerLocalStore(store);
     return material;
   });
@@ -522,8 +654,7 @@ export async function createMaterial(
 
 export async function updateMaterial(
   id: string,
-  patch: Partial<Omit<LectureMaterial, "id" | "createdAt" | "updatedAt">>,
-  fileBase64?: string | null
+  patch: Partial<Omit<LectureMaterial, "id" | "createdAt" | "updatedAt">>
 ): Promise<LectureMaterial | null> {
   const updatedAt = new Date().toISOString();
 
@@ -540,13 +671,18 @@ export async function updateMaterial(
         typeof patch.lectureNo === "number"
           ? Math.max(1, Math.floor(patch.lectureNo))
           : cur.lectureNo,
+      materialType: patch.materialType
+        ? normalizeMaterialType(patch.materialType)
+        : cur.materialType,
+      slides: Array.isArray(patch.slides)
+        ? normalizeSlides(patch.slides)
+        : cur.slides,
       updatedAt,
     };
     await pool.query(
       `UPDATE bs_materials
        SET chapter_id=$2, lecture_no=$3, title=$4, description=$5, material_type=$6,
-           external_url=$7, file_name=$8, file_mime=$9, file_size=$10, note_content=$11,
-           active=$12, updated_at=$13
+           component_key=$7, slides_json=$8, custom_code=$9, active=$10, updated_at=$11
        WHERE id=$1`,
       [
         id,
@@ -555,26 +691,13 @@ export async function updateMaterial(
         next.title,
         next.description,
         next.materialType,
-        next.externalUrl,
-        next.fileName,
-        next.fileMime,
-        next.fileSize,
-        next.noteContent,
+        next.componentKey,
+        JSON.stringify(next.slides),
+        next.customCode,
         next.active,
         updatedAt,
       ]
     );
-    if (fileBase64 && next.materialType === "file") {
-      await pool.query(
-        `INSERT INTO bs_material_files (material_id, file_data) VALUES ($1, $2)
-         ON CONFLICT (material_id) DO UPDATE SET file_data = EXCLUDED.file_data`,
-        [id, fileBase64]
-      );
-    } else if (next.materialType !== "file") {
-      await pool.query("DELETE FROM bs_material_files WHERE material_id = $1", [
-        id,
-      ]);
-    }
     return next;
   }
 
@@ -591,14 +714,15 @@ export async function updateMaterial(
         typeof patch.lectureNo === "number"
           ? Math.max(1, Math.floor(patch.lectureNo))
           : cur.lectureNo,
+      materialType: patch.materialType
+        ? normalizeMaterialType(patch.materialType)
+        : cur.materialType,
+      slides: Array.isArray(patch.slides)
+        ? normalizeSlides(patch.slides)
+        : cur.slides,
       updatedAt,
     };
     store.materials[idx] = next;
-    if (fileBase64 && next.materialType === "file") {
-      store.files[id] = fileBase64;
-    } else if (next.materialType !== "file") {
-      delete store.files[id];
-    }
     await writeCornerLocalStore(store);
     return next;
   });
@@ -619,7 +743,6 @@ export async function deleteMaterial(id: string): Promise<boolean> {
     const before = store.materials.length;
     store.materials = store.materials.filter((m) => m.id !== id);
     if (store.materials.length === before) return false;
-    delete store.files[id];
     for (const sid of Object.keys(store.access)) {
       store.access[sid] = (store.access[sid] || []).filter((mid) => mid !== id);
     }
@@ -629,6 +752,10 @@ export async function deleteMaterial(id: string): Promise<boolean> {
 }
 
 // ---------------- STUDENTS ----------------
+
+function normalizeUsername(raw: string): string {
+  return raw.trim().toLowerCase().replace(/\s+/g, "");
+}
 
 export async function listStudents(): Promise<StudentAccount[]> {
   if (hasPgConnection()) {
@@ -661,38 +788,6 @@ export async function getStudentById(
   return found ? stripPasswordHash(found) : null;
 }
 
-export async function verifyStudentCredentials(
-  username: string,
-  password: string
-): Promise<{ student: StudentAccount; active: boolean } | null> {
-  const normalizedUser = username.trim().toLowerCase();
-  if (!normalizedUser || !password) return null;
-
-  if (hasPgConnection()) {
-    await ensureCornerPgReady();
-    const res = await getPgPool().query(
-      "SELECT * FROM bs_students WHERE LOWER(username) = $1",
-      [normalizedUser]
-    );
-    if (res.rowCount === 0) return null;
-    const row = res.rows[0];
-    if (!verifyPasswordHash(password, String(row.password_hash || ""))) {
-      return null;
-    }
-    const student = mapStudentRow(row);
-    return { student, active: student.active };
-  }
-
-  const store = await readCornerLocalStore();
-  const found = store.students.find(
-    (s) => s.username.toLowerCase() === normalizedUser
-  );
-  if (!found || !verifyPasswordHash(password, found.passwordHash)) {
-    return null;
-  }
-  return { student: stripPasswordHash(found), active: found.active };
-}
-
 export async function createStudent(input: {
   username: string;
   password: string;
@@ -700,13 +795,15 @@ export async function createStudent(input: {
   phone?: string;
   hscBatch?: string;
   active?: boolean;
-}): Promise<{ ok: true; student: StudentAccount } | { ok: false; error: string; status: number }> {
-  const username = input.username.trim().toLowerCase();
-  if (!/^[a-z0-9._-]{3,32}$/.test(username)) {
+}): Promise<
+  { ok: true; student: StudentAccount } | { ok: false; error: string; status: number }
+> {
+  const username = normalizeUsername(input.username);
+  if (username.length < 3 || !/^[a-z0-9._-]+$/.test(username)) {
     return {
       ok: false,
       error:
-        "User ID must be 3–32 characters (letters, numbers, dot, dash, or underscore).",
+        "User ID must be at least 3 characters (letters, numbers, dot, underscore, hyphen).",
       status: 400,
     };
   }
@@ -717,38 +814,39 @@ export async function createStudent(input: {
       status: 400,
     };
   }
-  if (!input.fullName || input.fullName.trim().length < 2) {
+  const fullName = input.fullName.trim();
+  if (!fullName) {
     return { ok: false, error: "Student full name is required.", status: 400 };
   }
 
   const now = new Date().toISOString();
-  const passwordHash = hashPassword(input.password);
   const record: StoredStudentRecord = {
     id: `stu-${crypto.randomUUID().slice(0, 10)}`,
     username,
-    passwordHash,
-    fullName: input.fullName.trim(),
-    phone: (input.phone || "").trim(),
-    hscBatch: (input.hscBatch || "HSC 1st Year").trim(),
-    active: input.active ?? true,
+    passwordHash: hashPassword(input.password),
+    fullName,
+    phone: String(input.phone || "").trim(),
+    hscBatch: String(input.hscBatch || "HSC 1st Year").trim(),
+    active: input.active !== false,
     createdAt: now,
     updatedAt: now,
   };
 
   if (hasPgConnection()) {
     await ensureCornerPgReady();
-    const dup = await getPgPool().query(
-      "SELECT id FROM bs_students WHERE LOWER(username) = $1",
+    const pool = getPgPool();
+    const dup = await pool.query(
+      "SELECT id FROM bs_students WHERE username = $1",
       [username]
     );
     if ((dup.rowCount ?? 0) > 0) {
       return {
         ok: false,
-        error: `User ID "${username}" is already taken.`,
+        error: "This User ID already exists. Choose a different User ID.",
         status: 409,
       };
     }
-    await getPgPool().query(
+    await pool.query(
       `INSERT INTO bs_students (id, username, password_hash, full_name, phone, hsc_batch, active, created_at, updated_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
       [
@@ -768,16 +866,16 @@ export async function createStudent(input: {
 
   return withCornerFileLock(async () => {
     const store = await readCornerLocalStore();
-    if (store.students.some((s) => s.username.toLowerCase() === username)) {
+    if (store.students.some((s) => s.username === username)) {
       return {
-        ok: false as const,
-        error: `User ID "${username}" is already taken.`,
+        ok: false,
+        error: "This User ID already exists. Choose a different User ID.",
         status: 409,
       };
     }
     store.students.push(record);
     await writeCornerLocalStore(store);
-    return { ok: true as const, student: stripPasswordHash(record) };
+    return { ok: true, student: stripPasswordHash(record) };
   });
 }
 
@@ -792,55 +890,49 @@ export async function updateStudent(
   }
 ): Promise<StudentAccount | null> {
   const updatedAt = new Date().toISOString();
-  const nextPasswordHash =
-    patch.newPassword && patch.newPassword.length >= 4
-      ? hashPassword(patch.newPassword)
-      : null;
 
   if (hasPgConnection()) {
     await ensureCornerPgReady();
-    const cur = await getStudentById(id);
-    if (!cur) return null;
-    const next: StudentAccount = {
-      ...cur,
-      fullName:
-        typeof patch.fullName === "string" && patch.fullName.trim()
-          ? patch.fullName.trim()
-          : cur.fullName,
-      phone:
-        typeof patch.phone === "string" ? patch.phone.trim() : cur.phone,
-      hscBatch:
-        typeof patch.hscBatch === "string"
-          ? patch.hscBatch.trim()
-          : cur.hscBatch,
-      active: typeof patch.active === "boolean" ? patch.active : cur.active,
+    const pool = getPgPool();
+    const existing = await pool.query(
+      "SELECT * FROM bs_students WHERE id = $1",
+      [id]
+    );
+    if (existing.rowCount === 0) return null;
+    const row = existing.rows[0];
+    const fullName =
+      typeof patch.fullName === "string" && patch.fullName.trim()
+        ? patch.fullName.trim()
+        : String(row.full_name);
+    const phone =
+      typeof patch.phone === "string" ? patch.phone.trim() : String(row.phone);
+    const hscBatch =
+      typeof patch.hscBatch === "string"
+        ? patch.hscBatch.trim()
+        : String(row.hsc_batch);
+    const active =
+      typeof patch.active === "boolean" ? patch.active : Boolean(row.active);
+    const passwordHash =
+      typeof patch.newPassword === "string" && patch.newPassword.length >= 4
+        ? hashPassword(patch.newPassword)
+        : String(row.password_hash);
+
+    await pool.query(
+      `UPDATE bs_students
+       SET full_name=$2, phone=$3, hsc_batch=$4, active=$5, password_hash=$6, updated_at=$7
+       WHERE id=$1`,
+      [id, fullName, phone, hscBatch, active, passwordHash, updatedAt]
+    );
+    return {
+      id,
+      username: String(row.username),
+      fullName,
+      phone,
+      hscBatch,
+      active,
+      createdAt: new Date(String(row.created_at)).toISOString(),
       updatedAt,
     };
-
-    if (nextPasswordHash) {
-      await getPgPool().query(
-        `UPDATE bs_students
-         SET full_name=$2, phone=$3, hsc_batch=$4, active=$5, password_hash=$6, updated_at=$7
-         WHERE id=$1`,
-        [
-          id,
-          next.fullName,
-          next.phone,
-          next.hscBatch,
-          next.active,
-          nextPasswordHash,
-          updatedAt,
-        ]
-      );
-    } else {
-      await getPgPool().query(
-        `UPDATE bs_students
-         SET full_name=$2, phone=$3, hsc_batch=$4, active=$5, updated_at=$6
-         WHERE id=$1`,
-        [id, next.fullName, next.phone, next.hscBatch, next.active, updatedAt]
-      );
-    }
-    return next;
   }
 
   return withCornerFileLock(async () => {
@@ -854,14 +946,16 @@ export async function updateStudent(
         typeof patch.fullName === "string" && patch.fullName.trim()
           ? patch.fullName.trim()
           : cur.fullName,
-      phone:
-        typeof patch.phone === "string" ? patch.phone.trim() : cur.phone,
+      phone: typeof patch.phone === "string" ? patch.phone.trim() : cur.phone,
       hscBatch:
         typeof patch.hscBatch === "string"
           ? patch.hscBatch.trim()
           : cur.hscBatch,
       active: typeof patch.active === "boolean" ? patch.active : cur.active,
-      passwordHash: nextPasswordHash || cur.passwordHash,
+      passwordHash:
+        typeof patch.newPassword === "string" && patch.newPassword.length >= 4
+          ? hashPassword(patch.newPassword)
+          : cur.passwordHash,
       updatedAt,
     };
     store.students[idx] = next;
@@ -891,6 +985,34 @@ export async function deleteStudent(id: string): Promise<boolean> {
   });
 }
 
+export async function verifyStudentCredentials(
+  rawUsername: string,
+  password: string
+): Promise<{ student: StudentAccount; active: boolean } | null> {
+  const username = normalizeUsername(rawUsername);
+  if (!username || !password) return null;
+
+  if (hasPgConnection()) {
+    await ensureCornerPgReady();
+    const res = await getPgPool().query(
+      "SELECT * FROM bs_students WHERE username = $1",
+      [username]
+    );
+    if (res.rowCount === 0) return null;
+    const row = res.rows[0];
+    if (!verifyPasswordHash(password, String(row.password_hash))) {
+      return null;
+    }
+    return { student: mapStudentRow(row), active: Boolean(row.active) };
+  }
+
+  const store = await readCornerLocalStore();
+  const found = store.students.find((s) => s.username === username);
+  if (!found) return null;
+  if (!verifyPasswordHash(password, found.passwordHash)) return null;
+  return { student: stripPasswordHash(found), active: found.active };
+}
+
 // ---------------- ACCESS CONTROL ----------------
 
 export async function getAllAccessMap(): Promise<Record<string, string[]>> {
@@ -900,16 +1022,16 @@ export async function getAllAccessMap(): Promise<Record<string, string[]>> {
       "SELECT student_id, material_id FROM bs_student_access"
     );
     const map: Record<string, string[]> = {};
-    for (const r of res.rows) {
-      const sid = String(r.student_id);
-      const mid = String(r.material_id);
+    for (const row of res.rows) {
+      const sid = String(row.student_id);
+      const mid = String(row.material_id);
       if (!map[sid]) map[sid] = [];
       map[sid].push(mid);
     }
     return map;
   }
   const store = await readCornerLocalStore();
-  return { ...store.access };
+  return store.access;
 }
 
 export async function getStudentMaterialIds(
@@ -924,9 +1046,7 @@ export async function getStudentMaterialIds(
     return res.rows.map((r) => String(r.material_id));
   }
   const store = await readCornerLocalStore();
-  return Array.isArray(store.access[studentId])
-    ? [...store.access[studentId]]
-    : [];
+  return Array.isArray(store.access[studentId]) ? store.access[studentId] : [];
 }
 
 export async function setStudentMaterialAccess(
@@ -1006,7 +1126,7 @@ export async function studentHasMaterialAccess(
 }
 
 /**
- * Return ONLY active chapters & lecture sheets explicitly granted to an active student.
+ * Return ONLY active chapters & dynamic lectures explicitly granted to an active student.
  */
 export async function getAuthorizedStudentPortalData(studentId: string): Promise<{
   student: StudentAccount;
@@ -1023,7 +1143,13 @@ export async function getAuthorizedStudentPortalData(studentId: string): Promise
   ]);
 
   const grantedSet = new Set(grantedIds);
-  const materials = allMaterials.filter((m) => grantedSet.has(m.id));
+  const materials = allMaterials
+    .filter((m) => grantedSet.has(m.id))
+    .map((m) => ({
+      ...m,
+      // Keep portal listing payload lightweight; full code/slides load on /student-corner/lecture/[id]
+      customCode: "",
+    }));
   const chapterIdSet = new Set(materials.map((m) => m.chapterId));
   const chapters = allChapters.filter((c) => chapterIdSet.has(c.id));
 

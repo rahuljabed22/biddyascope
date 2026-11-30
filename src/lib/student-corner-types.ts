@@ -2,7 +2,13 @@ export type CornerSubjectKey = "physics" | "chemistry" | "math" | "biology";
 
 export type PaperNumber = 1 | 2;
 
-export type MaterialType = "file" | "link" | "note";
+/**
+ * Dynamic interactive Next.js lecture modes (no static PDF uploads):
+ * - "nextjs": Native React/Next.js interactive animated component from registry
+ * - "slides": Dynamic animated interactive slide deck with formulas & quizzes
+ * - "code":   Custom interactive HTML/CSS/JS/SVG/Canvas animation sandbox
+ */
+export type MaterialType = "nextjs" | "slides" | "code";
 
 export interface CornerSubjectMeta {
   key: CornerSubjectKey;
@@ -20,6 +26,37 @@ export interface CornerChapter {
   createdAt: string;
 }
 
+export interface InteractiveSlideQuiz {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface InteractiveSlide {
+  id: string;
+  title: string;
+  subtitle?: string;
+  concept: string;
+  formula?: string;
+  bulletPoints: string[];
+  callout?: string;
+  quiz?: InteractiveSlideQuiz;
+}
+
+export interface BuiltinLectureModuleMeta {
+  key: string;
+  subjectKey: CornerSubjectKey;
+  paper: PaperNumber;
+  defaultChapterId: string;
+  defaultLectureNo: number;
+  title: string;
+  titleBn: string;
+  summary: string;
+  summaryBn: string;
+  animationFeatures: string[];
+}
+
 export interface LectureMaterial {
   id: string;
   chapterId: string;
@@ -27,11 +64,9 @@ export interface LectureMaterial {
   title: string;
   description: string;
   materialType: MaterialType;
-  externalUrl: string;
-  fileName: string;
-  fileMime: string;
-  fileSize: number;
-  noteContent: string;
+  componentKey: string;
+  slides: InteractiveSlide[];
+  customCode: string;
   active: boolean;
   createdAt: string;
   updatedAt: string;

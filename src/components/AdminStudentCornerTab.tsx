@@ -1,22 +1,29 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   BookOpen,
   Check,
+  Code2,
   ExternalLink,
-  FileText,
   KeyRound,
+  Layers,
   Plus,
+  RefreshCw,
+  Save,
   ShieldCheck,
+  Sparkles,
   Trash2,
-  Upload,
+  UserPlus,
   Users,
 } from "lucide-react";
 import type {
+  BuiltinLectureModuleMeta,
   CornerChapter,
   CornerSubjectKey,
   CornerSubjectMeta,
+  InteractiveSlide,
   LectureMaterial,
   MaterialType,
   PaperNumber,
@@ -25,73 +32,94 @@ import type {
 
 interface CornerOverview {
   subjects: CornerSubjectMeta[];
+  builtinModules: BuiltinLectureModuleMeta[];
   chapters: CornerChapter[];
   materials: LectureMaterial[];
   students: StudentAccount[];
   accessMap: Record<string, string[]>;
 }
 
-type SubTab = "materials" | "students" | "chapters";
+type SubTab = "lectures" | "students" | "chapters";
 
-function formatFileSize(bytes: number): string {
-  if (!bytes) return "";
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+interface SlideDraft {
+  id: string;
+  title: string;
+  subtitle: string;
+  concept: string;
+  formula: string;
+  bulletsText: string;
+  callout: string;
+  quizQuestion: string;
+  quizOptionsText: string;
+  quizCorrectIndex: number;
+  quizExplanation: string;
+}
+
+function emptySlideDraft(n: number): SlideDraft {
+  return {
+    id: `slide-${Date.now()}-${n}`,
+    title: "",
+    subtitle: "",
+    concept: "",
+    formula: "",
+    bulletsText: "",
+    callout: "",
+    quizQuestion: "",
+    quizOptionsText: "",
+    quizCorrectIndex: 0,
+    quizExplanation: "",
+  };
 }
 
 export default function AdminStudentCornerTab({
   showToast,
 }: {
-  showToast: (msg: string) => void;
+  showToast: (msg: string, type?: "ok" | "err") => void;
 }) {
+  const [subTab, setSubTab] = useState<SubTab>("lectures");
   const [data, setData] = useState<CornerOverview | null>(null);
   const [loading, setLoading] = useState(true);
-  const [subTab, setSubTab] = useState<SubTab>("materials");
 
-  // Shared subject/paper selection for materials & chapters
-  const [selSubject, setSelSubject] = useState<CornerSubjectKey>("physics");
-  const [selPaper, setSelPaper] = useState<PaperNumber>(1);
-  const [selChapterId, setSelChapterId] = useState<string>("");
+  // Shared subject / paper filter
+  const [subjectKey, setSubjectKey] = useState<CornerSubjectKey>("physics");
+  const [paper, setPaper] = useState<PaperNumber>(1);
+  const [selectedChapterId, setSelectedChapterId] = useState<string>("");
 
-  // Upload / Create Material form state
-  const [lectureNo, setLectureNo] = useState(1);
+  // Dynamic Lecture creator form
+  const [lectureNo, setLectureNo] = useState("1");
   const [matTitle, setMatTitle] = useState("");
   const [matDesc, setMatDesc] = useState("");
-  const [matType, setMatType] = useState<MaterialType>("file");
-  const [matUrl, setMatUrl] = useState("");
-  const [matNote, setMatNote] = useState("");
-  const [matFile, setMatFile] = useState<File | null>(null);
-  const [matSaving, setMatSaving] = useState(false);
-  const [matError, setMatError] = useState("");
+  const [matType, setMatType] = useState<MaterialType>("nextjs");
+  const [componentKey, setComponentKey] = useState("phy-1-ch02-vector-lab");
+  const [slideDrafts, setSlideDrafts] = useState<SlideDraft[]>([
+    emptySlideDraft(1),
+  ]);
+  const [customCode, setCustomCode] = useState("");
+  const [savingMat, setSavingMat] = useState(false);
 
-  // Create Chapter form state
-  const [newChNo, setNewChNo] = useState(1);
+  // Chapter creator form
+  const [newChNo, setNewChNo] = useState("1");
   const [newChTitle, setNewChTitle] = useState("");
   const [newChTitleBn, setNewChTitleBn] = useState("");
-  const [chSaving, setChSaving] = useState(false);
+  const [savingChapter, setSavingChapter] = useState(false);
 
-  // Create Student form state
-  const [stuName, setStuName] = useState("");
+  // Student creator & access manager
   const [stuUsername, setStuUsername] = useState("");
   const [stuPassword, setStuPassword] = useState("");
+  const [stuFullName, setStuFullName] = useState("");
   const [stuPhone, setStuPhone] = useState("");
   const [stuBatch, setStuBatch] = useState("HSC 1st Year");
-  const [stuSaving, setStuSaving] = useState(false);
-  const [stuError, setStuError] = useState("");
+  const [creatingStudent, setCreatingStudent] = useState(false);
 
-  // Selected student for Access Control
-  const [activeStudentId, setActiveStudentId] = useState<string>("");
+  const [selectedStudentId, setSelectedStudentId] = useState<string>("");
   const [draftAccessIds, setDraftAccessIds] = useState<Set<string>>(new Set());
-  const [accessSubject, setAccessSubject] =
+  const [savingAccess, setSavingAccess] = useState(false);
+  const [accessFilterSubject, setAccessFilterSubject] =
     useState<CornerSubjectKey>("physics");
-  const [accessPaper, setAccessPaper] = useState<PaperNumber>(1);
-  const [accessChapterId, setAccessChapterId] = useState<string>("");
-  const [accessSaving, setAccessSaving] = useState(false);
+  const [accessFilterPaper, setAccessFilterPaper] = useState<PaperNumber>(1);
 
-  // Reset student password modal/inline
-  const [resetStudentId, setResetStudentId] = useState<string | null>(null);
-  const [resetPasswordVal, setResetPasswordVal] = useState("");
+  const [resetPwStudentId, setResetPwStudentId] = useState<string | null>(null);
+  const [resetPwValue, setResetPwValue] = useState("");
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -99,14 +127,15 @@ export default function AdminStudentCornerTab({
       const res = await fetch("/api/admin/student-corner/overview", {
         cache: "no-store",
       });
-      if (res.ok) {
-        const json = (await res.json()) as CornerOverview;
-        setData(json);
-      }
+      if (!res.ok) throw new Error("Failed to load");
+      const json = (await res.json()) as CornerOverview;
+      setData(json);
+    } catch {
+      showToast("Failed to load Student Corner data", "err");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [showToast]);
 
   useEffect(() => {
     loadData();
@@ -115,821 +144,1124 @@ export default function AdminStudentCornerTab({
   const filteredChapters = useMemo(() => {
     if (!data) return [];
     return data.chapters.filter(
-      (c) => c.subjectKey === selSubject && c.paper === selPaper
+      (c) => c.subjectKey === subjectKey && c.paper === paper
     );
-  }, [data, selSubject, selPaper]);
+  }, [data, subjectKey, paper]);
 
   useEffect(() => {
     if (
       filteredChapters.length > 0 &&
-      !filteredChapters.some((c) => c.id === selChapterId)
+      !filteredChapters.some((c) => c.id === selectedChapterId)
     ) {
-      setSelChapterId(filteredChapters[0].id);
+      setSelectedChapterId(filteredChapters[0].id);
     }
-  }, [filteredChapters, selChapterId]);
+  }, [filteredChapters, selectedChapterId]);
 
   const chapterMaterials = useMemo(() => {
-    if (!data || !selChapterId) return [];
-    return data.materials
-      .filter((m) => m.chapterId === selChapterId)
-      .sort((a, b) => a.lectureNo - b.lectureNo);
-  }, [data, selChapterId]);
+    if (!data || !selectedChapterId) return [];
+    return data.materials.filter((m) => m.chapterId === selectedChapterId);
+  }, [data, selectedChapterId]);
 
-  // Auto-suggest next lecture number when switching chapter
   useEffect(() => {
+    if (!selectedChapterId) return;
     const maxNo = chapterMaterials.reduce(
-      (max, m) => Math.max(max, m.lectureNo),
+      (acc, m) => Math.max(acc, m.lectureNo),
       0
     );
-    setLectureNo(maxNo + 1);
-  }, [chapterMaterials]);
-
-  // Access management helpers
-  const accessChapters = useMemo(() => {
-    if (!data) return [];
-    return data.chapters.filter(
-      (c) => c.subjectKey === accessSubject && c.paper === accessPaper
-    );
-  }, [data, accessSubject, accessPaper]);
+    setLectureNo(String(maxNo + 1));
+  }, [selectedChapterId, chapterMaterials]);
 
   useEffect(() => {
+    if (!data) return;
     if (
-      accessChapters.length > 0 &&
-      !accessChapters.some((c) => c.id === accessChapterId)
+      data.students.length > 0 &&
+      !data.students.some((s) => s.id === selectedStudentId)
     ) {
-      setAccessChapterId(accessChapters[0].id);
+      setSelectedStudentId(data.students[0].id);
     }
-  }, [accessChapters, accessChapterId]);
+  }, [data, selectedStudentId]);
 
-  const accessChapterMaterials = useMemo(() => {
-    if (!data || !accessChapterId) return [];
-    return data.materials
-      .filter((m) => m.chapterId === accessChapterId)
-      .sort((a, b) => a.lectureNo - b.lectureNo);
-  }, [data, accessChapterId]);
-
-  function selectStudentForAccess(studentId: string) {
-    setActiveStudentId(studentId);
-    const currentIds = data?.accessMap[studentId] || [];
-    setDraftAccessIds(new Set(currentIds));
-  }
-
-  function toggleMaterialAccess(materialId: string) {
-    setDraftAccessIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(materialId)) next.delete(materialId);
-      else next.add(materialId);
-      return next;
-    });
-  }
-
-  function grantAllInAccessChapter() {
-    setDraftAccessIds((prev) => {
-      const next = new Set(prev);
-      for (const m of accessChapterMaterials) next.add(m.id);
-      return next;
-    });
-  }
-
-  function revokeAllInAccessChapter() {
-    setDraftAccessIds((prev) => {
-      const next = new Set(prev);
-      for (const m of accessChapterMaterials) next.delete(m.id);
-      return next;
-    });
-  }
-
-  async function handleSaveAccess() {
-    if (!activeStudentId) return;
-    setAccessSaving(true);
-    try {
-      const res = await fetch("/api/admin/student-corner/access", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          studentId: activeStudentId,
-          materialIds: Array.from(draftAccessIds),
-        }),
-      });
-      if (res.ok) {
-        showToast("Student lecture access updated!");
-        await loadData();
-      }
-    } finally {
-      setAccessSaving(false);
-    }
-  }
-
-  async function handleUploadMaterial(e: React.FormEvent) {
-    e.preventDefault();
-    setMatError("");
-    if (!selChapterId) {
-      setMatError("Please select a chapter first.");
+  useEffect(() => {
+    if (!data || !selectedStudentId) {
+      setDraftAccessIds(new Set());
       return;
     }
-    setMatSaving(true);
-    try {
-      let res: Response;
-      if (matType === "file") {
-        if (!matFile) {
-          setMatError("Please select a PDF or image file (max 4 MB).");
-          setMatSaving(false);
-          return;
-        }
-        const fd = new FormData();
-        fd.append("chapterId", selChapterId);
-        fd.append("lectureNo", String(lectureNo));
-        fd.append("title", matTitle);
-        fd.append("description", matDesc);
-        fd.append("materialType", "file");
-        fd.append("file", matFile);
-        res = await fetch("/api/admin/student-corner/materials", {
-          method: "POST",
-          body: fd,
-        });
-      } else {
-        res = await fetch("/api/admin/student-corner/materials", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chapterId: selChapterId,
-            lectureNo,
-            title: matTitle,
-            description: matDesc,
-            materialType: matType,
-            externalUrl: matUrl,
-            noteContent: matNote,
-          }),
-        });
-      }
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setMatError(json.error || "Failed to upload lecture sheet.");
-      } else {
-        setMatTitle("");
-        setMatDesc("");
-        setMatUrl("");
-        setMatNote("");
-        setMatFile(null);
-        showToast("Lecture sheet uploaded!");
-        await loadData();
-      }
-    } catch {
-      setMatError("Network error while uploading.");
-    } finally {
-      setMatSaving(false);
-    }
-  }
+    setDraftAccessIds(new Set(data.accessMap[selectedStudentId] || []));
+  }, [data, selectedStudentId]);
 
-  async function handleDeleteMaterial(id: string) {
-    if (!confirm("Delete this lecture sheet permanently?")) return;
-    const res = await fetch(`/api/admin/student-corner/materials/${id}`, {
-      method: "DELETE",
-    });
-    if (res.ok) {
-      showToast("Lecture sheet deleted.");
-      await loadData();
+  const applyBuiltinPreset = (key: string) => {
+    setComponentKey(key);
+    const meta = data?.builtinModules.find((m) => m.key === key);
+    if (meta) {
+      setSubjectKey(meta.subjectKey);
+      setPaper(meta.paper);
+      setSelectedChapterId(meta.defaultChapterId);
+      if (!matTitle.trim()) setMatTitle(meta.title);
+      if (!matDesc.trim()) setMatDesc(meta.summary);
     }
-  }
+  };
 
-  async function handleCreateChapter(e: React.FormEvent) {
+  const handleCreateMaterial = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newChTitle.trim() && !newChTitleBn.trim()) return;
-    setChSaving(true);
+    if (!selectedChapterId) {
+      showToast("Select a chapter first", "err");
+      return;
+    }
+    if (!matTitle.trim()) {
+      showToast("Lecture title is required", "err");
+      return;
+    }
+
+    const payload: Record<string, unknown> = {
+      chapterId: selectedChapterId,
+      lectureNo: Number(lectureNo) || 1,
+      title: matTitle.trim(),
+      description: matDesc.trim(),
+      materialType: matType,
+      active: true,
+    };
+
+    if (matType === "nextjs") {
+      if (!componentKey.trim()) {
+        showToast("Select or enter a Next.js module key", "err");
+        return;
+      }
+      payload.componentKey = componentKey.trim();
+    } else if (matType === "slides") {
+      const builtSlides: InteractiveSlide[] = slideDrafts
+        .filter((s) => s.title.trim() || s.concept.trim())
+        .map((s, idx) => {
+          const quizOptions = s.quizOptionsText
+            .split("\n")
+            .map((o) => o.trim())
+            .filter(Boolean);
+          return {
+            id: s.id || `slide-${idx + 1}`,
+            title: s.title.trim() || `Slide ${idx + 1}`,
+            subtitle: s.subtitle.trim() || undefined,
+            concept: s.concept.trim(),
+            formula: s.formula.trim() || undefined,
+            bulletPoints: s.bulletsText
+              .split("\n")
+              .map((b) => b.trim())
+              .filter(Boolean),
+            callout: s.callout.trim() || undefined,
+            quiz:
+              s.quizQuestion.trim() && quizOptions.length >= 2
+                ? {
+                    question: s.quizQuestion.trim(),
+                    options: quizOptions,
+                    correctIndex: Math.min(
+                      Math.max(0, s.quizCorrectIndex),
+                      quizOptions.length - 1
+                    ),
+                    explanation: s.quizExplanation.trim(),
+                  }
+                : undefined,
+          };
+        });
+      if (builtSlides.length === 0) {
+        showToast("Add at least one slide with title or concept", "err");
+        return;
+      }
+      payload.slides = builtSlides;
+    } else if (matType === "code") {
+      if (!customCode.trim()) {
+        showToast("Paste interactive HTML/CSS/JS animation code", "err");
+        return;
+      }
+      payload.customCode = customCode;
+    }
+
+    setSavingMat(true);
+    try {
+      const res = await fetch("/api/admin/student-corner/materials", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        showToast(json.error || "Failed to publish dynamic lecture", "err");
+        return;
+      }
+      showToast("Dynamic animated lecture published!");
+      setMatTitle("");
+      setMatDesc("");
+      setSlideDrafts([emptySlideDraft(1)]);
+      setCustomCode("");
+      await loadData();
+    } catch {
+      showToast("Network error while saving lecture", "err");
+    } finally {
+      setSavingMat(false);
+    }
+  };
+
+  const handleDeleteMaterial = async (id: string, title: string) => {
+    if (!confirm(`Delete lecture "${title}"? Students will lose access immediately.`)) {
+      return;
+    }
+    try {
+      const res = await fetch(`/api/admin/student-corner/materials/${id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error();
+      showToast("Lecture deleted");
+      await loadData();
+    } catch {
+      showToast("Failed to delete lecture", "err");
+    }
+  };
+
+  const handleCreateChapter = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newChTitle.trim()) {
+      showToast("Chapter title is required", "err");
+      return;
+    }
+    setSavingChapter(true);
     try {
       const res = await fetch("/api/admin/student-corner/chapters", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          subjectKey: selSubject,
-          paper: selPaper,
-          chapterNo: newChNo,
-          title: newChTitle.trim() || newChTitleBn.trim(),
-          titleBn: newChTitleBn.trim() || newChTitle.trim(),
+          subjectKey,
+          paper,
+          chapterNo: Number(newChNo) || 1,
+          title: newChTitle.trim(),
+          titleBn: newChTitleBn.trim(),
         }),
       });
-      if (res.ok) {
-        setNewChTitle("");
-        setNewChTitleBn("");
-        setNewChNo((n) => n + 1);
-        showToast("Chapter added!");
-        await loadData();
+      const json = await res.json();
+      if (!res.ok) {
+        showToast(json.error || "Failed to add chapter", "err");
+        return;
       }
-    } finally {
-      setChSaving(false);
-    }
-  }
-
-  async function handleDeleteChapter(id: string) {
-    if (
-      !confirm("Delete this chapter and all lecture sheets inside it?")
-    )
-      return;
-    const res = await fetch(`/api/admin/student-corner/chapters/${id}`, {
-      method: "DELETE",
-    });
-    if (res.ok) {
-      showToast("Chapter deleted.");
+      showToast("Chapter added");
+      setNewChTitle("");
+      setNewChTitleBn("");
       await loadData();
+    } catch {
+      showToast("Failed to add chapter", "err");
+    } finally {
+      setSavingChapter(false);
     }
-  }
+  };
 
-  async function handleCreateStudent(e: React.FormEvent) {
+  const handleDeleteChapter = async (ch: CornerChapter) => {
+    if (
+      !confirm(
+        `Delete Chapter ${ch.chapterNo} (${ch.title}) and all its dynamic lectures?`
+      )
+    ) {
+      return;
+    }
+    try {
+      const res = await fetch(`/api/admin/student-corner/chapters/${ch.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error();
+      showToast("Chapter deleted");
+      await loadData();
+    } catch {
+      showToast("Failed to delete chapter", "err");
+    }
+  };
+
+  const handleCreateStudent = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStuError("");
-    setStuSaving(true);
+    if (!stuUsername.trim() || !stuPassword || !stuFullName.trim()) {
+      showToast("Full name, User ID, and Password are required", "err");
+      return;
+    }
+    setCreatingStudent(true);
     try {
       const res = await fetch("/api/admin/student-corner/students", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          fullName: stuName,
-          username: stuUsername,
+          username: stuUsername.trim(),
           password: stuPassword,
-          phone: stuPhone,
-          hscBatch: stuBatch,
+          fullName: stuFullName.trim(),
+          phone: stuPhone.trim(),
+          hscBatch: stuBatch.trim(),
         }),
       });
-      const json = await res.json().catch(() => ({}));
+      const json = await res.json();
       if (!res.ok) {
-        setStuError(json.error || "Failed to create student account.");
-      } else {
-        setStuName("");
-        setStuUsername("");
-        setStuPassword("");
-        setStuPhone("");
-        showToast(`Student "${json.student.username}" created!`);
-        await loadData();
-        setActiveStudentId(json.student.id);
-        setDraftAccessIds(new Set());
+        showToast(json.error || "Failed to create student", "err");
+        return;
       }
+      showToast(`Student "${json.student.username}" created!`);
+      setStuUsername("");
+      setStuPassword("");
+      setStuFullName("");
+      setStuPhone("");
+      await loadData();
+      setSelectedStudentId(json.student.id);
+    } catch {
+      showToast("Network error while creating student", "err");
     } finally {
-      setStuSaving(false);
+      setCreatingStudent(false);
     }
-  }
+  };
 
-  async function handleToggleStudentActive(stu: StudentAccount) {
-    const res = await fetch(`/api/admin/student-corner/students/${stu.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ active: !stu.active }),
-    });
-    if (res.ok) {
+  const handleToggleStudentActive = async (student: StudentAccount) => {
+    try {
+      const res = await fetch(
+        `/api/admin/student-corner/students/${student.id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ active: !student.active }),
+        }
+      );
+      if (!res.ok) throw new Error();
       showToast(
-        stu.active ? "Student account suspended." : "Student account activated."
+        student.active ? "Student account suspended" : "Student account activated"
       );
       await loadData();
+    } catch {
+      showToast("Failed to update student status", "err");
     }
-  }
+  };
 
-  async function handleResetStudentPassword(studentId: string) {
-    if (resetPasswordVal.length < 4) return;
-    const res = await fetch(`/api/admin/student-corner/students/${studentId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ newPassword: resetPasswordVal }),
-    });
-    if (res.ok) {
-      setResetStudentId(null);
-      setResetPasswordVal("");
-      showToast("Student password updated!");
-    }
-  }
-
-  async function handleDeleteStudent(stu: StudentAccount) {
-    if (!confirm(`Delete student "${stu.fullName}" (@${stu.username})?`))
+  const handleResetPassword = async (studentId: string) => {
+    if (resetPwValue.length < 4) {
+      showToast("New password must be at least 4 characters", "err");
       return;
-    const res = await fetch(`/api/admin/student-corner/students/${stu.id}`, {
-      method: "DELETE",
-    });
-    if (res.ok) {
-      if (activeStudentId === stu.id) setActiveStudentId("");
-      showToast("Student deleted.");
-      await loadData();
     }
-  }
+    try {
+      const res = await fetch(
+        `/api/admin/student-corner/students/${studentId}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ newPassword: resetPwValue }),
+        }
+      );
+      if (!res.ok) throw new Error();
+      showToast("Student password updated");
+      setResetPwStudentId(null);
+      setResetPwValue("");
+    } catch {
+      showToast("Failed to reset password", "err");
+    }
+  };
+
+  const handleDeleteStudent = async (student: StudentAccount) => {
+    if (!confirm(`Delete student "${student.fullName}" (${student.username})?`)) {
+      return;
+    }
+    try {
+      const res = await fetch(
+        `/api/admin/student-corner/students/${student.id}`,
+        { method: "DELETE" }
+      );
+      if (!res.ok) throw new Error();
+      showToast("Student deleted");
+      await loadData();
+    } catch {
+      showToast("Failed to delete student", "err");
+    }
+  };
+
+  const toggleAccessId = (matId: string) => {
+    setDraftAccessIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(matId)) next.delete(matId);
+      else next.add(matId);
+      return next;
+    });
+  };
+
+  const toggleChapterAll = (mats: LectureMaterial[], grantAll: boolean) => {
+    setDraftAccessIds((prev) => {
+      const next = new Set(prev);
+      for (const m of mats) {
+        if (grantAll) next.add(m.id);
+        else next.delete(m.id);
+      }
+      return next;
+    });
+  };
+
+  const handleSaveAccess = async () => {
+    if (!selectedStudentId) return;
+    setSavingAccess(true);
+    try {
+      const res = await fetch("/api/admin/student-corner/access", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          studentId: selectedStudentId,
+          materialIds: Array.from(draftAccessIds),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        showToast(json.error || "Failed to save access", "err");
+        return;
+      }
+      showToast(`Saved access (${json.materialIds.length} lectures granted)`);
+      await loadData();
+    } catch {
+      showToast("Failed to save student access", "err");
+    } finally {
+      setSavingAccess(false);
+    }
+  };
 
   if (loading && !data) {
     return (
       <div className="rounded-2xl bg-white p-10 text-center text-sm text-[#0B162C]/60 border border-[#0B162C]/10">
-        Loading Student Corner data...
+        Loading Student Corner manager...
       </div>
     );
   }
 
   if (!data) return null;
 
-  const activeStudent = data.students.find((s) => s.id === activeStudentId);
-  const materialById = new Map(data.materials.map((m) => [m.id, m]));
-  const chapterById = new Map(data.chapters.map((c) => [c.id, c]));
+  const selectedStudent =
+    data.students.find((s) => s.id === selectedStudentId) || null;
+
+  const accessChapters = data.chapters.filter(
+    (c) => c.subjectKey === accessFilterSubject && c.paper === accessFilterPaper
+  );
 
   return (
     <div className="space-y-6">
-      {/* Header & Sub-Tabs */}
-      <div className="rounded-2xl bg-white p-5 sm:p-6 border border-[#0B162C]/10 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Top Summary & Sub-Tab Switcher */}
+      <div className="bg-white rounded-2xl border border-[#0B162C]/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-extrabold text-[#0B162C]">
-            Student Corner Manager
+            Dynamic Next.js Student Corner
           </h2>
-          <p className="text-xs text-[#0B162C]/65 mt-0.5">
-            Upload chapter-wise lecture sheets, create student IDs &amp; grant specific lecture access per student.
+          <p className="text-xs text-[#0B162C]/60 mt-0.5">
+            Create interactive animated Next.js lectures (no static PDFs), create student
+            logins, and grant exact per-chapter per-lecture access.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {[
-            {
-              key: "materials" as SubTab,
-              label: `Lecture Sheets (${data.materials.length})`,
-              icon: Upload,
-            },
-            {
-              key: "students" as SubTab,
-              label: `Students & Access (${data.students.length})`,
-              icon: ShieldCheck,
-            },
-            {
-              key: "chapters" as SubTab,
-              label: `Chapters (${data.chapters.length})`,
-              icon: BookOpen,
-            },
-          ].map((t) => {
-            const Icon = t.icon;
-            const active = subTab === t.key;
-            return (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setSubTab(t.key)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
-                  active
-                    ? "bg-[#0B162C] text-white"
-                    : "bg-[#FAF8F4] text-[#0B162C]/75 hover:bg-[#0B162C]/10"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{t.label}</span>
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/student-corner"
+            target="_blank"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#0B162C]/15 text-xs font-bold text-[#0B162C] hover:bg-[#0B162C]/5"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Open Portal</span>
+          </Link>
+          <button
+            type="button"
+            onClick={loadData}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#0B162C]/15 text-xs font-bold text-[#0B162C] hover:bg-[#0B162C]/5 cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Refresh</span>
+          </button>
         </div>
       </div>
 
-      {/* ==================== SUB-TAB 1: LECTURE SHEETS & UPLOAD ==================== */}
-      {subTab === "materials" && (
+      {/* Sub-navigation */}
+      <div className="flex flex-wrap gap-2">
+        {[
+          {
+            key: "lectures" as SubTab,
+            label: `Dynamic Lectures (${data.materials.length})`,
+            icon: Sparkles,
+          },
+          {
+            key: "students" as SubTab,
+            label: `Students & Access (${data.students.length})`,
+            icon: Users,
+          },
+          {
+            key: "chapters" as SubTab,
+            label: `Chapters (${data.chapters.length})`,
+            icon: BookOpen,
+          },
+        ].map((t) => {
+          const Icon = t.icon;
+          const active = subTab === t.key;
+          return (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setSubTab(t.key)}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
+                active
+                  ? "bg-[#0B162C] text-white border-[#0B162C]"
+                  : "bg-white text-[#0B162C]/70 border-[#0B162C]/15 hover:bg-[#0B162C]/5"
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ==================== SUB-TAB 1: DYNAMIC LECTURES ==================== */}
+      {subTab === "lectures" && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          {/* Upload Form */}
+          {/* Left: Dynamic Lecture Creator */}
           <form
-            onSubmit={handleUploadMaterial}
-            className="lg:col-span-5 rounded-2xl bg-white p-6 border border-[#0B162C]/10 shadow-sm space-y-4"
+            onSubmit={handleCreateMaterial}
+            className="lg:col-span-6 bg-white rounded-2xl border border-[#0B162C]/10 p-5 space-y-4"
           >
-            <h3 className="font-extrabold text-base border-b border-[#0B162C]/10 pb-3">
-              Upload New Lecture Sheet / Material
+            <h3 className="text-sm font-extrabold text-[#0B162C] flex items-center gap-2">
+              <Sparkles className="w-4 h-4" />
+              <span>Create Dynamic Animated Lecture</span>
             </h3>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold mb-1">Subject</label>
-                <select
-                  value={selSubject}
-                  onChange={(e) =>
-                    setSelSubject(e.target.value as CornerSubjectKey)
-                  }
-                  className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2 text-xs font-semibold"
+            {/* Subject selector */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {data.subjects.map((sub) => (
+                <button
+                  key={sub.key}
+                  type="button"
+                  onClick={() => setSubjectKey(sub.key)}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                    subjectKey === sub.key
+                      ? "bg-[#0B162C] text-white border-[#0B162C]"
+                      : "bg-[#F8FAFC] text-[#0B162C]/75 border-[#0B162C]/10 hover:bg-[#0B162C]/5"
+                  }`}
                 >
-                  {data.subjects.map((s) => (
-                    <option key={s.key} value={s.key}>
-                      {s.nameBn} ({s.name})
+                  {sub.name}
+                </button>
+              ))}
+            </div>
+
+            {/* Paper selector */}
+            <div className="grid grid-cols-2 gap-2">
+              {([1, 2] as PaperNumber[]).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPaper(p)}
+                  className={`py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+                    paper === p
+                      ? "bg-[#0B162C] text-white border-[#0B162C]"
+                      : "bg-[#F8FAFC] text-[#0B162C]/75 border-[#0B162C]/10"
+                  }`}
+                >
+                  {p === 1 ? "1st Paper (১ম পত্র)" : "2nd Paper (২য় পত্র)"}
+                </button>
+              ))}
+            </div>
+
+            {/* Chapter & Lecture No */}
+            <div className="grid sm:grid-cols-4 gap-3">
+              <div className="sm:col-span-3 space-y-1">
+                <label className="block text-xs font-bold text-[#0B162C]/70">
+                  Chapter
+                </label>
+                <select
+                  value={selectedChapterId}
+                  onChange={(e) => setSelectedChapterId(e.target.value)}
+                  className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2.5 text-xs font-semibold text-[#0B162C]"
+                >
+                  {filteredChapters.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      Ch {c.chapterNo}: {c.titleBn || c.title} ({c.title})
                     </option>
                   ))}
                 </select>
               </div>
-              <div>
-                <label className="block text-xs font-bold mb-1">Paper</label>
-                <select
-                  value={selPaper}
-                  onChange={(e) =>
-                    setSelPaper(Number(e.target.value) === 2 ? 2 : 1)
-                  }
-                  className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2 text-xs font-semibold"
-                >
-                  <option value={1}>১ম পত্র (1st Paper)</option>
-                  <option value={2}>২য় পত্র (2nd Paper)</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold mb-1">Chapter</label>
-              <select
-                value={selChapterId}
-                onChange={(e) => setSelChapterId(e.target.value)}
-                className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2 text-xs font-semibold"
-              >
-                {filteredChapters.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    অধ্যায় {c.chapterNo}: {c.titleBn} ({c.title})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <label className="block text-xs font-bold mb-1">
-                  Lecture No *
+              <div className="space-y-1">
+                <label className="block text-xs font-bold text-[#0B162C]/70">
+                  Lecture #
                 </label>
                 <input
                   type="number"
                   min={1}
-                  required
                   value={lectureNo}
-                  onChange={(e) => setLectureNo(Number(e.target.value))}
-                  className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs font-semibold"
+                  onChange={(e) => setLectureNo(e.target.value)}
+                  className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2.5 text-xs font-bold text-[#0B162C]"
                 />
               </div>
-              <div className="col-span-2">
-                <label className="block text-xs font-bold mb-1">
-                  Material Type
+            </div>
+
+            {/* Dynamic Lecture Engine Type */}
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-[#0B162C]/70">
+                Dynamic Lecture Format (No PDF)
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  {
+                    key: "nextjs" as MaterialType,
+                    label: "Next.js Lab",
+                    icon: Sparkles,
+                  },
+                  {
+                    key: "slides" as MaterialType,
+                    label: "Animated Slides",
+                    icon: Layers,
+                  },
+                  {
+                    key: "code" as MaterialType,
+                    label: "Interactive Code",
+                    icon: Code2,
+                  },
+                ].map((opt) => {
+                  const Icon = opt.icon;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => setMatType(opt.key)}
+                      className={`inline-flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-bold border cursor-pointer ${
+                        matType === opt.key
+                          ? "bg-[#0B162C] text-white border-[#0B162C]"
+                          : "bg-[#F8FAFC] text-[#0B162C]/70 border-[#0B162C]/15"
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Title & Summary */}
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <label className="block text-xs font-bold text-[#0B162C]/70">
+                  Lecture Title *
+                </label>
+                <input
+                  type="text"
+                  value={matTitle}
+                  onChange={(e) => setMatTitle(e.target.value)}
+                  placeholder="e.g., Lecture 1: Vector Addition & Parallelogram Law"
+                  className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2.5 text-xs text-[#0B162C]"
+                  required
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-xs font-bold text-[#0B162C]/70">
+                  Short Description (optional)
+                </label>
+                <input
+                  type="text"
+                  value={matDesc}
+                  onChange={(e) => setMatDesc(e.target.value)}
+                  placeholder="Key animated concepts covered in this lecture..."
+                  className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2.5 text-xs text-[#0B162C]"
+                />
+              </div>
+            </div>
+
+            {/* Mode-Specific Editor */}
+            {matType === "nextjs" && (
+              <div className="space-y-2.5 rounded-xl bg-[#F8FAFC] border border-[#0B162C]/10 p-3.5">
+                <label className="block text-xs font-bold text-[#0B162C]">
+                  Built-in Next.js Animated Module
                 </label>
                 <select
-                  value={matType}
-                  onChange={(e) => setMatType(e.target.value as MaterialType)}
-                  className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2 text-xs font-semibold"
+                  value={
+                    data.builtinModules.some((m) => m.key === componentKey)
+                      ? componentKey
+                      : ""
+                  }
+                  onChange={(e) => {
+                    if (e.target.value) applyBuiltinPreset(e.target.value);
+                  }}
+                  className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2 text-xs font-semibold text-[#0B162C]"
                 >
-                  <option value="file">Upload PDF / Image (max 4 MB)</option>
-                  <option value="link">External Link (Google Drive / PDF)</option>
-                  <option value="note">Text Lecture Note</option>
+                  <option value="">-- Select registered Next.js module --</option>
+                  {data.builtinModules.map((m) => (
+                    <option key={m.key} value={m.key}>
+                      {m.key} — {m.title}
+                    </option>
+                  ))}
                 </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold mb-1">
-                Lecture Title *
-              </label>
-              <input
-                type="text"
-                required
-                value={matTitle}
-                onChange={(e) => setMatTitle(e.target.value)}
-                placeholder="e.g., লেকচার ১: ভেক্টর রাশি ও সামান্তরিক সূত্র"
-                className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold mb-1">
-                Short Description (Optional)
-              </label>
-              <input
-                type="text"
-                value={matDesc}
-                onChange={(e) => setMatDesc(e.target.value)}
-                placeholder="Topics covered in this sheet..."
-                className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
-              />
-            </div>
-
-            {matType === "file" && (
-              <div>
-                <label className="block text-xs font-bold mb-1">
-                  Select File (PDF, PNG, JPG, WEBP — max 4 MB) *
-                </label>
-                <input
-                  type="file"
-                  accept=".pdf,image/png,image/jpeg,image/webp"
-                  onChange={(e) => setMatFile(e.target.files?.[0] || null)}
-                  className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs bg-[#FAF8F4]"
-                />
+                <div className="space-y-1">
+                  <label className="block text-[11px] font-semibold text-[#0B162C]/65">
+                    Or enter custom React registry key
+                  </label>
+                  <input
+                    type="text"
+                    value={componentKey}
+                    onChange={(e) => setComponentKey(e.target.value)}
+                    placeholder="e.g., phy-1-ch02-vector-lab"
+                    className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2 text-xs font-mono-code text-[#0B162C]"
+                  />
+                </div>
               </div>
             )}
 
-            {matType === "link" && (
-              <div>
-                <label className="block text-xs font-bold mb-1">
-                  Google Drive or PDF URL *
-                </label>
-                <input
-                  type="url"
-                  required
-                  value={matUrl}
-                  onChange={(e) => setMatUrl(e.target.value)}
-                  placeholder="https://drive.google.com/file/d/.../view"
-                  className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
-                />
+            {matType === "slides" && (
+              <div className="space-y-3 rounded-xl bg-[#F8FAFC] border border-[#0B162C]/10 p-3.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#0B162C]">
+                    Animated Slide Deck ({slideDrafts.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSlideDrafts((prev) => [
+                        ...prev,
+                        emptySlideDraft(prev.length + 1),
+                      ])
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B162C] text-white text-[11px] font-bold cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Add Slide</span>
+                  </button>
+                </div>
+
+                <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                  {slideDrafts.map((s, sIdx) => (
+                    <div
+                      key={s.id}
+                      className="rounded-xl bg-white border border-[#0B162C]/10 p-3 space-y-2"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-[#0B162C]">
+                          Slide #{sIdx + 1}
+                        </span>
+                        {slideDrafts.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSlideDrafts((prev) =>
+                                prev.filter((_, i) => i !== sIdx)
+                              )
+                            }
+                            className="text-[11px] text-red-600 font-semibold hover:underline cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="text"
+                        value={s.title}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setSlideDrafts((prev) =>
+                            prev.map((item, i) =>
+                              i === sIdx ? { ...item, title: v } : item
+                            )
+                          );
+                        }}
+                        placeholder="Slide Heading *"
+                        className="w-full rounded-lg border border-[#0B162C]/15 px-2.5 py-1.5 text-xs"
+                      />
+                      <textarea
+                        rows={2}
+                        value={s.concept}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setSlideDrafts((prev) =>
+                            prev.map((item, i) =>
+                              i === sIdx ? { ...item, concept: v } : item
+                            )
+                          );
+                        }}
+                        placeholder="Main explanation / concept..."
+                        className="w-full rounded-lg border border-[#0B162C]/15 px-2.5 py-1.5 text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={s.formula}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setSlideDrafts((prev) =>
+                            prev.map((item, i) =>
+                              i === sIdx ? { ...item, formula: v } : item
+                            )
+                          );
+                        }}
+                        placeholder="Formula highlight (optional, e.g., F = ma)"
+                        className="w-full rounded-lg border border-[#0B162C]/15 px-2.5 py-1.5 text-xs font-mono-code"
+                      />
+                      <textarea
+                        rows={2}
+                        value={s.bulletsText}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setSlideDrafts((prev) =>
+                            prev.map((item, i) =>
+                              i === sIdx ? { ...item, bulletsText: v } : item
+                            )
+                          );
+                        }}
+                        placeholder="Step-by-step animated reveal points (one per line)"
+                        className="w-full rounded-lg border border-[#0B162C]/15 px-2.5 py-1.5 text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={s.quizQuestion}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setSlideDrafts((prev) =>
+                            prev.map((item, i) =>
+                              i === sIdx ? { ...item, quizQuestion: v } : item
+                            )
+                          );
+                        }}
+                        placeholder="Optional MCQ question for this slide"
+                        className="w-full rounded-lg border border-[#0B162C]/15 px-2.5 py-1.5 text-xs"
+                      />
+                      {s.quizQuestion.trim() && (
+                        <div className="space-y-1.5 pl-2 border-l-2 border-[#0B162C]/15">
+                          <textarea
+                            rows={2}
+                            value={s.quizOptionsText}
+                            onChange={(e) => {
+                              const v = e.target.value;
+                              setSlideDrafts((prev) =>
+                                prev.map((item, i) =>
+                                  i === sIdx
+                                    ? { ...item, quizOptionsText: v }
+                                    : item
+                                )
+                              );
+                            }}
+                            placeholder="MCQ options (one per line, minimum 2)"
+                            className="w-full rounded-lg border border-[#0B162C]/15 px-2.5 py-1.5 text-xs"
+                          />
+                          <div className="grid grid-cols-2 gap-2">
+                            <input
+                              type="number"
+                              min={0}
+                              value={s.quizCorrectIndex}
+                              onChange={(e) => {
+                                const v = Number(e.target.value) || 0;
+                                setSlideDrafts((prev) =>
+                                  prev.map((item, i) =>
+                                    i === sIdx
+                                      ? { ...item, quizCorrectIndex: v }
+                                      : item
+                                  )
+                                );
+                              }}
+                              placeholder="Correct index (0 = 1st)"
+                              className="w-full rounded-lg border border-[#0B162C]/15 px-2.5 py-1.5 text-xs"
+                            />
+                            <input
+                              type="text"
+                              value={s.quizExplanation}
+                              onChange={(e) => {
+                                const v = e.target.value;
+                                setSlideDrafts((prev) =>
+                                  prev.map((item, i) =>
+                                    i === sIdx
+                                      ? { ...item, quizExplanation: v }
+                                      : item
+                                  )
+                                );
+                              }}
+                              placeholder="Answer explanation"
+                              className="w-full rounded-lg border border-[#0B162C]/15 px-2.5 py-1.5 text-xs"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
-            {matType === "note" && (
-              <div>
-                <label className="block text-xs font-bold mb-1">
-                  Lecture Note Text *
+            {matType === "code" && (
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-[#0B162C]/70">
+                  Interactive HTML / CSS / JS / SVG / Canvas Animation Code *
                 </label>
                 <textarea
-                  rows={5}
-                  required
-                  value={matNote}
-                  onChange={(e) => setMatNote(e.target.value)}
-                  placeholder="Write your lecture note content here..."
-                  className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
+                  rows={8}
+                  value={customCode}
+                  onChange={(e) => setCustomCode(e.target.value)}
+                  placeholder="Paste interactive animated HTML/CSS/JS simulation code here..."
+                  className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2.5 text-xs font-mono-code text-[#0B162C]"
                 />
-              </div>
-            )}
-
-            {matError && (
-              <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700">
-                {matError}
+                <p className="text-[11px] text-[#0B162C]/55">
+                  Runs smoothly inside a sandboxed interactive full-screen canvas on{" "}
+                  <code>/student-corner/lecture/[id]</code>.
+                </p>
               </div>
             )}
 
             <button
               type="submit"
-              disabled={matSaving}
-              className="w-full py-2.5 rounded-xl bg-[#0F766E] text-white text-xs font-bold hover:bg-[#0D5E58] cursor-pointer disabled:opacity-60"
+              disabled={savingMat}
+              className="w-full py-2.5 rounded-xl bg-[#0B162C] text-white text-xs sm:text-sm font-bold hover:bg-[#13264A] disabled:opacity-50 cursor-pointer"
             >
-              {matSaving ? "Uploading..." : "Upload Lecture Sheet"}
+              {savingMat ? "Publishing..." : "Publish Dynamic Lecture"}
             </button>
           </form>
 
-          {/* Existing Materials in Selected Chapter */}
-          <div className="lg:col-span-7 rounded-2xl bg-white p-6 border border-[#0B162C]/10 shadow-sm space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0B162C]/10 pb-3">
-              <div>
-                <h3 className="font-extrabold text-base">
-                  Lecture Sheets in Selected Chapter
+          {/* Right: Existing Dynamic Lectures in Selected Chapter + Quick All-Lectures List */}
+          <div className="lg:col-span-6 space-y-4">
+            <div className="bg-white rounded-2xl border border-[#0B162C]/10 p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-extrabold text-[#0B162C]">
+                  Lectures in Selected Chapter ({chapterMaterials.length})
                 </h3>
-                <p className="text-xs text-[#0B162C]/60">
-                  {chapterById.get(selChapterId)?.titleBn || "Select a chapter"} —{" "}
-                  {chapterMaterials.length} item(s)
-                </p>
               </div>
+
+              {chapterMaterials.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#0B162C]/15 p-8 text-center text-xs text-[#0B162C]/55">
+                  No dynamic lectures in this chapter yet. Create one from the left panel!
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {chapterMaterials.map((m) => (
+                    <div
+                      key={m.id}
+                      className="rounded-xl border border-[#0B162C]/10 p-3.5 flex items-start justify-between gap-3 hover:bg-[#F8FAFC]"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-2 py-0.5 rounded bg-[#0B162C] text-white text-[11px] font-bold">
+                            Lecture {m.lectureNo}
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-[#0B162C]/10 text-[#0B162C] text-[10px] font-bold uppercase">
+                            {m.materialType === "nextjs"
+                              ? `Next.js Lab (${m.componentKey})`
+                              : m.materialType === "slides"
+                              ? `Animated Slides (${m.slides.length})`
+                              : "Interactive Code"}
+                          </span>
+                        </div>
+                        <div className="text-sm font-bold text-[#0B162C] truncate">
+                          {m.title}
+                        </div>
+                        {m.description && (
+                          <div className="text-xs text-[#0B162C]/65 line-clamp-2">
+                            {m.description}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <Link
+                          href={`/student-corner/lecture/${m.id}`}
+                          target="_blank"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0B162C] text-white text-[11px] font-bold hover:bg-[#13264A]"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          <span>Live Preview</span>
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteMaterial(m.id, m.title)}
+                          className="p-2 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
+                          title="Delete Lecture"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {chapterMaterials.length === 0 ? (
-              <p className="text-xs text-[#0B162C]/60 py-8 text-center">
-                No lecture sheets uploaded in this chapter yet. Use the form on the left to add Lecture 1.
-              </p>
-            ) : (
-              <div className="divide-y divide-[#0B162C]/10">
-                {chapterMaterials.map((m) => (
-                  <div
-                    key={m.id}
-                    className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                  >
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono-code text-[11px] font-bold px-2 py-0.5 rounded bg-[#FAF8F4] border border-[#0B162C]/15">
-                          Lecture {m.lectureNo}
-                        </span>
-                        <span className="text-[11px] uppercase font-semibold text-[#0B162C]/55">
-                          {m.materialType}
-                          {m.fileSize ? ` • ${formatFileSize(m.fileSize)}` : ""}
-                        </span>
-                      </div>
-                      <p className="text-sm font-bold text-[#0B162C]">
-                        {m.title}
-                      </p>
-                      {m.description && (
-                        <p className="text-xs text-[#0B162C]/65">
-                          {m.description}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {m.materialType === "file" && (
-                        <a
-                          href={`/api/admin/student-corner/materials/${m.id}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#0B162C]/15 text-xs font-semibold hover:bg-[#FAF8F4]"
-                        >
-                          <FileText className="w-3.5 h-3.5" />
-                          <span>Preview</span>
-                        </a>
-                      )}
-                      {m.materialType === "link" && m.externalUrl && (
-                        <a
-                          href={m.externalUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#0B162C]/15 text-xs font-semibold hover:bg-[#FAF8F4]"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          <span>Open</span>
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteMaterial(m.id)}
-                        className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
-                        title="Delete"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
+            {/* Built-in Ready Animated Next.js Labs Quick Overview */}
+            <div className="bg-white rounded-2xl border border-[#0B162C]/10 p-5 space-y-3">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-[#0B162C]/60">
+                All Published Dynamic Lectures ({data.materials.length})
               </div>
-            )}
+              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                {data.materials.map((m) => {
+                  const ch = data.chapters.find((c) => c.id === m.chapterId);
+                  return (
+                    <div
+                      key={m.id}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#0B162C]/10 px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-bold text-[#0B162C] truncate">
+                          L{m.lectureNo}: {m.title}
+                        </div>
+                        <div className="text-[11px] text-[#0B162C]/55 truncate">
+                          {ch
+                            ? `${ch.subjectKey.toUpperCase()} P${ch.paper} Ch${ch.chapterNo} (${ch.title})`
+                            : m.chapterId}
+                        </div>
+                      </div>
+                      <Link
+                        href={`/student-corner/lecture/${m.id}`}
+                        target="_blank"
+                        className="px-2.5 py-1 rounded-lg border border-[#0B162C]/15 text-[11px] font-bold text-[#0B162C] hover:bg-[#0B162C]/5 shrink-0"
+                      >
+                        Preview
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       )}
 
-      {/* ==================== SUB-TAB 2: STUDENTS & ACCESS CONTROL ==================== */}
+      {/* ==================== SUB-TAB 2: STUDENTS & ACCESS ==================== */}
       {subTab === "students" && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
           {/* Left: Create Student + Student List */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="lg:col-span-5 space-y-5">
             <form
               onSubmit={handleCreateStudent}
-              className="rounded-2xl bg-white p-6 border border-[#0B162C]/10 shadow-sm space-y-3.5"
+              className="bg-white rounded-2xl border border-[#0B162C]/10 p-5 space-y-3"
             >
-              <h3 className="font-extrabold text-base border-b border-[#0B162C]/10 pb-3 flex items-center gap-2">
-                <Users className="w-4 h-4" />
+              <h3 className="text-sm font-extrabold text-[#0B162C] flex items-center gap-2">
+                <UserPlus className="w-4 h-4" />
                 <span>Create Student Login Account</span>
               </h3>
-
-              <div>
-                <label className="block text-xs font-bold mb-1">
-                  Student Full Name *
-                </label>
+              <div className="grid sm:grid-cols-2 gap-2.5">
                 <input
                   type="text"
+                  value={stuFullName}
+                  onChange={(e) => setStuFullName(e.target.value)}
+                  placeholder="Student Full Name *"
+                  className="rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
                   required
-                  value={stuName}
-                  onChange={(e) => setStuName(e.target.value)}
-                  placeholder="e.g., Sadman Sakib"
-                  className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
+                />
+                <input
+                  type="text"
+                  value={stuBatch}
+                  onChange={(e) => setStuBatch(e.target.value)}
+                  placeholder="Batch (e.g., HSC 2026)"
+                  className="rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
+                />
+                <input
+                  type="text"
+                  value={stuUsername}
+                  onChange={(e) => setStuUsername(e.target.value)}
+                  placeholder="User ID * (e.g., rahim01)"
+                  className="rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs font-mono-code"
+                  required
+                />
+                <input
+                  type="text"
+                  value={stuPassword}
+                  onChange={(e) => setStuPassword(e.target.value)}
+                  placeholder="Password * (min 4 chars)"
+                  className="rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs font-mono-code"
+                  required
                 />
               </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold mb-1">
-                    User ID (Login) *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={stuUsername}
-                    onChange={(e) => setStuUsername(e.target.value)}
-                    placeholder="e.g., sadman01"
-                    className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold mb-1">
-                    Password *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={stuPassword}
-                    onChange={(e) => setStuPassword(e.target.value)}
-                    placeholder="Min 4 chars"
-                    className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold mb-1">
-                    Phone (Optional)
-                  </label>
-                  <input
-                    type="tel"
-                    value={stuPhone}
-                    onChange={(e) => setStuPhone(e.target.value)}
-                    placeholder="017XXXXXXXX"
-                    className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold mb-1">Batch</label>
-                  <input
-                    type="text"
-                    value={stuBatch}
-                    onChange={(e) => setStuBatch(e.target.value)}
-                    className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
-                  />
-                </div>
-              </div>
-
-              {stuError && (
-                <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700">
-                  {stuError}
-                </div>
-              )}
-
+              <input
+                type="text"
+                value={stuPhone}
+                onChange={(e) => setStuPhone(e.target.value)}
+                placeholder="Phone (optional)"
+                className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
+              />
               <button
                 type="submit"
-                disabled={stuSaving}
-                className="w-full py-2.5 rounded-xl bg-[#0F766E] text-white text-xs font-bold hover:bg-[#0D5E58] cursor-pointer disabled:opacity-60"
+                disabled={creatingStudent}
+                className="w-full py-2.5 rounded-xl bg-[#0B162C] text-white text-xs font-bold hover:bg-[#13264A] disabled:opacity-50 cursor-pointer"
               >
-                {stuSaving ? "Creating..." : "Create Student Account"}
+                {creatingStudent ? "Creating..." : "Create Student Account"}
               </button>
             </form>
 
-            {/* Student Directory */}
-            <div className="rounded-2xl bg-white p-6 border border-[#0B162C]/10 shadow-sm space-y-3">
-              <h3 className="font-extrabold text-base border-b border-[#0B162C]/10 pb-3">
+            <div className="bg-white rounded-2xl border border-[#0B162C]/10 p-5 space-y-3">
+              <h3 className="text-sm font-extrabold text-[#0B162C]">
                 Registered Students ({data.students.length})
               </h3>
               {data.students.length === 0 ? (
-                <p className="text-xs text-[#0B162C]/60 py-6 text-center">
-                  No student accounts created yet.
-                </p>
+                <div className="text-xs text-[#0B162C]/55 py-6 text-center">
+                  No student accounts yet. Create one above.
+                </div>
               ) : (
-                <div className="space-y-2.5">
-                  {data.students.map((stu) => {
-                    const grantedCount = (data.accessMap[stu.id] || []).length;
-                    const isSelected = activeStudentId === stu.id;
+                <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+                  {data.students.map((st) => {
+                    const selected = st.id === selectedStudentId;
+                    const grantedCount = (data.accessMap[st.id] || []).length;
                     return (
                       <div
-                        key={stu.id}
-                        className={`rounded-xl border p-3.5 space-y-2 transition-colors ${
-                          isSelected
-                            ? "border-[#0B162C] bg-[#FAF8F4]"
-                            : "border-[#0B162C]/10 bg-white"
+                        key={st.id}
+                        className={`rounded-xl border p-3 space-y-2 transition-colors ${
+                          selected
+                            ? "border-[#0B162C] bg-[#0B162C]/[0.03]"
+                            : "border-[#0B162C]/10 hover:bg-[#F8FAFC]"
                         }`}
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <p className="text-sm font-bold text-[#0B162C]">
-                              {stu.fullName}
-                            </p>
-                            <p className="text-xs text-[#0B162C]/60">
-                              ID: <code className="font-mono-code font-bold">{stu.username}</code>{" "}
-                              • {grantedCount} lecture(s)
-                            </p>
+                        <div
+                          onClick={() => setSelectedStudentId(st.id)}
+                          className="cursor-pointer flex items-start justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-extrabold text-[#0B162C] flex items-center gap-2">
+                              <span className="truncate">{st.fullName}</span>
+                              {!st.active && (
+                                <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px]">
+                                  Suspended
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] font-mono-code text-[#0B162C]/65">
+                              ID: {st.username} • {st.hscBatch}
+                            </div>
                           </div>
-                          <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                              stu.active
-                                ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                                : "bg-rose-50 text-rose-700 border border-rose-200"
-                            }`}
-                          >
-                            {stu.active ? "Active" : "Suspended"}
+                          <span className="px-2 py-0.5 rounded-full bg-[#0B162C]/10 text-[#0B162C] text-[10px] font-bold shrink-0">
+                            {grantedCount} lectures
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#0B162C]/10">
                           <button
                             type="button"
-                            onClick={() => selectStudentForAccess(stu.id)}
-                            className="px-3 py-1.5 rounded-lg bg-[#0B162C] text-white text-[11px] font-bold hover:bg-teal-900 cursor-pointer"
+                            onClick={() => setSelectedStudentId(st.id)}
+                            className="px-2.5 py-1 rounded-lg bg-[#0B162C] text-white text-[11px] font-bold cursor-pointer"
                           >
                             Manage Access
                           </button>
                           <button
                             type="button"
+                            onClick={() => handleToggleStudentActive(st)}
+                            className="px-2.5 py-1 rounded-lg border border-[#0B162C]/15 text-[11px] font-semibold text-[#0B162C] cursor-pointer"
+                          >
+                            {st.active ? "Suspend" : "Activate"}
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => {
-                              setResetStudentId(
-                                resetStudentId === stu.id ? null : stu.id
+                              setResetPwStudentId(
+                                resetPwStudentId === st.id ? null : st.id
                               );
-                              setResetPasswordVal("");
+                              setResetPwValue("");
                             }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#0B162C]/15 text-[11px] font-semibold hover:bg-[#FAF8F4] cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[#0B162C]/15 text-[11px] font-semibold text-[#0B162C] cursor-pointer"
                           >
                             <KeyRound className="w-3 h-3" />
-                            <span>Password</span>
+                            <span>Reset PW</span>
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleToggleStudentActive(stu)}
-                            className="px-2.5 py-1.5 rounded-lg border border-[#0B162C]/15 text-[11px] font-semibold hover:bg-[#FAF8F4] cursor-pointer"
-                          >
-                            {stu.active ? "Suspend" : "Activate"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteStudent(stu)}
-                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer ml-auto"
+                            onClick={() => handleDeleteStudent(st)}
+                            className="ml-auto p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer"
                             title="Delete Student"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
 
-                        {resetStudentId === stu.id && (
-                          <div className="pt-2 border-t border-[#0B162C]/10 flex gap-2">
+                        {resetPwStudentId === st.id && (
+                          <div className="flex items-center gap-2 pt-1">
                             <input
                               type="text"
-                              value={resetPasswordVal}
-                              onChange={(e) =>
-                                setResetPasswordVal(e.target.value)
-                              }
+                              value={resetPwValue}
+                              onChange={(e) => setResetPwValue(e.target.value)}
                               placeholder="New password (min 4 chars)"
-                              className="flex-1 rounded-lg border border-[#0B162C]/15 px-2.5 py-1.5 text-xs bg-white"
+                              className="flex-1 rounded-lg border border-[#0B162C]/20 px-2.5 py-1.5 text-xs font-mono-code"
                             />
                             <button
                               type="button"
-                              disabled={resetPasswordVal.length < 4}
-                              onClick={() => handleResetStudentPassword(stu.id)}
-                              className="px-3 py-1.5 rounded-lg bg-[#0F766E] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                              onClick={() => handleResetPassword(st.id)}
+                              className="px-3 py-1.5 rounded-lg bg-[#0B162C] text-white text-xs font-bold cursor-pointer"
                             >
                               Save
                             </button>
@@ -943,204 +1275,161 @@ export default function AdminStudentCornerTab({
             </div>
           </div>
 
-          {/* Right: Granular Per-Chapter, Per-Lecture Access Assignment */}
-          <div className="lg:col-span-7 rounded-2xl bg-white p-6 border border-[#0B162C]/10 shadow-sm space-y-5">
-            {!activeStudent ? (
-              <div className="py-12 text-center space-y-2">
-                <ShieldCheck className="w-8 h-8 text-[#0B162C]/30 mx-auto" />
-                <h3 className="text-base font-bold text-[#0B162C]">
-                  Select a Student to Assign Lecture Access
-                </h3>
-                <p className="text-xs text-[#0B162C]/60 max-w-sm mx-auto">
-                  Click &ldquo;Manage Access&rdquo; on any student from the left list to grant or revoke specific chapters and lecture sheets.
-                </p>
+          {/* Right: Per-Chapter Per-Lecture Access Assignment */}
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-[#0B162C]/10 p-5 space-y-4">
+            {!selectedStudent ? (
+              <div className="py-12 text-center text-xs text-[#0B162C]/55">
+                Create or select a student on the left to assign dynamic lectures.
               </div>
             ) : (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#0B162C]/10 pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#0B162C]/10">
                   <div>
-                    <h3 className="font-extrabold text-base text-[#0B162C]">
-                      Access Control: {activeStudent.fullName}
+                    <div className="text-xs font-bold text-[#0B162C]/60 flex items-center gap-1.5">
+                      <ShieldCheck className="w-4 h-4 text-[#0B162C]" />
+                      <span>Lecture Access Permission</span>
+                    </div>
+                    <h3 className="text-base font-extrabold text-[#0B162C]">
+                      {selectedStudent.fullName}{" "}
+                      <span className="font-mono-code text-xs font-semibold text-[#0B162C]/60">
+                        (@{selectedStudent.username})
+                      </span>
                     </h3>
-                    <p className="text-xs text-[#0B162C]/60">
-                      @{activeStudent.username} • {draftAccessIds.size} lecture
-                      sheet(s) selected
-                    </p>
                   </div>
+
                   <button
                     type="button"
-                    disabled={accessSaving}
+                    disabled={savingAccess}
                     onClick={handleSaveAccess}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0F766E] text-white text-xs font-bold hover:bg-[#0D5E58] cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B162C] text-white text-xs font-bold hover:bg-[#13264A] disabled:opacity-50 cursor-pointer"
                   >
-                    <Check className="w-4 h-4" />
+                    <Save className="w-3.5 h-3.5" />
                     <span>
-                      {accessSaving ? "Saving..." : "Save Access Permissions"}
+                      {savingAccess
+                        ? "Saving..."
+                        : `Save Access (${draftAccessIds.size} selected)`}
                     </span>
                   </button>
                 </div>
 
-                {/* Subject -> Paper -> Chapter Picker */}
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold mb-1">
-                      Subject
-                    </label>
-                    <select
-                      value={accessSubject}
-                      onChange={(e) =>
-                        setAccessSubject(e.target.value as CornerSubjectKey)
-                      }
-                      className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2 text-xs font-semibold"
+                {/* Subject + Paper Filter */}
+                <div className="flex flex-wrap gap-2">
+                  {data.subjects.map((sub) => (
+                    <button
+                      key={sub.key}
+                      type="button"
+                      onClick={() => setAccessFilterSubject(sub.key)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+                        accessFilterSubject === sub.key
+                          ? "bg-[#0B162C] text-white border-[#0B162C]"
+                          : "bg-[#F8FAFC] text-[#0B162C]/75 border-[#0B162C]/15"
+                      }`}
                     >
-                      {data.subjects.map((s) => (
-                        <option key={s.key} value={s.key}>
-                          {s.nameBn} ({s.name})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold mb-1">
-                      Paper
-                    </label>
-                    <select
-                      value={accessPaper}
-                      onChange={(e) =>
-                        setAccessPaper(Number(e.target.value) === 2 ? 2 : 1)
-                      }
-                      className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2 text-xs font-semibold"
-                    >
-                      <option value={1}>১ম পত্র (1st Paper)</option>
-                      <option value={2}>২য় পত্র (2nd Paper)</option>
-                    </select>
+                      {sub.name}
+                    </button>
+                  ))}
+                  <div className="flex gap-1 ml-auto">
+                    {([1, 2] as PaperNumber[]).map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setAccessFilterPaper(p)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+                          accessFilterPaper === p
+                            ? "bg-[#0B162C] text-white border-[#0B162C]"
+                            : "bg-white text-[#0B162C]/70 border-[#0B162C]/15"
+                        }`}
+                      >
+                        {p === 1 ? "1st Paper" : "2nd Paper"}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold mb-1">
-                    Chapter
-                  </label>
-                  <select
-                    value={accessChapterId}
-                    onChange={(e) => setAccessChapterId(e.target.value)}
-                    className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2 text-xs font-semibold"
-                  >
-                    {accessChapters.map((c) => {
-                      const cnt = data.materials.filter(
-                        (m) => m.chapterId === c.id
-                      ).length;
-                      return (
-                        <option key={c.id} value={c.id}>
-                          অধ্যায় {c.chapterNo}: {c.titleBn} ({cnt} lecture
-                          {cnt === 1 ? "" : "s"})
-                        </option>
-                      );
-                    })}
-                  </select>
-                </div>
+                {/* Chapters & Lectures Checkboxes */}
+                <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+                  {accessChapters.map((ch) => {
+                    const chMats = data.materials.filter(
+                      (m) => m.chapterId === ch.id
+                    );
+                    if (chMats.length === 0) return null;
+                    const grantedInCh = chMats.filter((m) =>
+                      draftAccessIds.has(m.id)
+                    ).length;
 
-                {/* Lecture Checkboxes in Selected Chapter */}
-                <div className="rounded-xl bg-[#FAF8F4] border border-[#0B162C]/10 p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold text-[#0B162C]">
-                      Lecture Sheets in This Chapter ({accessChapterMaterials.length})
-                    </span>
-                    {accessChapterMaterials.length > 0 && (
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={grantAllInAccessChapter}
-                          className="text-[11px] font-bold text-teal-800 hover:underline cursor-pointer"
-                        >
-                          Select All
-                        </button>
-                        <span className="text-neutral-300">|</span>
-                        <button
-                          type="button"
-                          onClick={revokeAllInAccessChapter}
-                          className="text-[11px] font-bold text-rose-700 hover:underline cursor-pointer"
-                        >
-                          Clear Chapter
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  {accessChapterMaterials.length === 0 ? (
-                    <p className="text-xs text-[#0B162C]/60 py-4 text-center">
-                      No lecture sheets uploaded in this chapter yet. Go to &ldquo;Lecture Sheets&rdquo; tab to upload first.
-                    </p>
-                  ) : (
-                    <div className="space-y-2">
-                      {accessChapterMaterials.map((m) => {
-                        const checked = draftAccessIds.has(m.id);
-                        return (
-                          <label
-                            key={m.id}
-                            className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
-                              checked
-                                ? "bg-white border-[#0F766E] shadow-xs"
-                                : "bg-white/60 border-[#0B162C]/10 hover:bg-white"
-                            }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleMaterialAccess(m.id)}
-                              className="w-4 h-4 accent-[#0F766E]"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <span className="font-mono-code text-[11px] font-bold text-[#0B162C]/60 mr-2">
-                                Lecture {m.lectureNo}
-                              </span>
-                              <span className="text-xs font-bold text-[#0B162C]">
-                                {m.title}
-                              </span>
-                            </div>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                {/* Currently Granted Summary */}
-                <div className="space-y-2 pt-2 border-t border-[#0B162C]/10">
-                  <h4 className="text-xs font-extrabold text-[#0B162C]">
-                    All Granted Lectures for {activeStudent.fullName} (
-                    {draftAccessIds.size})
-                  </h4>
-                  {draftAccessIds.size === 0 ? (
-                    <p className="text-xs text-[#0B162C]/55">
-                      No lecture sheets assigned yet.
-                    </p>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      {Array.from(draftAccessIds).map((mid) => {
-                        const m = materialById.get(mid);
-                        if (!m) return null;
-                        const ch = chapterById.get(m.chapterId);
-                        return (
-                          <span
-                            key={mid}
-                            className="inline-flex items-center gap-1.5 text-[11px] font-semibold bg-[#FAF8F4] border border-[#0B162C]/15 px-2.5 py-1 rounded-lg"
-                          >
-                            <span>
-                              {ch ? `Ch ${ch.chapterNo} • ` : ""}L{m.lectureNo}:{" "}
-                              {m.title}
+                    return (
+                      <div
+                        key={ch.id}
+                        className="rounded-xl border border-[#0B162C]/15 p-3.5 space-y-2.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="text-xs font-extrabold text-[#0B162C]">
+                            Ch {ch.chapterNo}: {ch.titleBn || ch.title}{" "}
+                            <span className="font-normal text-[#0B162C]/55">
+                              ({grantedInCh}/{chMats.length})
                             </span>
+                          </div>
+                          <div className="flex gap-1.5">
                             <button
                               type="button"
-                              onClick={() => toggleMaterialAccess(mid)}
-                              className="text-rose-600 hover:text-rose-800 font-bold cursor-pointer"
-                              title="Remove"
+                              onClick={() => toggleChapterAll(chMats, true)}
+                              className="px-2 py-1 rounded bg-[#0B162C]/10 text-[#0B162C] text-[11px] font-bold cursor-pointer"
                             >
-                              ×
+                              Select All
                             </button>
-                          </span>
-                        );
-                      })}
+                            <button
+                              type="button"
+                              onClick={() => toggleChapterAll(chMats, false)}
+                              className="px-2 py-1 rounded border border-[#0B162C]/15 text-[#0B162C]/70 text-[11px] font-semibold cursor-pointer"
+                            >
+                              Clear
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          {chMats.map((m) => {
+                            const checked = draftAccessIds.has(m.id);
+                            return (
+                              <label
+                                key={m.id}
+                                className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-xs cursor-pointer transition-colors ${
+                                  checked
+                                    ? "bg-[#0B162C]/[0.04] border-[#0B162C]/40"
+                                    : "bg-white border-[#0B162C]/10 hover:bg-[#F8FAFC]"
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => toggleAccessId(m.id)}
+                                  className="w-4 h-4 accent-[#0B162C] cursor-pointer"
+                                />
+                                <span className="px-1.5 py-0.5 rounded bg-[#0B162C] text-white text-[10px] font-bold shrink-0">
+                                  L{m.lectureNo}
+                                </span>
+                                <span className="font-semibold text-[#0B162C] truncate flex-1">
+                                  {m.title}
+                                </span>
+                                {checked && (
+                                  <Check className="w-4 h-4 text-[#0B162C] shrink-0" />
+                                )}
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {accessChapters.every(
+                    (ch) =>
+                      data.materials.filter((m) => m.chapterId === ch.id)
+                        .length === 0
+                  ) && (
+                    <div className="rounded-xl border border-dashed border-[#0B162C]/15 p-8 text-center text-xs text-[#0B162C]/55">
+                      No dynamic lectures created for this Subject & Paper yet.
+                      Switch to the <strong>Dynamic Lectures</strong> tab first.
                     </div>
                   )}
                 </div>
@@ -1155,136 +1444,107 @@ export default function AdminStudentCornerTab({
         <div className="grid lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={handleCreateChapter}
-            className="lg:col-span-4 rounded-2xl bg-white p-6 border border-[#0B162C]/10 shadow-sm space-y-4"
+            className="lg:col-span-5 bg-white rounded-2xl border border-[#0B162C]/10 p-5 space-y-3"
           >
-            <h3 className="font-extrabold text-base border-b border-[#0B162C]/10 pb-3 flex items-center gap-2">
+            <h3 className="text-sm font-extrabold text-[#0B162C] flex items-center gap-2">
               <Plus className="w-4 h-4" />
               <span>Add Custom Chapter</span>
             </h3>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold mb-1">Subject</label>
-                <select
-                  value={selSubject}
-                  onChange={(e) =>
-                    setSelSubject(e.target.value as CornerSubjectKey)
-                  }
-                  className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2 text-xs font-semibold"
+            <div className="grid grid-cols-2 gap-2">
+              {data.subjects.map((sub) => (
+                <button
+                  key={sub.key}
+                  type="button"
+                  onClick={() => setSubjectKey(sub.key)}
+                  className={`py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+                    subjectKey === sub.key
+                      ? "bg-[#0B162C] text-white border-[#0B162C]"
+                      : "bg-[#F8FAFC] text-[#0B162C]/75 border-[#0B162C]/10"
+                  }`}
                 >
-                  {data.subjects.map((s) => (
-                    <option key={s.key} value={s.key}>
-                      {s.nameBn}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-bold mb-1">Paper</label>
-                <select
-                  value={selPaper}
-                  onChange={(e) =>
-                    setSelPaper(Number(e.target.value) === 2 ? 2 : 1)
-                  }
-                  className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2 text-xs font-semibold"
+                  {sub.name}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {([1, 2] as PaperNumber[]).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPaper(p)}
+                  className={`py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+                    paper === p
+                      ? "bg-[#0B162C] text-white border-[#0B162C]"
+                      : "bg-[#F8FAFC] text-[#0B162C]/75 border-[#0B162C]/10"
+                  }`}
                 >
-                  <option value={1}>১ম পত্র</option>
-                  <option value={2}>২য় পত্র</option>
-                </select>
-              </div>
+                  {p === 1 ? "1st Paper" : "2nd Paper"}
+                </button>
+              ))}
             </div>
-
-            <div>
-              <label className="block text-xs font-bold mb-1">Chapter No</label>
-              <input
-                type="number"
-                min={1}
-                value={newChNo}
-                onChange={(e) => setNewChNo(Number(e.target.value))}
-                className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold mb-1">
-                Chapter Name (Bangla) *
-              </label>
-              <input
-                type="text"
-                required
-                value={newChTitleBn}
-                onChange={(e) => setNewChTitleBn(e.target.value)}
-                placeholder="যেমন: ভেক্টর"
-                className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold mb-1">
-                Chapter Name (English)
-              </label>
-              <input
-                type="text"
-                value={newChTitle}
-                onChange={(e) => setNewChTitle(e.target.value)}
-                placeholder="e.g., Vector"
-                className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
-              />
-            </div>
-
+            <input
+              type="number"
+              min={1}
+              value={newChNo}
+              onChange={(e) => setNewChNo(e.target.value)}
+              placeholder="Chapter Number"
+              className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
+            />
+            <input
+              type="text"
+              value={newChTitle}
+              onChange={(e) => setNewChTitle(e.target.value)}
+              placeholder="Chapter Title (English) *"
+              className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
+              required
+            />
+            <input
+              type="text"
+              value={newChTitleBn}
+              onChange={(e) => setNewChTitleBn(e.target.value)}
+              placeholder="অধ্যায়ের নাম (বাংলা)"
+              className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2 text-xs"
+            />
             <button
               type="submit"
-              disabled={chSaving}
-              className="w-full py-2.5 rounded-xl bg-[#0F766E] text-white text-xs font-bold hover:bg-[#0D5E58] cursor-pointer disabled:opacity-60"
+              disabled={savingChapter}
+              className="w-full py-2.5 rounded-xl bg-[#0B162C] text-white text-xs font-bold cursor-pointer"
             >
-              {chSaving ? "Adding..." : "Add Chapter"}
+              {savingChapter ? "Adding..." : "Add Chapter"}
             </button>
           </form>
 
-          <div className="lg:col-span-8 rounded-2xl bg-white p-6 border border-[#0B162C]/10 shadow-sm space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0B162C]/10 pb-3">
-              <h3 className="font-extrabold text-base">
-                Chapters ({filteredChapters.length})
-              </h3>
-              <span className="text-xs text-[#0B162C]/60">
-                All 74 NCTB HSC Science chapters are pre-loaded.
-              </span>
-            </div>
-
-            <div className="divide-y divide-[#0B162C]/10">
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-[#0B162C]/10 p-5 space-y-3">
+            <h3 className="text-sm font-extrabold text-[#0B162C]">
+              Chapters in {subjectKey.toUpperCase()} — Paper {paper} (
+              {filteredChapters.length})
+            </h3>
+            <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
               {filteredChapters.map((c) => {
-                const matCount = data.materials.filter(
+                const count = data.materials.filter(
                   (m) => m.chapterId === c.id
                 ).length;
                 return (
                   <div
                     key={c.id}
-                    className="py-3 flex items-center justify-between gap-3"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[#0B162C]/10 px-3.5 py-2.5"
                   >
-                    <div>
-                      <span className="font-mono-code text-[11px] font-bold text-[#0B162C]/55 mr-2">
-                        Ch {c.chapterNo}
-                      </span>
-                      <span className="text-sm font-bold text-[#0B162C]">
-                        {c.titleBn}
-                      </span>
-                      <span className="text-xs text-[#0B162C]/55 ml-2">
-                        ({c.title})
-                      </span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[#0B162C]">
+                        Ch {c.chapterNo}: {c.titleBn || c.title}
+                      </div>
+                      <div className="text-[11px] text-[#0B162C]/60">
+                        {c.title} • {count} dynamic lecture(s)
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#FAF8F4] border border-[#0B162C]/10">
-                        {matCount} lecture{matCount === 1 ? "" : "s"}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteChapter(c.id)}
-                        className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
-                        title="Delete Chapter"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteChapter(c)}
+                      className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
+                      title="Delete Chapter"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 );
               })}

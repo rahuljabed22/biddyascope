@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { CORNER_SUBJECTS } from "@/lib/hsc-curriculum";
+import { BUILTIN_LECTURE_MODULES } from "@/lib/lecture-modules-meta";
 import {
   getAllAccessMap,
   listChapters,
@@ -25,13 +26,14 @@ export async function GET() {
 
     return NextResponse.json({
       subjects: CORNER_SUBJECTS,
+      builtinModules: BUILTIN_LECTURE_MODULES,
       chapters,
       materials,
       students,
       accessMap,
     });
   } catch (err) {
-    console.error("Student corner overview error:", err);
+    console.error("Admin student-corner overview error:", err);
     return NextResponse.json(
       { error: "Failed to load Student Corner data" },
       { status: 500 }

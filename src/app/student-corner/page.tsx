@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import StudentCornerClient from "@/components/StudentCornerClient";
 import { getSettings } from "@/lib/db";
-import { CORNER_SUBJECTS } from "@/lib/hsc-curriculum";
 import { getAuthenticatedStudentSession } from "@/lib/student-auth";
 import { getAuthorizedStudentPortalData } from "@/lib/student-corner-db";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "স্টুডেন্ট কর্নার | বিদ্যাস্কোপ — HSC Lecture Sheets & Notes",
+  title: "স্টুডেন্ট কর্নার | বিদ্যাস্কোপ — Interactive HSC Animated Lectures",
   description:
-    "বিদ্যাস্কোপের নিবন্ধিত শিক্ষার্থীদের জন্য ব্যক্তিগত লেকচার শিট ও অধ্যায়ভিত্তিক নোট পোর্টাল।",
+    "বিদ্যাস্কোপের নিবন্ধিত শিক্ষার্থীদের জন্য ইন্টারঅ্যাক্টিভ ও অ্যানিমেটেড HSC সায়েন্স লেকচার পোর্টাল।",
 };
 
 export default async function StudentCornerPage() {
@@ -24,10 +23,6 @@ export default async function StudentCornerPage() {
     : null;
 
   return (
-    <StudentCornerClient
-      settings={settings}
-      subjects={CORNER_SUBJECTS}
-      initialPortal={initialPortal}
-    />
+    <StudentCornerClient settings={settings} initialPortal={initialPortal} />
   );
 }
