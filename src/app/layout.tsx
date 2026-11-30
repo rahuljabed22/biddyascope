@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Hind_Siliguri, JetBrains_Mono } from "next/font/google";
+import {
+  Plus_Jakarta_Sans,
+  Noto_Sans_Bengali,
+  JetBrains_Mono,
+} from "next/font/google";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -8,10 +12,10 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
 });
 
-const hind = Hind_Siliguri({
+const bengali = Noto_Sans_Bengali({
   subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-hind",
+  variable: "--font-bengali",
 });
 
 const mono = JetBrains_Mono({
@@ -59,7 +63,7 @@ export default function RootLayout({
   return (
     <html
       lang="bn"
-      className={`${jakarta.variable} ${hind.variable} ${mono.variable}`}
+      className={`${jakarta.variable} ${bengali.variable} ${mono.variable}`}
     >
       <body className="min-h-screen antialiased selection:bg-[#111827] selection:text-white">
         {children}

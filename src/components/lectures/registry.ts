@@ -5,7 +5,7 @@ import VectorAdditionLecture from "./VectorAdditionLecture";
 import BohrAtomLecture from "./BohrAtomLecture";
 import DerivativeLabLecture from "./DerivativeLabLecture";
 import MitosisLabLecture from "./MitosisLabLecture";
-import ChemCh3Part1Lecture from "./chem-ch3-part1/ChemCh3Part1Lecture";
+import ChemCh3Lecture01 from "./courses/chemistry-1st/chapter-03/lecture-01/ChemCh3Lecture01";
 
 export interface BuiltinLectureComponentProps {
   lang: "bn" | "en";
@@ -15,12 +15,20 @@ export const LECTURE_COMPONENT_REGISTRY: Record<
   string,
   React.ComponentType<BuiltinLectureComponentProps>
 > = {
-  "chem-1-ch03-periodic-part1": ChemCh3Part1Lecture,
+  "chem-1-ch03-periodic-part1": ChemCh3Lecture01,
   "phy-1-ch02-vector-lab": VectorAdditionLecture,
   "chem-1-ch02-bohr-atom": BohrAtomLecture,
   "math-1-ch09-derivative-lab": DerivativeLabLecture,
   "bio-1-ch02-mitosis-lab": MitosisLabLecture,
 };
+
+/**
+ * Full course lectures using CourseLectureLayout render their own clean
+ * mobile-first header & TOC, so DynamicLectureShell omits duplicate title cards.
+ */
+export const SELF_HEADED_LECTURE_KEYS = new Set<string>([
+  "chem-1-ch03-periodic-part1",
+]);
 
 export function getLectureComponent(
   key: string

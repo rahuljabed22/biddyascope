@@ -329,7 +329,7 @@ async function ensureCornerPgReady(): Promise<void> {
           );
         }
       } else {
-        // Ensure the featured merged Chemistry Ch 3 Part 1 interactive class note is available
+        // Ensure the featured Chemistry Ch 3 Lecture 1 is available and clean of old book references
         const chemCh3 = seeded.find(
           (m) => m.componentKey === "chem-1-ch03-periodic-part1"
         );
@@ -338,7 +338,9 @@ async function ensureCornerPgReady(): Promise<void> {
             `INSERT INTO bs_materials
              (id, chapter_id, lecture_no, title, description, material_type, component_key, slides_json, custom_code, active, created_at, updated_at)
              VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
-             ON CONFLICT (id) DO NOTHING`,
+             ON CONFLICT (id) DO UPDATE SET
+               title = CASE WHEN bs_materials.title LIKE '%অনুচ্ছেদ ৩.১%' THEN EXCLUDED.title ELSE bs_materials.title END,
+               description = CASE WHEN bs_materials.description LIKE '%মূল বই%' OR bs_materials.description LIKE '%অনুচ্ছেদ%' THEN EXCLUDED.description ELSE bs_materials.description END`,
             [
               chemCh3.id,
               chemCh3.chapterId,

@@ -9,7 +9,10 @@ import type {
   LectureMaterial,
 } from "@/lib/student-corner-types";
 import { CORNER_SUBJECTS } from "@/lib/hsc-curriculum";
-import { getLectureComponent } from "./lectures/registry";
+import {
+  getLectureComponent,
+  SELF_HEADED_LECTURE_KEYS,
+} from "./lectures/registry";
 import AnimatedSlidePlayer from "./lectures/AnimatedSlidePlayer";
 import DynamicCodeSandbox from "./lectures/DynamicCodeSandbox";
 
@@ -37,6 +40,10 @@ export default function DynamicLectureShell({
     material.materialType === "nextjs"
       ? getLectureComponent(material.componentKey)
       : null;
+
+  const isSelfHeaded =
+    material.materialType === "nextjs" &&
+    SELF_HEADED_LECTURE_KEYS.has(material.componentKey);
 
   const containerWidth =
     material.materialType === "nextjs" ? "max-w-7xl" : "max-w-5xl";
@@ -115,70 +122,72 @@ export default function DynamicLectureShell({
           material.materialType === "nextjs" ? "max-w-7xl" : "max-w-5xl"
         }`}
       >
-        {/* Lecture Breadcrumb & Heading */}
-        <section className="bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-2.5 bs-animate-fade-up">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-neutral-500">
-            {subjectMeta && (
-              <span className="px-2.5 py-0.5 rounded-md bg-[#FAFAF8] border border-neutral-200 text-[#111827]">
-                {isBn ? subjectMeta.nameBn : subjectMeta.name}
-              </span>
-            )}
-            {chapter && (
-              <>
-                <span>•</span>
-                <span>
-                  {chapter.paper === 1
-                    ? isBn
-                      ? "১ম পত্র"
-                      : "1st Paper"
-                    : isBn
-                    ? "২য় পত্র"
-                    : "2nd Paper"}
+        {/* Lecture Breadcrumb & Heading (hidden for self-headed mobile-first course lectures) */}
+        {!isSelfHeaded && (
+          <section className="bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-2.5 bs-animate-fade-up">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-neutral-500">
+              {subjectMeta && (
+                <span className="px-2.5 py-0.5 rounded-md bg-[#FAFAF8] border border-neutral-200 text-[#111827]">
+                  {isBn ? subjectMeta.nameBn : subjectMeta.name}
                 </span>
-                <span>•</span>
-                <span>
-                  {isBn
-                    ? `অধ্যায় ${chapter.chapterNo}: ${chapter.titleBn || chapter.title}`
-                    : `Ch ${chapter.chapterNo}: ${chapter.title}`}
-                </span>
-              </>
-            )}
-            <span>•</span>
-            <span className="inline-flex items-center gap-1 text-[#111827]">
-              {material.materialType === "nextjs" ? (
+              )}
+              {chapter && (
                 <>
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>{isBn ? "অ্যানিমেটেড Next.js ল্যাব" : "Interactive Next.js Lab"}</span>
-                </>
-              ) : material.materialType === "slides" ? (
-                <>
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>{isBn ? "অ্যানিমেটেড স্লাইড লেকচার" : "Animated Slide Lecture"}</span>
-                </>
-              ) : (
-                <>
-                  <Code2 className="w-3.5 h-3.5" />
-                  <span>{isBn ? "ইন্টারঅ্যাক্টিভ সিমুলেশন" : "Interactive Simulation"}</span>
+                  <span>•</span>
+                  <span>
+                    {chapter.paper === 1
+                      ? isBn
+                        ? "১ম পত্র"
+                        : "1st Paper"
+                      : isBn
+                      ? "২য় পত্র"
+                      : "2nd Paper"}
+                  </span>
+                  <span>•</span>
+                  <span>
+                    {isBn
+                      ? `অধ্যায় ${chapter.chapterNo}: ${chapter.titleBn || chapter.title}`
+                      : `Ch ${chapter.chapterNo}: ${chapter.title}`}
+                  </span>
                 </>
               )}
-            </span>
-          </div>
+              <span>•</span>
+              <span className="inline-flex items-center gap-1 text-[#111827]">
+                {material.materialType === "nextjs" ? (
+                  <>
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>{isBn ? "অ্যানিমেটেড Next.js ল্যাব" : "Interactive Next.js Lab"}</span>
+                  </>
+                ) : material.materialType === "slides" ? (
+                  <>
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>{isBn ? "অ্যানিমেটেড স্লাইড লেকচার" : "Animated Slide Lecture"}</span>
+                  </>
+                ) : (
+                  <>
+                    <Code2 className="w-3.5 h-3.5" />
+                    <span>{isBn ? "ইন্টারঅ্যাক্টিভ সিমুলেশন" : "Interactive Simulation"}</span>
+                  </>
+                )}
+              </span>
+            </div>
 
-          <div className="flex flex-wrap items-baseline gap-2.5">
-            <span className="px-2.5 py-1 rounded-lg bg-[#111827] text-white text-xs font-bold shrink-0">
-              {isBn ? `লেকচার ${material.lectureNo}` : `Lecture ${material.lectureNo}`}
-            </span>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
-              {material.title}
-            </h1>
-          </div>
+            <div className="flex flex-wrap items-baseline gap-2.5">
+              <span className="px-2.5 py-1 rounded-lg bg-[#111827] text-white text-xs font-bold shrink-0">
+                {isBn ? `লেকচার ${material.lectureNo}` : `Lecture ${material.lectureNo}`}
+              </span>
+              <h1 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
+                {material.title}
+              </h1>
+            </div>
 
-          {material.description && (
-            <p className="text-sm text-neutral-600 leading-relaxed">
-              {material.description}
-            </p>
-          )}
-        </section>
+            {material.description && (
+              <p className="text-sm text-neutral-600 leading-relaxed">
+                {material.description}
+              </p>
+            )}
+          </section>
+        )}
 
         {/* Render Active Dynamic Lecture Engine */}
         {material.materialType === "nextjs" ? (
