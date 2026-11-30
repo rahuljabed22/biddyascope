@@ -304,8 +304,8 @@ async function ensureCornerPgReady(): Promise<void> {
       const matCount = await pool.query(
         "SELECT COUNT(*)::int AS cnt FROM bs_materials"
       );
+      const seeded = buildSeededLectures();
       if ((matCount.rows[0]?.cnt ?? 0) === 0) {
-        const seeded = buildSeededLectures();
         for (const m of seeded) {
           await pool.query(
             `INSERT INTO bs_materials
@@ -325,6 +325,33 @@ async function ensureCornerPgReady(): Promise<void> {
               m.active,
               m.createdAt,
               m.updatedAt,
+            ]
+          );
+        }
+      } else {
+        // Ensure the featured merged Chemistry Ch 3 Part 1 interactive class note is available
+        const chemCh3 = seeded.find(
+          (m) => m.componentKey === "chem-1-ch03-periodic-part1"
+        );
+        if (chemCh3) {
+          await pool.query(
+            `INSERT INTO bs_materials
+             (id, chapter_id, lecture_no, title, description, material_type, component_key, slides_json, custom_code, active, created_at, updated_at)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+             ON CONFLICT (id) DO NOTHING`,
+            [
+              chemCh3.id,
+              chemCh3.chapterId,
+              chemCh3.lectureNo,
+              chemCh3.title,
+              chemCh3.description,
+              chemCh3.materialType,
+              chemCh3.componentKey,
+              JSON.stringify(chemCh3.slides),
+              chemCh3.customCode,
+              chemCh3.active,
+              chemCh3.createdAt,
+              chemCh3.updatedAt,
             ]
           );
         }

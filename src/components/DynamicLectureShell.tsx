@@ -38,12 +38,15 @@ export default function DynamicLectureShell({
       ? getLectureComponent(material.componentKey)
       : null;
 
+  const containerWidth =
+    material.materialType === "nextjs" ? "max-w-7xl" : "max-w-5xl";
+
   return (
     <div className="min-h-screen bg-[#FAFAF8] text-[#111827] flex flex-col">
       {/* Admin Preview Banner */}
       {isAdminPreview && (
         <div className="bg-[#111827] text-white text-xs py-2 px-4">
-          <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          <div className={`${containerWidth} mx-auto flex flex-wrap items-center justify-between gap-2`}>
             <span className="inline-flex items-center gap-1.5 font-semibold">
               <Shield className="w-3.5 h-3.5" />
               Admin Preview Mode — Only students with explicit access can open this lecture URL.
@@ -60,7 +63,7 @@ export default function DynamicLectureShell({
 
       {/* Clean Editorial Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-neutral-200">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div className={`${containerWidth} mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3`}>
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href={isAdminPreview ? "/admin" : "/student-corner"}
@@ -107,7 +110,11 @@ export default function DynamicLectureShell({
       </header>
 
       {/* Main Dynamic Lecture Content */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <main
+        className={`flex-1 w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 ${
+          material.materialType === "nextjs" ? "max-w-7xl" : "max-w-5xl"
+        }`}
+      >
         {/* Lecture Breadcrumb & Heading */}
         <section className="bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-2.5 bs-animate-fade-up">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-neutral-500">
