@@ -329,11 +329,14 @@ async function ensureCornerPgReady(): Promise<void> {
           );
         }
       } else {
-        // Ensure the featured Chemistry Ch 3 Lecture 1 is available and clean of old book references
-        const chemCh3 = seeded.find(
-          (m) => m.componentKey === "chem-1-ch03-periodic-part1"
-        );
-        if (chemCh3) {
+        // Ensure featured Chemistry Ch 3 Lectures 1 & 2 are available in existing DBs
+        const featuredKeys = new Set([
+          "chem-1-ch03-periodic-part1",
+          "chem-1-ch03-sblock-lec02",
+        ]);
+        for (const featured of seeded.filter((m) =>
+          featuredKeys.has(m.componentKey)
+        )) {
           await pool.query(
             `INSERT INTO bs_materials
              (id, chapter_id, lecture_no, title, description, material_type, component_key, slides_json, custom_code, active, created_at, updated_at)
@@ -342,18 +345,18 @@ async function ensureCornerPgReady(): Promise<void> {
                title = CASE WHEN bs_materials.title LIKE '%অনুচ্ছেদ ৩.১%' THEN EXCLUDED.title ELSE bs_materials.title END,
                description = CASE WHEN bs_materials.description LIKE '%মূল বই%' OR bs_materials.description LIKE '%অনুচ্ছেদ%' THEN EXCLUDED.description ELSE bs_materials.description END`,
             [
-              chemCh3.id,
-              chemCh3.chapterId,
-              chemCh3.lectureNo,
-              chemCh3.title,
-              chemCh3.description,
-              chemCh3.materialType,
-              chemCh3.componentKey,
-              JSON.stringify(chemCh3.slides),
-              chemCh3.customCode,
-              chemCh3.active,
-              chemCh3.createdAt,
-              chemCh3.updatedAt,
+              featured.id,
+              featured.chapterId,
+              featured.lectureNo,
+              featured.title,
+              featured.description,
+              featured.materialType,
+              featured.componentKey,
+              JSON.stringify(featured.slides),
+              featured.customCode,
+              featured.active,
+              featured.createdAt,
+              featured.updatedAt,
             ]
           );
         }
