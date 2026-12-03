@@ -7,6 +7,7 @@ import DerivativeLabLecture from "./DerivativeLabLecture";
 import MitosisLabLecture from "./MitosisLabLecture";
 import ChemCh3Lecture01 from "./courses/chemistry-1st/chapter-03/lecture-01/ChemCh3Lecture01";
 import ChemCh3Lecture02 from "./courses/chemistry-1st/chapter-03/lecture-02/ChemCh3Lecture02";
+import Phy2Ch1Lecture01 from "./courses/physics-2nd/chapter-01/lecture-01/Phy2Ch1Lecture01";
 
 export interface BuiltinLectureComponentProps {
   lang: "bn" | "en";
@@ -18,6 +19,7 @@ export const LECTURE_COMPONENT_REGISTRY: Record<
 > = {
   "chem-1-ch03-periodic-part1": ChemCh3Lecture01,
   "chem-1-ch03-sblock-lec02": ChemCh3Lecture02,
+  "phy-2-ch01-thermo-lec01": Phy2Ch1Lecture01,
   "phy-1-ch02-vector-lab": VectorAdditionLecture,
   "chem-1-ch02-bohr-atom": BohrAtomLecture,
   "math-1-ch09-derivative-lab": DerivativeLabLecture,
@@ -31,6 +33,7 @@ export const LECTURE_COMPONENT_REGISTRY: Record<
 export const SELF_HEADED_LECTURE_KEYS = new Set<string>([
   "chem-1-ch03-periodic-part1",
   "chem-1-ch03-sblock-lec02",
+  "phy-2-ch01-thermo-lec01",
 ]);
 
 export function getLectureComponent(

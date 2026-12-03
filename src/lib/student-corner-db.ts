@@ -329,10 +329,11 @@ async function ensureCornerPgReady(): Promise<void> {
           );
         }
       } else {
-        // Ensure featured Chemistry Ch 3 Lectures 1 & 2 are available in existing DBs
+        // Ensure featured interactive course lectures are available in existing DBs
         const featuredKeys = new Set([
           "chem-1-ch03-periodic-part1",
           "chem-1-ch03-sblock-lec02",
+          "phy-2-ch01-thermo-lec01",
         ]);
         for (const featured of seeded.filter((m) =>
           featuredKeys.has(m.componentKey)
