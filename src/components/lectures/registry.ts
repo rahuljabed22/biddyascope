@@ -1,19 +1,55 @@
 "use client";
 
-import type React from "react";
-import VectorAdditionLecture from "./VectorAdditionLecture";
-import BohrAtomLecture from "./BohrAtomLecture";
-import DerivativeLabLecture from "./DerivativeLabLecture";
-import MitosisLabLecture from "./MitosisLabLecture";
-import ChemCh3Lecture01 from "./courses/chemistry-1st/chapter-03/lecture-01/ChemCh3Lecture01";
-import ChemCh3Lecture02 from "./courses/chemistry-1st/chapter-03/lecture-02/ChemCh3Lecture02";
-import Phy2Ch1Lecture01 from "./courses/physics-2nd/chapter-01/lecture-01/Phy2Ch1Lecture01";
-import Phy2Ch1Lecture02 from "./courses/physics-2nd/chapter-01/lecture-02/Phy2Ch1Lecture02";
-import Chem2Ch1Lecture01 from "./courses/chemistry-2nd/chapter-01/lecture-01/Chem2Ch1Lecture01";
+import React from "react";
+import dynamic from "next/dynamic";
 
 export interface BuiltinLectureComponentProps {
   lang: "bn" | "en";
 }
+
+function LectureLoadingFallback() {
+  return React.createElement(
+    "div",
+    {
+      className:
+        "rounded-2xl border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500",
+    },
+    "লেকচার ও অ্যানিমেশন লোড হচ্ছে..."
+  );
+}
+
+const VectorAdditionLecture = dynamic(() => import("./VectorAdditionLecture"), {
+  loading: LectureLoadingFallback,
+});
+const BohrAtomLecture = dynamic(() => import("./BohrAtomLecture"), {
+  loading: LectureLoadingFallback,
+});
+const DerivativeLabLecture = dynamic(() => import("./DerivativeLabLecture"), {
+  loading: LectureLoadingFallback,
+});
+const MitosisLabLecture = dynamic(() => import("./MitosisLabLecture"), {
+  loading: LectureLoadingFallback,
+});
+const ChemCh3Lecture01 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/chemistry-1st/chapter-03/lecture-01/ChemCh3Lecture01"),
+  { loading: LectureLoadingFallback }
+);
+const ChemCh3Lecture02 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/chemistry-1st/chapter-03/lecture-02/ChemCh3Lecture02"),
+  { loading: LectureLoadingFallback }
+);
+const Chem2Ch1Lecture01 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/chemistry-2nd/chapter-01/lecture-01/Chem2Ch1Lecture01"),
+  { loading: LectureLoadingFallback }
+);
+const Phy2Ch1Lecture01 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/physics-2nd/chapter-01/lecture-01/Phy2Ch1Lecture01"),
+  { loading: LectureLoadingFallback }
+);
+const Phy2Ch1Lecture02 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/physics-2nd/chapter-01/lecture-02/Phy2Ch1Lecture02"),
+  { loading: LectureLoadingFallback }
+);
 
 export const LECTURE_COMPONENT_REGISTRY: Record<
   string,
