@@ -333,6 +333,7 @@ async function ensureCornerPgReady(): Promise<void> {
         const featuredKeys = new Set([
           "chem-1-ch03-periodic-part1",
           "chem-1-ch03-sblock-lec02",
+          "chem-2-ch01-env-lec01",
           "phy-2-ch01-thermo-lec01",
           "phy-2-ch01-thermo-lec02",
         ]);
