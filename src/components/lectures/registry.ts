@@ -50,6 +50,10 @@ const Phy2Ch1Lecture02 = dynamic<BuiltinLectureComponentProps>(
   () => import("./courses/physics-2nd/chapter-01/lecture-02/Phy2Ch1Lecture02"),
   { loading: LectureLoadingFallback }
 );
+const Phy2Ch1Lecture03 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/physics-2nd/chapter-01/lecture-03/Phy2Ch1Lecture03"),
+  { loading: LectureLoadingFallback }
+);
 
 export const LECTURE_COMPONENT_REGISTRY: Record<
   string,
@@ -60,6 +64,7 @@ export const LECTURE_COMPONENT_REGISTRY: Record<
   "chem-2-ch01-env-lec01": Chem2Ch1Lecture01,
   "phy-2-ch01-thermo-lec01": Phy2Ch1Lecture01,
   "phy-2-ch01-thermo-lec02": Phy2Ch1Lecture02,
+  "phy-2-ch01-thermo-lec03": Phy2Ch1Lecture03,
   "phy-1-ch02-vector-lab": VectorAdditionLecture,
   "chem-1-ch02-bohr-atom": BohrAtomLecture,
   "math-1-ch09-derivative-lab": DerivativeLabLecture,
@@ -76,6 +81,7 @@ export const SELF_HEADED_LECTURE_KEYS = new Set<string>([
   "chem-2-ch01-env-lec01",
   "phy-2-ch01-thermo-lec01",
   "phy-2-ch01-thermo-lec02",
+  "phy-2-ch01-thermo-lec03",
 ]);
 
 export function getLectureComponent(
