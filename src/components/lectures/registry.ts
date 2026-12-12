@@ -30,6 +30,14 @@ const DerivativeLabLecture = dynamic(() => import("./DerivativeLabLecture"), {
 const MitosisLabLecture = dynamic(() => import("./MitosisLabLecture"), {
   loading: LectureLoadingFallback,
 });
+const Chem1Ch2Lecture01 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/chemistry-1st/chapter-02/lecture-01/Chem1Ch2Lecture01"),
+  { loading: LectureLoadingFallback }
+);
+const Chem1Ch2Lecture02 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/chemistry-1st/chapter-02/lecture-02/Chem1Ch2Lecture02"),
+  { loading: LectureLoadingFallback }
+);
 const ChemCh3Lecture01 = dynamic<BuiltinLectureComponentProps>(
   () => import("./courses/chemistry-1st/chapter-03/lecture-01/ChemCh3Lecture01"),
   { loading: LectureLoadingFallback }
@@ -71,6 +79,8 @@ export const LECTURE_COMPONENT_REGISTRY: Record<
   string,
   React.ComponentType<BuiltinLectureComponentProps>
 > = {
+  "chem-1-ch02-qual-lec01": Chem1Ch2Lecture01,
+  "chem-1-ch02-qual-lec02": Chem1Ch2Lecture02,
   "chem-1-ch03-periodic-part1": ChemCh3Lecture01,
   "chem-1-ch03-sblock-lec02": ChemCh3Lecture02,
   "chem-2-ch01-env-lec01": Chem2Ch1Lecture01,
@@ -91,6 +101,8 @@ export const LECTURE_COMPONENT_REGISTRY: Record<
  * mobile-first header & TOC, so DynamicLectureShell omits duplicate title cards.
  */
 export const SELF_HEADED_LECTURE_KEYS = new Set<string>([
+  "chem-1-ch02-qual-lec01",
+  "chem-1-ch02-qual-lec02",
   "chem-1-ch03-periodic-part1",
   "chem-1-ch03-sblock-lec02",
   "chem-2-ch01-env-lec01",

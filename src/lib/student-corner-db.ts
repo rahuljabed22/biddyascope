@@ -331,6 +331,8 @@ async function ensureCornerPgReady(): Promise<void> {
       } else {
         // Ensure featured interactive course lectures are available in existing DBs
         const featuredKeys = new Set([
+          "chem-1-ch02-qual-lec01",
+          "chem-1-ch02-qual-lec02",
           "chem-1-ch03-periodic-part1",
           "chem-1-ch03-sblock-lec02",
           "chem-2-ch01-env-lec01",
