@@ -346,6 +346,8 @@ async function ensureCornerPgReady(): Promise<void> {
           "math-1-ch03-straight-lec01",
           "math-1-ch03-straight-lec02",
           "math-1-ch03-straight-lec03",
+          "math-1-ch03-straight-lec04",
+          "math-1-ch03-straight-lec05",
         ]);
         for (const featured of seeded.filter((m) =>
           featuredKeys.has(m.componentKey)

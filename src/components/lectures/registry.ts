@@ -90,6 +90,14 @@ const Math1Ch3Lecture03 = dynamic<BuiltinLectureComponentProps>(
   () => import("./courses/math-1st/chapter-03/lecture-03/Math1Ch3Lecture03"),
   { loading: LectureLoadingFallback }
 );
+const Math1Ch3Lecture04 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/math-1st/chapter-03/lecture-04/Math1Ch3Lecture04"),
+  { loading: LectureLoadingFallback }
+);
+const Math1Ch3Lecture05 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/math-1st/chapter-03/lecture-05/Math1Ch3Lecture05"),
+  { loading: LectureLoadingFallback }
+);
 
 export const LECTURE_COMPONENT_REGISTRY: Record<
   string,
@@ -110,6 +118,8 @@ export const LECTURE_COMPONENT_REGISTRY: Record<
   "math-1-ch03-straight-lec01": Math1Ch3Lecture01,
   "math-1-ch03-straight-lec02": Math1Ch3Lecture02,
   "math-1-ch03-straight-lec03": Math1Ch3Lecture03,
+  "math-1-ch03-straight-lec04": Math1Ch3Lecture04,
+  "math-1-ch03-straight-lec05": Math1Ch3Lecture05,
   "phy-1-ch02-vector-lab": VectorAdditionLecture,
   "chem-1-ch02-bohr-atom": BohrAtomLecture,
   "math-1-ch09-derivative-lab": DerivativeLabLecture,
@@ -136,6 +146,8 @@ export const SELF_HEADED_LECTURE_KEYS = new Set<string>([
   "math-1-ch03-straight-lec01",
   "math-1-ch03-straight-lec02",
   "math-1-ch03-straight-lec03",
+  "math-1-ch03-straight-lec04",
+  "math-1-ch03-straight-lec05",
 ]);
 
 export function getLectureComponent(
