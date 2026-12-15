@@ -54,6 +54,10 @@ const Chem2Ch1Lecture02 = dynamic<BuiltinLectureComponentProps>(
   () => import("./courses/chemistry-2nd/chapter-01/lecture-02/Chem2Ch1Lecture02"),
   { loading: LectureLoadingFallback }
 );
+const Chem2Ch1Lecture03 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/chemistry-2nd/chapter-01/lecture-03/Chem2Ch1Lecture03"),
+  { loading: LectureLoadingFallback }
+);
 const Phy1Ch2Lecture01 = dynamic<BuiltinLectureComponentProps>(
   () => import("./courses/physics-1st/chapter-02/lecture-01/Phy1Ch2Lecture01"),
   { loading: LectureLoadingFallback }
@@ -109,6 +113,7 @@ export const LECTURE_COMPONENT_REGISTRY: Record<
   "chem-1-ch03-sblock-lec02": ChemCh3Lecture02,
   "chem-2-ch01-env-lec01": Chem2Ch1Lecture01,
   "chem-2-ch01-env-lec02": Chem2Ch1Lecture02,
+  "chem-2-ch01-env-lec03": Chem2Ch1Lecture03,
   "phy-1-ch02-vec-lec01": Phy1Ch2Lecture01,
   "phy-1-ch02-vec-lec02": Phy1Ch2Lecture02,
   "phy-1-ch02-vec-lec03": Phy1Ch2Lecture03,
@@ -137,6 +142,7 @@ export const SELF_HEADED_LECTURE_KEYS = new Set<string>([
   "chem-1-ch03-sblock-lec02",
   "chem-2-ch01-env-lec01",
   "chem-2-ch01-env-lec02",
+  "chem-2-ch01-env-lec03",
   "phy-1-ch02-vec-lec01",
   "phy-1-ch02-vec-lec02",
   "phy-1-ch02-vec-lec03",
