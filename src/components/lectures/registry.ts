@@ -82,6 +82,10 @@ const Phy2Ch1Lecture03 = dynamic<BuiltinLectureComponentProps>(
   () => import("./courses/physics-2nd/chapter-01/lecture-03/Phy2Ch1Lecture03"),
   { loading: LectureLoadingFallback }
 );
+const Phy2Ch1NumericalSheet01 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/physics-2nd/chapter-01/numericals/Phy2Ch1NumericalSheet01"),
+  { loading: LectureLoadingFallback }
+);
 const Math1Ch3Lecture01 = dynamic<BuiltinLectureComponentProps>(
   () => import("./courses/math-1st/chapter-03/lecture-01/Math1Ch3Lecture01"),
   { loading: LectureLoadingFallback }
@@ -120,6 +124,7 @@ export const LECTURE_COMPONENT_REGISTRY: Record<
   "phy-2-ch01-thermo-lec01": Phy2Ch1Lecture01,
   "phy-2-ch01-thermo-lec02": Phy2Ch1Lecture02,
   "phy-2-ch01-thermo-lec03": Phy2Ch1Lecture03,
+  "phy-2-ch01-thermo-num01": Phy2Ch1NumericalSheet01,
   "math-1-ch03-straight-lec01": Math1Ch3Lecture01,
   "math-1-ch03-straight-lec02": Math1Ch3Lecture02,
   "math-1-ch03-straight-lec03": Math1Ch3Lecture03,
@@ -149,6 +154,7 @@ export const SELF_HEADED_LECTURE_KEYS = new Set<string>([
   "phy-2-ch01-thermo-lec01",
   "phy-2-ch01-thermo-lec02",
   "phy-2-ch01-thermo-lec03",
+  "phy-2-ch01-thermo-num01",
   "math-1-ch03-straight-lec01",
   "math-1-ch03-straight-lec02",
   "math-1-ch03-straight-lec03",
