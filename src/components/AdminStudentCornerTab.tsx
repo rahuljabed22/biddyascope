@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   BookOpen,
+  Calculator,
   Check,
   Code2,
   ExternalLink,
@@ -25,6 +26,7 @@ import type {
   CornerSubjectMeta,
   InteractiveSlide,
   LectureMaterial,
+  MaterialCategory,
   MaterialType,
   PaperNumber,
   StudentAccount,
@@ -39,7 +41,8 @@ interface CornerOverview {
   accessMap: Record<string, string[]>;
 }
 
-type SubTab = "lectures" | "students" | "chapters";
+type SubTab = "lectures" | "math_problems" | "students" | "chapters";
+type AccessCategoryFilter = "all" | MaterialCategory;
 
 interface SlideDraft {
   id: string;
@@ -117,6 +120,8 @@ export default function AdminStudentCornerTab({
   const [accessFilterSubject, setAccessFilterSubject] =
     useState<CornerSubjectKey>("physics");
   const [accessFilterPaper, setAccessFilterPaper] = useState<PaperNumber>(1);
+  const [accessFilterCategory, setAccessFilterCategory] =
+    useState<AccessCategoryFilter>("all");
 
   const [resetPwStudentId, setResetPwStudentId] = useState<string | null>(null);
   const [resetPwValue, setResetPwValue] = useState("");
@@ -157,10 +162,37 @@ export default function AdminStudentCornerTab({
     }
   }, [filteredChapters, selectedChapterId]);
 
+  const activeCategory: MaterialCategory =
+    subTab === "math_problems" ? "math_problem" : "lecture";
+  const isMathTab = subTab === "math_problems";
+
+  const lectureMaterialsAll = useMemo(() => {
+    if (!data) return [];
+    return data.materials.filter((m) => (m.category || "lecture") === "lecture");
+  }, [data]);
+
+  const mathProblemMaterialsAll = useMemo(() => {
+    if (!data) return [];
+    return data.materials.filter((m) => m.category === "math_problem");
+  }, [data]);
+
+  const activeCategoryMaterials = isMathTab
+    ? mathProblemMaterialsAll
+    : lectureMaterialsAll;
+
+  const activeBuiltinModules = useMemo(() => {
+    if (!data) return [];
+    return data.builtinModules.filter(
+      (m) => (m.category || "lecture") === activeCategory
+    );
+  }, [data, activeCategory]);
+
   const chapterMaterials = useMemo(() => {
     if (!data || !selectedChapterId) return [];
-    return data.materials.filter((m) => m.chapterId === selectedChapterId);
-  }, [data, selectedChapterId]);
+    return activeCategoryMaterials.filter(
+      (m) => m.chapterId === selectedChapterId
+    );
+  }, [data, selectedChapterId, activeCategoryMaterials]);
 
   useEffect(() => {
     if (!selectedChapterId) return;
@@ -214,6 +246,7 @@ export default function AdminStudentCornerTab({
 
     const payload: Record<string, unknown> = {
       chapterId: selectedChapterId,
+      category: activeCategory,
       lectureNo: Number(lectureNo) || 1,
       title: matTitle.trim(),
       description: matDesc.trim(),
@@ -285,7 +318,11 @@ export default function AdminStudentCornerTab({
         showToast(json.error || "Failed to publish dynamic lecture", "err");
         return;
       }
-      showToast("Dynamic animated lecture published!");
+      showToast(
+        isMathTab
+          ? "Coded mathematical problem set published!"
+          : "Dynamic animated lecture published!"
+      );
       setMatTitle("");
       setMatDesc("");
       setSlideDrafts([emptySlideDraft(1)]);
@@ -539,8 +576,8 @@ export default function AdminStudentCornerTab({
             Dynamic Next.js Student Corner
           </h2>
           <p className="text-xs text-[#0B162C]/60 mt-0.5">
-            Create interactive animated Next.js lectures (no static PDFs), create student
-            logins, and grant exact per-chapter per-lecture access.
+            Create interactive animated lecture sheets &amp; coded mathematical problem
+            sets (no static PDFs), manage student logins, and grant exact per-item access.
           </p>
         </div>
 
@@ -569,8 +606,13 @@ export default function AdminStudentCornerTab({
         {[
           {
             key: "lectures" as SubTab,
-            label: `Dynamic Lectures (${data.materials.length})`,
+            label: `Lecture Sheets (${lectureMaterialsAll.length})`,
             icon: Sparkles,
+          },
+          {
+            key: "math_problems" as SubTab,
+            label: `Mathematical Problems (${mathProblemMaterialsAll.length})`,
+            icon: Calculator,
           },
           {
             key: "students" as SubTab,
@@ -589,7 +631,19 @@ export default function AdminStudentCornerTab({
             <button
               key={t.key}
               type="button"
-              onClick={() => setSubTab(t.key)}
+              onClick={() => {
+                setSubTab(t.key);
+                if (t.key === "math_problems") {
+                  const hasMathBuiltin = data.builtinModules.some(
+                    (m) => m.category === "math_problem"
+                  );
+                  if (!hasMathBuiltin && matType === "nextjs") {
+                    setMatType("code");
+                  }
+                } else if (t.key === "lectures" && matType === "code" && !customCode.trim()) {
+                  setMatType("nextjs");
+                }
+              }}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
                 active
                   ? "bg-[#0B162C] text-white border-[#0B162C]"
@@ -603,17 +657,26 @@ export default function AdminStudentCornerTab({
         })}
       </div>
 
-      {/* ==================== SUB-TAB 1: DYNAMIC LECTURES ==================== */}
-      {subTab === "lectures" && (
+      {/* ==================== SUB-TAB 1 & 2: LECTURE SHEETS / MATHEMATICAL PROBLEMS ==================== */}
+      {(subTab === "lectures" || subTab === "math_problems") && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          {/* Left: Dynamic Lecture Creator */}
+          {/* Left: Dynamic Material Creator */}
           <form
             onSubmit={handleCreateMaterial}
             className="lg:col-span-6 bg-white rounded-2xl border border-[#0B162C]/10 p-5 space-y-4"
           >
             <h3 className="text-sm font-extrabold text-[#0B162C] flex items-center gap-2">
-              <Sparkles className="w-4 h-4" />
-              <span>Create Dynamic Animated Lecture</span>
+              {isMathTab ? (
+                <>
+                  <Calculator className="w-4 h-4" />
+                  <span>Create Coded Mathematical Problem Set</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4" />
+                  <span>Create Dynamic Animated Lecture</span>
+                </>
+              )}
             </h3>
 
             {/* Subject selector */}
@@ -672,7 +735,7 @@ export default function AdminStudentCornerTab({
               </div>
               <div className="space-y-1">
                 <label className="block text-xs font-bold text-[#0B162C]/70">
-                  Lecture #
+                  {isMathTab ? "Set #" : "Lecture #"}
                 </label>
                 <input
                   type="number"
@@ -687,7 +750,9 @@ export default function AdminStudentCornerTab({
             {/* Dynamic Lecture Engine Type */}
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-[#0B162C]/70">
-                Dynamic Lecture Format (No PDF)
+                {isMathTab
+                  ? "Coded Mathematical Problem Format (No Static PDF)"
+                  : "Dynamic Lecture Format (No PDF)"}
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {[
@@ -731,13 +796,17 @@ export default function AdminStudentCornerTab({
             <div className="space-y-3">
               <div className="space-y-1">
                 <label className="block text-xs font-bold text-[#0B162C]/70">
-                  Lecture Title *
+                  {isMathTab ? "Problem Set Title *" : "Lecture Title *"}
                 </label>
                 <input
                   type="text"
                   value={matTitle}
                   onChange={(e) => setMatTitle(e.target.value)}
-                  placeholder="e.g., Lecture 1: Vector Addition & Parallelogram Law"
+                  placeholder={
+                    isMathTab
+                      ? "e.g., Problem Set 1: Straight Line Board & Admission Math"
+                      : "e.g., Lecture 1: Vector Addition & Parallelogram Law"
+                  }
                   className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2.5 text-xs text-[#0B162C]"
                   required
                 />
@@ -750,7 +819,11 @@ export default function AdminStudentCornerTab({
                   type="text"
                   value={matDesc}
                   onChange={(e) => setMatDesc(e.target.value)}
-                  placeholder="Key animated concepts covered in this lecture..."
+                  placeholder={
+                    isMathTab
+                      ? "Types of mathematical problems & formulas covered..."
+                      : "Key animated concepts covered in this lecture..."
+                  }
                   className="w-full rounded-xl border border-[#0B162C]/15 px-3 py-2.5 text-xs text-[#0B162C]"
                 />
               </div>
@@ -760,11 +833,13 @@ export default function AdminStudentCornerTab({
             {matType === "nextjs" && (
               <div className="space-y-2.5 rounded-xl bg-[#F8FAFC] border border-[#0B162C]/10 p-3.5">
                 <label className="block text-xs font-bold text-[#0B162C]">
-                  Built-in Next.js Animated Module
+                  {isMathTab
+                    ? "Built-in Next.js Coded Math Problem Module"
+                    : "Built-in Next.js Animated Module"}
                 </label>
                 <select
                   value={
-                    data.builtinModules.some((m) => m.key === componentKey)
+                    activeBuiltinModules.some((m) => m.key === componentKey)
                       ? componentKey
                       : ""
                   }
@@ -773,8 +848,12 @@ export default function AdminStudentCornerTab({
                   }}
                   className="w-full rounded-xl border border-[#0B162C]/15 bg-white px-3 py-2 text-xs font-semibold text-[#0B162C]"
                 >
-                  <option value="">-- Select registered Next.js module --</option>
-                  {data.builtinModules.map((m) => (
+                  <option value="">
+                    {activeBuiltinModules.length > 0
+                      ? "-- Select registered Next.js module --"
+                      : "-- No built-in math modules registered yet (use Interactive Code or register in registry.ts) --"}
+                  </option>
+                  {activeBuiltinModules.map((m) => (
                     <option key={m.key} value={m.key}>
                       {m.key} — {m.title}
                     </option>
@@ -995,22 +1074,30 @@ export default function AdminStudentCornerTab({
               disabled={savingMat}
               className="w-full py-2.5 rounded-xl bg-[#0B162C] text-white text-xs sm:text-sm font-bold hover:bg-[#13264A] disabled:opacity-50 cursor-pointer"
             >
-              {savingMat ? "Publishing..." : "Publish Dynamic Lecture"}
+              {savingMat
+                ? "Publishing..."
+                : isMathTab
+                ? "Publish Mathematical Problem Set"
+                : "Publish Dynamic Lecture"}
             </button>
           </form>
 
-          {/* Right: Existing Dynamic Lectures in Selected Chapter + Quick All-Lectures List */}
+          {/* Right: Existing Materials in Selected Chapter + All Published List */}
           <div className="lg:col-span-6 space-y-4">
             <div className="bg-white rounded-2xl border border-[#0B162C]/10 p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-extrabold text-[#0B162C]">
-                  Lectures in Selected Chapter ({chapterMaterials.length})
+                  {isMathTab
+                    ? `Mathematical Problems in Selected Chapter (${chapterMaterials.length})`
+                    : `Lectures in Selected Chapter (${chapterMaterials.length})`}
                 </h3>
               </div>
 
               {chapterMaterials.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[#0B162C]/15 p-8 text-center text-xs text-[#0B162C]/55">
-                  No dynamic lectures in this chapter yet. Create one from the left panel!
+                  {isMathTab
+                    ? "No coded mathematical problem sets in this chapter yet. Publish one from the left panel!"
+                    : "No dynamic lectures in this chapter yet. Create one from the left panel!"}
                 </div>
               ) : (
                 <div className="space-y-2.5">
@@ -1022,7 +1109,9 @@ export default function AdminStudentCornerTab({
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="px-2 py-0.5 rounded bg-[#0B162C] text-white text-[11px] font-bold">
-                            Lecture {m.lectureNo}
+                            {isMathTab
+                              ? `Problem Set ${m.lectureNo}`
+                              : `Lecture ${m.lectureNo}`}
                           </span>
                           <span className="px-2 py-0.5 rounded bg-[#0B162C]/10 text-[#0B162C] text-[10px] font-bold uppercase">
                             {m.materialType === "nextjs"
@@ -1055,7 +1144,7 @@ export default function AdminStudentCornerTab({
                           type="button"
                           onClick={() => handleDeleteMaterial(m.id, m.title)}
                           className="p-2 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
-                          title="Delete Lecture"
+                          title={isMathTab ? "Delete Problem Set" : "Delete Lecture"}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1066,40 +1155,51 @@ export default function AdminStudentCornerTab({
               )}
             </div>
 
-            {/* Built-in Ready Animated Next.js Labs Quick Overview */}
+            {/* All Published List for Active Category */}
             <div className="bg-white rounded-2xl border border-[#0B162C]/10 p-5 space-y-3">
               <div className="text-xs font-extrabold uppercase tracking-wider text-[#0B162C]/60">
-                All Published Dynamic Lectures ({data.materials.length})
+                {isMathTab
+                  ? `All Published Mathematical Problems (${activeCategoryMaterials.length})`
+                  : `All Published Lecture Sheets (${activeCategoryMaterials.length})`}
               </div>
-              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                {data.materials.map((m) => {
-                  const ch = data.chapters.find((c) => c.id === m.chapterId);
-                  return (
-                    <div
-                      key={m.id}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-[#0B162C]/10 px-3 py-2 text-xs"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-bold text-[#0B162C] truncate">
-                          L{m.lectureNo}: {m.title}
-                        </div>
-                        <div className="text-[11px] text-[#0B162C]/55 truncate">
-                          {ch
-                            ? `${ch.subjectKey.toUpperCase()} P${ch.paper} Ch${ch.chapterNo} (${ch.title})`
-                            : m.chapterId}
-                        </div>
-                      </div>
-                      <Link
-                        href={`/student-corner/lecture/${m.id}`}
-                        target="_blank"
-                        className="px-2.5 py-1 rounded-lg border border-[#0B162C]/15 text-[11px] font-bold text-[#0B162C] hover:bg-[#0B162C]/5 shrink-0"
+              {activeCategoryMaterials.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#0B162C]/15 p-6 text-center text-xs text-[#0B162C]/55">
+                  {isMathTab
+                    ? "No mathematical problem sets published yet."
+                    : "No lecture sheets published yet."}
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                  {activeCategoryMaterials.map((m) => {
+                    const ch = data.chapters.find((c) => c.id === m.chapterId);
+                    return (
+                      <div
+                        key={m.id}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-[#0B162C]/10 px-3 py-2 text-xs"
                       >
-                        Preview
-                      </Link>
-                    </div>
-                  );
-                })}
-              </div>
+                        <div className="min-w-0">
+                          <div className="font-bold text-[#0B162C] truncate">
+                            {isMathTab ? `MP${m.lectureNo}` : `L${m.lectureNo}`}:{" "}
+                            {m.title}
+                          </div>
+                          <div className="text-[11px] text-[#0B162C]/55 truncate">
+                            {ch
+                              ? `${ch.subjectKey.toUpperCase()} P${ch.paper} Ch${ch.chapterNo} (${ch.title})`
+                              : m.chapterId}
+                          </div>
+                        </div>
+                        <Link
+                          href={`/student-corner/lecture/${m.id}`}
+                          target="_blank"
+                          className="px-2.5 py-1 rounded-lg border border-[#0B162C]/15 text-[11px] font-bold text-[#0B162C] hover:bg-[#0B162C]/5 shrink-0"
+                        >
+                          Preview
+                        </Link>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -1207,7 +1307,7 @@ export default function AdminStudentCornerTab({
                             </div>
                           </div>
                           <span className="px-2 py-0.5 rounded-full bg-[#0B162C]/10 text-[#0B162C] text-[10px] font-bold shrink-0">
-                            {grantedCount} lectures
+                            {grantedCount} items
                           </span>
                         </div>
 
@@ -1312,6 +1412,30 @@ export default function AdminStudentCornerTab({
                   </button>
                 </div>
 
+                {/* Section Category Filter (All / Lecture Sheets / Mathematical Problems) */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      { key: "all", label: "All Content" },
+                      { key: "lecture", label: "Lecture Sheets" },
+                      { key: "math_problem", label: "Mathematical Problems" },
+                    ] as { key: AccessCategoryFilter; label: string }[]
+                  ).map((cat) => (
+                    <button
+                      key={cat.key}
+                      type="button"
+                      onClick={() => setAccessFilterCategory(cat.key)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+                        accessFilterCategory === cat.key
+                          ? "bg-[#0B162C] text-white border-[#0B162C]"
+                          : "bg-white text-[#0B162C]/70 border-[#0B162C]/15 hover:bg-[#F8FAFC]"
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+
                 {/* Subject + Paper Filter */}
                 <div className="flex flex-wrap gap-2">
                   {data.subjects.map((sub) => (
@@ -1346,11 +1470,14 @@ export default function AdminStudentCornerTab({
                   </div>
                 </div>
 
-                {/* Chapters & Lectures Checkboxes */}
+                {/* Chapters & Lectures/Problems Checkboxes */}
                 <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
                   {accessChapters.map((ch) => {
                     const chMats = data.materials.filter(
-                      (m) => m.chapterId === ch.id
+                      (m) =>
+                        m.chapterId === ch.id &&
+                        (accessFilterCategory === "all" ||
+                          (m.category || "lecture") === accessFilterCategory)
                     );
                     if (chMats.length === 0) return null;
                     const grantedInCh = chMats.filter((m) =>
@@ -1390,6 +1517,7 @@ export default function AdminStudentCornerTab({
                         <div className="space-y-1.5">
                           {chMats.map((m) => {
                             const checked = draftAccessIds.has(m.id);
+                            const isMathMat = m.category === "math_problem";
                             return (
                               <label
                                 key={m.id}
@@ -1405,8 +1533,16 @@ export default function AdminStudentCornerTab({
                                   onChange={() => toggleAccessId(m.id)}
                                   className="w-4 h-4 accent-[#0B162C] cursor-pointer"
                                 />
-                                <span className="px-1.5 py-0.5 rounded bg-[#0B162C] text-white text-[10px] font-bold shrink-0">
-                                  L{m.lectureNo}
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                                    isMathMat
+                                      ? "bg-white text-[#0B162C] border border-[#0B162C]"
+                                      : "bg-[#0B162C] text-white"
+                                  }`}
+                                >
+                                  {isMathMat
+                                    ? `Math P${m.lectureNo}`
+                                    : `L${m.lectureNo}`}
                                 </span>
                                 <span className="font-semibold text-[#0B162C] truncate flex-1">
                                   {m.title}
@@ -1424,12 +1560,17 @@ export default function AdminStudentCornerTab({
 
                   {accessChapters.every(
                     (ch) =>
-                      data.materials.filter((m) => m.chapterId === ch.id)
-                        .length === 0
+                      data.materials.filter(
+                        (m) =>
+                          m.chapterId === ch.id &&
+                          (accessFilterCategory === "all" ||
+                            (m.category || "lecture") === accessFilterCategory)
+                      ).length === 0
                   ) && (
                     <div className="rounded-xl border border-dashed border-[#0B162C]/15 p-8 text-center text-xs text-[#0B162C]/55">
-                      No dynamic lectures created for this Subject & Paper yet.
-                      Switch to the <strong>Dynamic Lectures</strong> tab first.
+                      No content published for this filter yet. Switch to the{" "}
+                      <strong>Lecture Sheets</strong> or{" "}
+                      <strong>Mathematical Problems</strong> tab first.
                     </div>
                   )}
                 </div>
@@ -1521,7 +1662,10 @@ export default function AdminStudentCornerTab({
             </h3>
             <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
               {filteredChapters.map((c) => {
-                const count = data.materials.filter(
+                const lecCount = lectureMaterialsAll.filter(
+                  (m) => m.chapterId === c.id
+                ).length;
+                const mathCount = mathProblemMaterialsAll.filter(
                   (m) => m.chapterId === c.id
                 ).length;
                 return (
@@ -1534,7 +1678,7 @@ export default function AdminStudentCornerTab({
                         Ch {c.chapterNo}: {c.titleBn || c.title}
                       </div>
                       <div className="text-[11px] text-[#0B162C]/60">
-                        {c.title} • {count} dynamic lecture(s)
+                        {c.title} • {lecCount} lecture(s) • {mathCount} math problem set(s)
                       </div>
                     </div>
                     <button

@@ -10,6 +10,7 @@ import type {
   CornerSubjectKey,
   InteractiveSlide,
   LectureMaterial,
+  MaterialCategory,
   MaterialType,
   PaperNumber,
   StudentAccount,
@@ -56,6 +57,7 @@ function buildSeededLectures(): LectureMaterial[] {
   return BUILTIN_LECTURE_MODULES.map((m) => ({
     id: `lec-${m.key}`,
     chapterId: m.defaultChapterId,
+    category: normalizeMaterialCategory(m.category),
     lectureNo: m.defaultLectureNo,
     title: m.title,
     description: m.summary,
@@ -135,6 +137,10 @@ function normalizeMaterialType(raw: unknown): MaterialType {
   return "slides";
 }
 
+function normalizeMaterialCategory(raw: unknown): MaterialCategory {
+  return String(raw || "") === "math_problem" ? "math_problem" : "lecture";
+}
+
 function normalizeStoredMaterial(
   raw: Record<string, unknown>
 ): LectureMaterial {
@@ -156,6 +162,7 @@ function normalizeStoredMaterial(
   return {
     id: String(raw.id),
     chapterId: String(raw.chapterId ?? raw.chapter_id ?? ""),
+    category: normalizeMaterialCategory(raw.category),
     lectureNo: Number(raw.lectureNo ?? raw.lecture_no ?? 1),
     title: String(raw.title || ""),
     description: String(raw.description || ""),
@@ -241,6 +248,7 @@ async function ensureCornerPgReady(): Promise<void> {
         CREATE TABLE IF NOT EXISTS bs_materials (
           id TEXT PRIMARY KEY,
           chapter_id TEXT NOT NULL REFERENCES bs_chapters(id) ON DELETE CASCADE,
+          category TEXT NOT NULL DEFAULT 'lecture',
           lecture_no INTEGER NOT NULL DEFAULT 1,
           title TEXT NOT NULL,
           description TEXT NOT NULL DEFAULT '',
@@ -258,6 +266,7 @@ async function ensureCornerPgReady(): Promise<void> {
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
 
+        ALTER TABLE bs_materials ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT 'lecture';
         ALTER TABLE bs_materials ADD COLUMN IF NOT EXISTS component_key TEXT NOT NULL DEFAULT '';
         ALTER TABLE bs_materials ADD COLUMN IF NOT EXISTS slides_json TEXT NOT NULL DEFAULT '[]';
         ALTER TABLE bs_materials ADD COLUMN IF NOT EXISTS custom_code TEXT NOT NULL DEFAULT '';
@@ -309,12 +318,13 @@ async function ensureCornerPgReady(): Promise<void> {
         for (const m of seeded) {
           await pool.query(
             `INSERT INTO bs_materials
-             (id, chapter_id, lecture_no, title, description, material_type, component_key, slides_json, custom_code, active, created_at, updated_at)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+             (id, chapter_id, category, lecture_no, title, description, material_type, component_key, slides_json, custom_code, active, created_at, updated_at)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
              ON CONFLICT (id) DO NOTHING`,
             [
               m.id,
               m.chapterId,
+              m.category,
               m.lectureNo,
               m.title,
               m.description,
@@ -355,14 +365,16 @@ async function ensureCornerPgReady(): Promise<void> {
         )) {
           await pool.query(
             `INSERT INTO bs_materials
-             (id, chapter_id, lecture_no, title, description, material_type, component_key, slides_json, custom_code, active, created_at, updated_at)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+             (id, chapter_id, category, lecture_no, title, description, material_type, component_key, slides_json, custom_code, active, created_at, updated_at)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
              ON CONFLICT (id) DO UPDATE SET
+               category = EXCLUDED.category,
                title = CASE WHEN bs_materials.title LIKE '%অনুচ্ছেদ ৩.১%' THEN EXCLUDED.title ELSE bs_materials.title END,
                description = CASE WHEN bs_materials.description LIKE '%মূল বই%' OR bs_materials.description LIKE '%অনুচ্ছেদ%' THEN EXCLUDED.description ELSE bs_materials.description END`,
             [
               featured.id,
               featured.chapterId,
+              featured.category,
               featured.lectureNo,
               featured.title,
               featured.description,
@@ -652,9 +664,11 @@ export async function createMaterial(
   input: Omit<LectureMaterial, "id" | "createdAt" | "updatedAt">
 ): Promise<LectureMaterial> {
   const now = new Date().toISOString();
+  const category = normalizeMaterialCategory(input.category);
   const material: LectureMaterial = {
-    id: `lec-${crypto.randomUUID().slice(0, 10)}`,
+    id: `${category === "math_problem" ? "mathp" : "lec"}-${crypto.randomUUID().slice(0, 10)}`,
     chapterId: input.chapterId,
+    category,
     lectureNo: Math.max(1, Math.floor(input.lectureNo || 1)),
     title: input.title.trim(),
     description: input.description.trim(),
@@ -672,11 +686,12 @@ export async function createMaterial(
     const pool = getPgPool();
     await pool.query(
       `INSERT INTO bs_materials
-       (id, chapter_id, lecture_no, title, description, material_type, component_key, slides_json, custom_code, active, created_at, updated_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+       (id, chapter_id, category, lecture_no, title, description, material_type, component_key, slides_json, custom_code, active, created_at, updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
       [
         material.id,
         material.chapterId,
+        material.category,
         material.lectureNo,
         material.title,
         material.description,
@@ -715,6 +730,9 @@ export async function updateMaterial(
       ...cur,
       ...patch,
       id,
+      category: patch.category
+        ? normalizeMaterialCategory(patch.category)
+        : cur.category,
       lectureNo:
         typeof patch.lectureNo === "number"
           ? Math.max(1, Math.floor(patch.lectureNo))
@@ -729,12 +747,13 @@ export async function updateMaterial(
     };
     await pool.query(
       `UPDATE bs_materials
-       SET chapter_id=$2, lecture_no=$3, title=$4, description=$5, material_type=$6,
-           component_key=$7, slides_json=$8, custom_code=$9, active=$10, updated_at=$11
+       SET chapter_id=$2, category=$3, lecture_no=$4, title=$5, description=$6, material_type=$7,
+           component_key=$8, slides_json=$9, custom_code=$10, active=$11, updated_at=$12
        WHERE id=$1`,
       [
         id,
         next.chapterId,
+        next.category,
         next.lectureNo,
         next.title,
         next.description,
@@ -758,6 +777,9 @@ export async function updateMaterial(
       ...cur,
       ...patch,
       id,
+      category: patch.category
+        ? normalizeMaterialCategory(patch.category)
+        : cur.category,
       lectureNo:
         typeof patch.lectureNo === "number"
           ? Math.max(1, Math.floor(patch.lectureNo))

@@ -3,7 +3,15 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Code2, Languages, Layers, Shield, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  Calculator,
+  Code2,
+  Languages,
+  Layers,
+  Shield,
+  Sparkles,
+} from "lucide-react";
 import type {
   CornerChapter,
   LectureMaterial,
@@ -44,6 +52,8 @@ export default function DynamicLectureShell({
   const isSelfHeaded =
     material.materialType === "nextjs" &&
     SELF_HEADED_LECTURE_KEYS.has(material.componentKey);
+
+  const isMathProblem = material.category === "math_problem";
 
   const containerWidth =
     material.materialType === "nextjs" ? "max-w-7xl" : "max-w-5xl";
@@ -153,7 +163,16 @@ export default function DynamicLectureShell({
               )}
               <span>•</span>
               <span className="inline-flex items-center gap-1 text-[#111827]">
-                {material.materialType === "nextjs" ? (
+                {isMathProblem ? (
+                  <>
+                    <Calculator className="w-3.5 h-3.5" />
+                    <span>
+                      {isBn
+                        ? "কোডেড ম্যাথমেটিক্যাল প্রবলেম"
+                        : "Coded Mathematical Problems"}
+                    </span>
+                  </>
+                ) : material.materialType === "nextjs" ? (
                   <>
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>{isBn ? "অ্যানিমেটেড Next.js ল্যাব" : "Interactive Next.js Lab"}</span>
@@ -174,7 +193,13 @@ export default function DynamicLectureShell({
 
             <div className="flex flex-wrap items-baseline gap-2.5">
               <span className="px-2.5 py-1 rounded-lg bg-[#111827] text-white text-xs font-bold shrink-0">
-                {isBn ? `লেকচার ${material.lectureNo}` : `Lecture ${material.lectureNo}`}
+                {isMathProblem
+                  ? isBn
+                    ? `প্রবলেম সেট ${material.lectureNo}`
+                    : `Problem Set ${material.lectureNo}`
+                  : isBn
+                  ? `লেকচার ${material.lectureNo}`
+                  : `Lecture ${material.lectureNo}`}
               </span>
               <h1 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
                 {material.title}

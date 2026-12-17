@@ -5,7 +5,7 @@ import {
   listChapters,
   normalizeSlides,
 } from "@/lib/student-corner-db";
-import type { MaterialType } from "@/lib/student-corner-types";
+import type { MaterialCategory, MaterialType } from "@/lib/student-corner-types";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +23,9 @@ export async function POST(req: NextRequest) {
       1,
       Math.floor(Number(body?.lectureNo ?? body?.lectureNumber ?? 1) || 1)
     );
+    const rawCategory = String(body?.category || "lecture");
+    const category: MaterialCategory =
+      rawCategory === "math_problem" ? "math_problem" : "lecture";
     const rawType = String(body?.materialType || "nextjs");
     const materialType: MaterialType =
       rawType === "slides" || rawType === "code" ? rawType : "nextjs";
@@ -76,6 +79,7 @@ export async function POST(req: NextRequest) {
 
     const material = await createMaterial({
       chapterId,
+      category,
       lectureNo,
       title,
       description,

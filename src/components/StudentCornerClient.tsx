@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Calculator,
   Code2,
   Languages,
   Layers,
@@ -20,6 +21,7 @@ import type {
   CornerChapter,
   CornerSubjectKey,
   LectureMaterial,
+  MaterialCategory,
   PaperNumber,
   StudentAccount,
 } from "@/lib/student-corner-types";
@@ -49,6 +51,16 @@ export default function StudentCornerClient({
   const [loginError, setLoginError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
 
+  const [activeSection, setActiveSection] = useState<MaterialCategory>(() => {
+    if (initialPortal && initialPortal.materials.length > 0) {
+      const hasLecture = initialPortal.materials.some(
+        (m) => (m.category || "lecture") === "lecture"
+      );
+      if (!hasLecture) return "math_problem";
+    }
+    return "lecture";
+  });
+
   const [activeSubject, setActiveSubject] = useState<CornerSubjectKey>(() => {
     if (initialPortal && initialPortal.chapters.length > 0) {
       return initialPortal.chapters[0].subjectKey;
@@ -61,6 +73,30 @@ export default function StudentCornerClient({
     }
     return 1;
   });
+
+  const focusFirstAvailableForSection = (
+    pData: PortalData,
+    section: MaterialCategory
+  ) => {
+    const chMap = new Map(pData.chapters.map((c) => [c.id, c]));
+    const firstMat = pData.materials.find(
+      (m) => (m.category || "lecture") === section && chMap.has(m.chapterId)
+    );
+    if (firstMat) {
+      const ch = chMap.get(firstMat.chapterId);
+      if (ch) {
+        setActiveSubject(ch.subjectKey);
+        setActivePaper(ch.paper);
+      }
+    }
+  };
+
+  const handleSwitchSection = (section: MaterialCategory) => {
+    setActiveSection(section);
+    if (portal) {
+      focusFirstAvailableForSection(portal, section);
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,10 +128,13 @@ export default function StudentCornerClient({
       const pData = (await pRes.json()) as PortalData;
       setPortal(pData);
       setPassword("");
-      if (pData.chapters.length > 0) {
-        setActiveSubject(pData.chapters[0].subjectKey);
-        setActivePaper(pData.chapters[0].paper);
-      }
+      const hasLecture = pData.materials.some(
+        (m) => (m.category || "lecture") === "lecture"
+      );
+      const nextSection: MaterialCategory =
+        !hasLecture && pData.materials.length > 0 ? "math_problem" : "lecture";
+      setActiveSection(nextSection);
+      focusFirstAvailableForSection(pData, nextSection);
     } catch {
       setLoginError(
         isBn
@@ -114,6 +153,24 @@ export default function StudentCornerClient({
     setPassword("");
   };
 
+  const sectionCounts = useMemo(() => {
+    let lecture = 0;
+    let math_problem = 0;
+    if (!portal) return { lecture, math_problem };
+    for (const m of portal.materials) {
+      if ((m.category || "lecture") === "math_problem") math_problem += 1;
+      else lecture += 1;
+    }
+    return { lecture, math_problem };
+  }, [portal]);
+
+  const sectionMaterials = useMemo(() => {
+    if (!portal) return [];
+    return portal.materials.filter(
+      (m) => (m.category || "lecture") === activeSection
+    );
+  }, [portal, activeSection]);
+
   const subjectCounts = useMemo(() => {
     const counts: Record<CornerSubjectKey, number> = {
       physics: 0,
@@ -123,32 +180,38 @@ export default function StudentCornerClient({
     };
     if (!portal) return counts;
     const chMap = new Map(portal.chapters.map((c) => [c.id, c]));
-    for (const m of portal.materials) {
+    for (const m of sectionMaterials) {
       const ch = chMap.get(m.chapterId);
       if (ch) counts[ch.subjectKey] += 1;
     }
     return counts;
-  }, [portal]);
+  }, [portal, sectionMaterials]);
 
   const paperCounts = useMemo(() => {
     const counts: Record<PaperNumber, number> = { 1: 0, 2: 0 };
     if (!portal) return counts;
     const chMap = new Map(portal.chapters.map((c) => [c.id, c]));
-    for (const m of portal.materials) {
+    for (const m of sectionMaterials) {
       const ch = chMap.get(m.chapterId);
       if (ch && ch.subjectKey === activeSubject) {
         counts[ch.paper] += 1;
       }
     }
     return counts;
-  }, [portal, activeSubject]);
+  }, [portal, sectionMaterials, activeSubject]);
 
   const visibleChapters = useMemo(() => {
     if (!portal) return [];
+    const activeChapterIds = new Set(sectionMaterials.map((m) => m.chapterId));
     return portal.chapters.filter(
-      (c) => c.subjectKey === activeSubject && c.paper === activePaper
+      (c) =>
+        c.subjectKey === activeSubject &&
+        c.paper === activePaper &&
+        activeChapterIds.has(c.id)
     );
-  }, [portal, activeSubject, activePaper]);
+  }, [portal, sectionMaterials, activeSubject, activePaper]);
+
+  const isMathSection = activeSection === "math_problem";
 
   return (
     <div className="min-h-screen bg-[#FAFAF8] text-[#111827] flex flex-col">
@@ -218,8 +281,8 @@ export default function StudentCornerClient({
               </h1>
               <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
                 {isBn
-                  ? "আপনার ইন্টারঅ্যাক্টিভ ও অ্যানিমেটেড লেকচার শিট দেখতে বিদ্যাস্কোপ থেকে দেওয়া User ID এবং Password দিয়ে লগইন করুন।"
-                  : "Sign in with the User ID and Password provided by BiddyaScope to open your assigned interactive animated lectures."}
+                  ? "আপনার ইন্টারঅ্যাক্টিভ লেকচার শিট ও ম্যাথমেটিক্যাল প্রবলেম দেখতে বিদ্যাস্কোপ থেকে দেওয়া User ID এবং Password দিয়ে লগইন করুন।"
+                  : "Sign in with the User ID and Password provided by BiddyaScope to open your assigned lecture sheets and coded mathematical problems."}
               </p>
             </div>
 
@@ -308,22 +371,131 @@ export default function StudentCornerClient({
                 <Sparkles className="w-4 h-4" />
                 <span>
                   {isBn
-                    ? `মোট অনুমোদিত ইন্টারঅ্যাক্টিভ লেকচার: ${portal.materials.length}টি`
-                    : `Assigned Interactive Lectures: ${portal.materials.length}`}
+                    ? `লেকচার: ${sectionCounts.lecture}টি • ম্যাথ প্রবলেম: ${sectionCounts.math_problem}টি`
+                    : `Lectures: ${sectionCounts.lecture} • Math Problems: ${sectionCounts.math_problem}`}
                 </span>
               </div>
             </div>
 
-            {portal.materials.length === 0 ? (
+            {/* Primary 2-Section Switcher: Lecture Sheets vs Mathematical Problems */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => handleSwitchSection("lecture")}
+                className={`rounded-2xl border p-4 text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${
+                  activeSection === "lecture"
+                    ? "bg-[#111827] text-white border-[#111827] shadow-sm"
+                    : "bg-white text-[#111827] border-neutral-200 hover:border-neutral-400"
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                      activeSection === "lecture"
+                        ? "bg-white/15 text-white"
+                        : "bg-[#FAFAF8] border border-neutral-200 text-[#111827]"
+                    }`}
+                  >
+                    <BookOpen className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm sm:text-base font-bold truncate">
+                      {isBn ? "লেকচার শিট" : "Lecture Sheets"}
+                    </div>
+                    <div
+                      className={`text-xs mt-0.5 truncate ${
+                        activeSection === "lecture"
+                          ? "text-neutral-300"
+                          : "text-neutral-500"
+                      }`}
+                    >
+                      {isBn
+                        ? "অধ্যায়ভিত্তিক অ্যানিমেটেড লেকচার ও কুইজ"
+                        : "Chapter-wise interactive animated lectures"}
+                    </div>
+                  </div>
+                </div>
+                <span
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${
+                    activeSection === "lecture"
+                      ? "bg-white text-[#111827]"
+                      : "bg-[#FAFAF8] border border-neutral-200 text-[#111827]"
+                  }`}
+                >
+                  {sectionCounts.lecture}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSwitchSection("math_problem")}
+                className={`rounded-2xl border p-4 text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${
+                  activeSection === "math_problem"
+                    ? "bg-[#111827] text-white border-[#111827] shadow-sm"
+                    : "bg-white text-[#111827] border-neutral-200 hover:border-neutral-400"
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                      activeSection === "math_problem"
+                        ? "bg-white/15 text-white"
+                        : "bg-[#FAFAF8] border border-neutral-200 text-[#111827]"
+                    }`}
+                  >
+                    <Calculator className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm sm:text-base font-bold truncate">
+                      {isBn ? "ম্যাথমেটিক্যাল প্রবলেম" : "Mathematical Problems"}
+                    </div>
+                    <div
+                      className={`text-xs mt-0.5 truncate ${
+                        activeSection === "math_problem"
+                          ? "text-neutral-300"
+                          : "text-neutral-500"
+                      }`}
+                    >
+                      {isBn
+                        ? "কোডেড গাণিতিক সমস্যা ও ধাপে ধাপে সমাধান"
+                        : "Coded mathematical problem sets & step-by-step solutions"}
+                    </div>
+                  </div>
+                </div>
+                <span
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${
+                    activeSection === "math_problem"
+                      ? "bg-white text-[#111827]"
+                      : "bg-[#FAFAF8] border border-neutral-200 text-[#111827]"
+                  }`}
+                >
+                  {sectionCounts.math_problem}
+                </span>
+              </button>
+            </div>
+
+            {sectionMaterials.length === 0 ? (
               <div className="bg-white border border-neutral-200 rounded-2xl p-10 text-center space-y-2">
-                <BookOpen className="w-8 h-8 text-neutral-400 mx-auto" />
+                {isMathSection ? (
+                  <Calculator className="w-8 h-8 text-neutral-400 mx-auto" />
+                ) : (
+                  <BookOpen className="w-8 h-8 text-neutral-400 mx-auto" />
+                )}
                 <h2 className="text-base font-bold text-[#111827]">
-                  {isBn
+                  {isMathSection
+                    ? isBn
+                      ? "এখনো কোনো ম্যাথমেটিক্যাল প্রবলেম অ্যাক্সেস দেওয়া হয়নি"
+                      : "No Mathematical Problem Sets Assigned Yet"
+                    : isBn
                     ? "এখনো কোনো লেকচার অ্যাক্সেস দেওয়া হয়নি"
                     : "No Lectures Assigned Yet"}
                 </h2>
                 <p className="text-xs sm:text-sm text-neutral-600 max-w-md mx-auto">
-                  {isBn
+                  {isMathSection
+                    ? isBn
+                      ? "অ্যাডমিন আপনার জন্য নির্দিষ্ট অধ্যায়ের কোডেড ম্যাথমেটিক্যাল প্রবলেম অ্যাক্সেস চালু করলেই এখানে স্বয়ংক্রিয়ভাবে দেখতে পাবেন।"
+                      : "Once your coordinator grants access to coded mathematical problem sets, they will appear here automatically."
+                    : isBn
                     ? "অ্যাডমিন আপনার জন্য নির্দিষ্ট অধ্যায়ের ইন্টারঅ্যাক্টিভ লেকচার অ্যাক্সেস চালু করলেই এখানে স্বয়ংক্রিয়ভাবে দেখতে পাবেন।"
                     : "Once your coordinator grants access to specific chapters and interactive lectures, they will appear here automatically."}
                 </p>
@@ -354,7 +526,13 @@ export default function StudentCornerClient({
                             active ? "text-neutral-300" : "text-neutral-500"
                           }`}
                         >
-                          {isBn ? `${cnt}টি লেকচার` : `${cnt} lecture(s)`}
+                          {isMathSection
+                            ? isBn
+                              ? `${cnt}টি প্রবলেম সেট`
+                              : `${cnt} problem set(s)`
+                            : isBn
+                            ? `${cnt}টি লেকচার`
+                            : `${cnt} lecture(s)`}
                         </div>
                       </button>
                     );
@@ -388,20 +566,24 @@ export default function StudentCornerClient({
                   })}
                 </div>
 
-                {/* Chapters & Dynamic Animated Lecture Cards */}
+                {/* Chapters & Dynamic Animated Cards */}
                 {visibleChapters.length === 0 ? (
                   <div className="bg-white border border-neutral-200 rounded-2xl p-8 text-center text-xs sm:text-sm text-neutral-500">
-                    {isBn
+                    {isMathSection
+                      ? isBn
+                        ? "এই পত্রে আপনার কোনো অনুমোদিত ম্যাথমেটিক্যাল প্রবলেম সেট নেই।"
+                        : "You do not have any assigned mathematical problem sets in this paper."
+                      : isBn
                       ? "এই পত্রে আপনার কোনো অনুমোদিত লেকচার নেই।"
                       : "You do not have any assigned lectures in this paper."}
                   </div>
                 ) : (
                   <div
                     className="space-y-4 bs-animate-slide-in"
-                    key={`${activeSubject}-${activePaper}`}
+                    key={`${activeSection}-${activeSubject}-${activePaper}`}
                   >
                     {visibleChapters.map((ch) => {
-                      const mats = portal.materials.filter(
+                      const mats = sectionMaterials.filter(
                         (m) => m.chapterId === ch.id
                       );
                       return (
@@ -421,7 +603,11 @@ export default function StudentCornerClient({
                               </h2>
                             </div>
                             <span className="text-xs font-semibold text-neutral-600 px-2.5 py-1 rounded-md bg-white border border-neutral-200">
-                              {isBn
+                              {isMathSection
+                                ? isBn
+                                  ? `${mats.length}টি ম্যাথ প্রবলেম সেট`
+                                  : `${mats.length} problem set(s)`
+                                : isBn
                                 ? `${mats.length}টি অ্যানিমেটেড লেকচার`
                                 : `${mats.length} interactive lecture(s)`}
                             </span>
@@ -437,12 +623,36 @@ export default function StudentCornerClient({
                                 <div className="space-y-1 min-w-0">
                                   <div className="flex flex-wrap items-center gap-2">
                                     <span className="px-2 py-0.5 rounded bg-[#111827] text-white text-[11px] font-bold">
-                                      {isBn
+                                      {isMathSection
+                                        ? isBn
+                                          ? `প্রবলেম সেট ${m.lectureNo}`
+                                          : `Problem Set ${m.lectureNo}`
+                                        : isBn
                                         ? `লেকচার ${m.lectureNo}`
                                         : `Lecture ${m.lectureNo}`}
                                     </span>
                                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-neutral-200 bg-white text-[11px] font-semibold text-neutral-700">
-                                      {m.materialType === "nextjs" ? (
+                                      {isMathSection ? (
+                                        m.materialType === "slides" ? (
+                                          <>
+                                            <Layers className="w-3 h-3 text-[#111827]" />
+                                            <span>
+                                              {isBn
+                                                ? `ধাপে ধাপে সমাধান (${m.slides.length})`
+                                                : `Step Solutions (${m.slides.length})`}
+                                            </span>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Calculator className="w-3 h-3 text-[#111827]" />
+                                            <span>
+                                              {isBn
+                                                ? "কোডেড ম্যাথ প্রবলেম"
+                                                : "Coded Math Set"}
+                                            </span>
+                                          </>
+                                        )
+                                      ) : m.materialType === "nextjs" ? (
                                         <>
                                           <Sparkles className="w-3 h-3 text-[#111827]" />
                                           <span>
@@ -484,7 +694,13 @@ export default function StudentCornerClient({
 
                                 <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#111827] text-white text-xs font-semibold shrink-0 group-hover:translate-x-0.5 transition-transform">
                                   <span>
-                                    {isBn ? "লেকচার খুলুন" : "Open Lecture"}
+                                    {isMathSection
+                                      ? isBn
+                                        ? "সমাধান খুলুন"
+                                        : "Open Problems"
+                                      : isBn
+                                      ? "লেকচার খুলুন"
+                                      : "Open Lecture"}
                                   </span>
                                   <ArrowRight className="w-3.5 h-3.5" />
                                 </span>

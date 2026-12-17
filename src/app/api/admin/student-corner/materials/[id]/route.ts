@@ -6,7 +6,11 @@ import {
   normalizeSlides,
   updateMaterial,
 } from "@/lib/student-corner-db";
-import type { LectureMaterial, MaterialType } from "@/lib/student-corner-types";
+import type {
+  LectureMaterial,
+  MaterialCategory,
+  MaterialType,
+} from "@/lib/student-corner-types";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +48,11 @@ export async function PATCH(
 
     if (typeof body?.chapterId === "string" && body.chapterId.trim()) {
       patch.chapterId = body.chapterId.trim();
+    }
+    if (typeof body?.category === "string") {
+      if (body.category === "lecture" || body.category === "math_problem") {
+        patch.category = body.category as MaterialCategory;
+      }
     }
     if (body?.lectureNo !== undefined) {
       patch.lectureNo = Math.max(1, Math.floor(Number(body.lectureNo) || 1));

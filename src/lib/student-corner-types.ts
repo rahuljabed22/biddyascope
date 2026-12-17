@@ -10,6 +10,13 @@ export type PaperNumber = 1 | 2;
  */
 export type MaterialType = "nextjs" | "slides" | "code";
 
+/**
+ * Student Corner content sections:
+ * - "lecture":      Interactive animated Lecture Sheets (লেকচার শিট)
+ * - "math_problem": Coded Mathematical Problem Sets (ম্যাথমেটিক্যাল প্রবলেম)
+ */
+export type MaterialCategory = "lecture" | "math_problem";
+
 export interface CornerSubjectMeta {
   key: CornerSubjectKey;
   name: string;
@@ -46,6 +53,7 @@ export interface InteractiveSlide {
 
 export interface BuiltinLectureModuleMeta {
   key: string;
+  category?: MaterialCategory;
   subjectKey: CornerSubjectKey;
   paper: PaperNumber;
   defaultChapterId: string;
@@ -60,6 +68,7 @@ export interface BuiltinLectureModuleMeta {
 export interface LectureMaterial {
   id: string;
   chapterId: string;
+  category: MaterialCategory;
   lectureNo: number;
   title: string;
   description: string;
