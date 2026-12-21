@@ -106,6 +106,26 @@ const Math1Ch3Lecture05 = dynamic<BuiltinLectureComponentProps>(
   () => import("./courses/math-1st/chapter-03/lecture-05/Math1Ch3Lecture05"),
   { loading: LectureLoadingFallback }
 );
+const Math1Ch3Lecture06 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/math-1st/chapter-03/lecture-06/Math1Ch3Lecture06"),
+  { loading: LectureLoadingFallback }
+);
+const Math1Ch3Lecture07 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/math-1st/chapter-03/lecture-07/Math1Ch3Lecture07"),
+  { loading: LectureLoadingFallback }
+);
+const Math1Ch3Lecture08 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/math-1st/chapter-03/lecture-08/Math1Ch3Lecture08"),
+  { loading: LectureLoadingFallback }
+);
+const Math1Ch7Lecture01 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/math-1st/chapter-07/lecture-01/Math1Ch7Lecture01"),
+  { loading: LectureLoadingFallback }
+);
+const Math1Ch7SolutionSheet01 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/math-1st/chapter-07/solutions-01/Math1Ch7SolutionSheet01"),
+  { loading: LectureLoadingFallback }
+);
 
 export const LECTURE_COMPONENT_REGISTRY: Record<
   string,
@@ -130,6 +150,11 @@ export const LECTURE_COMPONENT_REGISTRY: Record<
   "math-1-ch03-straight-lec03": Math1Ch3Lecture03,
   "math-1-ch03-straight-lec04": Math1Ch3Lecture04,
   "math-1-ch03-straight-lec05": Math1Ch3Lecture05,
+  "math-1-ch03-straight-lec06": Math1Ch3Lecture06,
+  "math-1-ch03-straight-lec07": Math1Ch3Lecture07,
+  "math-1-ch03-straight-lec08": Math1Ch3Lecture08,
+  "math-1-ch07-trig-lec01": Math1Ch7Lecture01,
+  "math-1-ch07-trig-sol01": Math1Ch7SolutionSheet01,
   "phy-1-ch02-vector-lab": VectorAdditionLecture,
   "chem-1-ch02-bohr-atom": BohrAtomLecture,
   "math-1-ch09-derivative-lab": DerivativeLabLecture,
@@ -160,6 +185,11 @@ export const SELF_HEADED_LECTURE_KEYS = new Set<string>([
   "math-1-ch03-straight-lec03",
   "math-1-ch03-straight-lec04",
   "math-1-ch03-straight-lec05",
+  "math-1-ch03-straight-lec06",
+  "math-1-ch03-straight-lec07",
+  "math-1-ch03-straight-lec08",
+  "math-1-ch07-trig-lec01",
+  "math-1-ch07-trig-sol01",
 ]);
 
 export function getLectureComponent(
