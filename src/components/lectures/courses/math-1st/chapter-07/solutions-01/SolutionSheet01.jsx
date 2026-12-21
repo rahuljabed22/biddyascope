@@ -20,12 +20,19 @@ function bnToEnDigits(str) {
 
 function RichMathText({ text }) {
   if (!text) return null;
-  const parts = text.split(/(\$[^$]+\$)/g);
+  const parts = text.split(/(\$[^$]+\$|\*\*[^*]+\*\*)/g);
   return (
     <>
       {parts.map((part, idx) => {
         if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
           return <MathInline key={idx} tex={part.slice(1, -1)} />;
+        }
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          return (
+            <strong key={idx} className="text-[var(--fg)] font-semibold">
+              {part.slice(2, -2)}
+            </strong>
+          );
         }
         return <React.Fragment key={idx}>{part}</React.Fragment>;
       })}
@@ -47,7 +54,7 @@ export default function SolutionSheet01() {
       ...grp,
       problems: grp.problems.filter((p) => {
         if (isPureNumber) return String(p.num) === normalizedQuery;
-        const hay = `${p.num} ${toBn(p.num)} ${p.q} ${p.logic} ${p.ans} ${grp.title}`.toLowerCase();
+        const hay = `${p.num} ${toBn(p.num)} ${p.q} ${p.given || ''} ${p.logic} ${p.ans} ${grp.title}`.toLowerCase();
         return hay.includes(normalizedQuery);
       }),
     })).filter((grp) => grp.problems.length > 0);
@@ -75,11 +82,11 @@ export default function SolutionSheet01() {
       <header className="pb-5 border-b border-[var(--card-border)]">
         <div className="text-sm font-semibold text-[var(--primary)] mb-1">সমাধান শিট ১</div>
         <h1 className="text-2xl sm:text-3xl font-bold text-[var(--fg)] leading-snug">
-          সংযুক্ত কোণের ত্রিকোণমিতিক অনুপাত — ৩৯টি সম্পূর্ণ সমাধান
+          সংযুক্ত কোণের ত্রিকোণমিতিক অনুপাত — ৩৯টি সম্পূর্ণ বিস্তারিত সমাধান
         </h1>
         <p className="text-sm text-[var(--muted)] mt-2">
-          একটিও ধাপ বাদ না দিয়ে ৬টি প্যাটার্নে সাজিয়ে প্রতিটি অঙ্কের সহজ যুক্তি ও লাইন-বাই-লাইন সমাধান দেওয়া হয়েছে।
-          প্র্যাকটিস মোড চালু করে আগে নিজে চেষ্টা করে তারপর সমাধান মিলিয়ে নিতে পারো।
+          একটিও গাণিতিক ধাপ, ল.সা.গু বা চতুর্ভাগের যুক্তি বাদ না দিয়ে ৬টি প্যাটার্নে সাজিয়ে প্রতিটি অঙ্কের সম্পূর্ণ
+          লাইন-বাই-লাইন সমাধান দেওয়া হয়েছে। প্র্যাকটিস মোড চালু করে আগে নিজে চেষ্টা করে তারপর সমাধান মিলিয়ে নিতে পারো।
         </p>
       </header>
 
@@ -175,7 +182,7 @@ export default function SolutionSheet01() {
                           </>
                         ) : (
                           <>
-                            <ChevronDown className="w-4 h-4" /> ধাপে ধাপে সমাধান ও উত্তর দেখো
+                            <ChevronDown className="w-4 h-4" /> সম্পূর্ণ ধাপে ধাপে সমাধান দেখো
                           </>
                         )}
                       </button>
@@ -183,17 +190,24 @@ export default function SolutionSheet01() {
                   )}
 
                   {showSolution && (
-                    <div className="pt-3 border-t border-[var(--card-border)] space-y-2.5 text-sm sm:text-[15px]">
+                    <div className="pt-3 border-t border-[var(--card-border)] space-y-3 text-sm sm:text-[15px]">
+                      {p.given && (
+                        <div className="text-[var(--muted)]">
+                          <strong className="text-[var(--fg)]">দেওয়া আছে: </strong>
+                          <RichMathText text={p.given} />
+                        </div>
+                      )}
+
                       <div className="text-[var(--muted)]">
-                        <strong className="text-[var(--fg)]">চেনার যুক্তি: </strong>
+                        <strong className="text-[var(--fg)]">কৌশল ও যুক্তি: </strong>
                         <RichMathText text={p.logic} />
                       </div>
 
-                      <div className="space-y-2">
+                      <div className="space-y-2.5 pt-1">
                         {p.steps.map((st, sIdx) => (
-                          <div key={sIdx} className="space-y-1">
+                          <div key={sIdx} className="space-y-1 pl-3 border-l-2 border-[var(--primary)]/35">
                             {st.note && (
-                              <div className="text-xs sm:text-sm text-[var(--muted)]">
+                              <div className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
                                 <RichMathText text={st.note} />
                               </div>
                             )}
