@@ -3,12 +3,16 @@
 import React, { useMemo, useState } from 'react';
 import { Search, Eye, EyeOff, ChevronDown, ChevronUp } from 'lucide-react';
 import { MathInline, MathBlock } from '../../../../shared/MathText.jsx';
+import GeoPlot from '../components/GeoPlot.jsx';
 import { PATTERN_0, PATTERN_1, PATTERN_2 } from './data/patternsPart1.js';
 import { PATTERN_3, PATTERN_4 } from './data/patternsPart2.js';
 import { PATTERN_5 } from './data/patternsPart3.js';
 import { PATTERN_6 } from './data/patternsPart4.js';
+import { FIGURES_3F_PART1 } from './data/figures3FPart1.js';
+import { FIGURES_3F_PART2 } from './data/figures3FPart2.js';
 
 const ALL_PATTERNS = [PATTERN_0, PATTERN_1, PATTERN_2, PATTERN_3, PATTERN_4, PATTERN_5, PATTERN_6];
+const FIGURES_3F = { ...FIGURES_3F_PART1, ...FIGURES_3F_PART2 };
 
 const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
@@ -204,6 +208,8 @@ export default function SolutionSheet3F() {
                         <span className="font-semibold text-[var(--primary)]">কৌশল ও যুক্তি: </span>
                         <RichMathText text={p.logic} />
                       </div>
+
+                      {FIGURES_3F[p.num] && <GeoPlot spec={FIGURES_3F[p.num]} />}
 
                       <div className="space-y-2.5">
                         {p.steps.map((st, idx) => (

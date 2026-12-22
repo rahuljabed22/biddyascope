@@ -3,8 +3,10 @@
 import React, { useMemo, useState } from 'react';
 import { Search, Eye, EyeOff, ChevronDown, ChevronUp } from 'lucide-react';
 import { MathInline, MathBlock } from '../../../../shared/MathText.jsx';
+import GeoPlot from '../components/GeoPlot.jsx';
 import { PATTERN_0, PATTERN_1, PATTERN_2, PATTERN_3 } from './data/patternsPart1.js';
 import { PATTERN_4, PATTERN_5, PATTERN_6 } from './data/patternsPart2.js';
+import { FIGURES_3E } from './data/figures3E.js';
 
 const ALL_PATTERNS = [PATTERN_0, PATTERN_1, PATTERN_2, PATTERN_3, PATTERN_4, PATTERN_5, PATTERN_6];
 
@@ -202,6 +204,8 @@ export default function SolutionSheet3E() {
                         <span className="font-semibold text-[var(--primary)]">কৌশল ও যুক্তি: </span>
                         <RichMathText text={p.logic} />
                       </div>
+
+                      {FIGURES_3E[p.num] && <GeoPlot spec={FIGURES_3E[p.num]} />}
 
                       <div className="space-y-2.5">
                         {p.steps.map((st, idx) => (
