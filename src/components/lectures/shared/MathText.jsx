@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useMemo } from 'react';
+import React, { memo, useMemo } from 'react';
 import katex from 'katex';
 
-export function MathInline({ tex, className = '' }) {
+export const MathInline = memo(function MathInline({ tex, className = '' }) {
   const html = useMemo(
     () =>
       katex.renderToString(tex, {
@@ -14,9 +14,9 @@ export function MathInline({ tex, className = '' }) {
     [tex]
   );
   return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
-}
+});
 
-export function MathBlock({ tex, className = '' }) {
+export const MathBlock = memo(function MathBlock({ tex, className = '' }) {
   const html = useMemo(
     () =>
       katex.renderToString(tex, {
@@ -28,8 +28,8 @@ export function MathBlock({ tex, className = '' }) {
   );
   return (
     <div
-      className={`my-3 px-4 py-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] overflow-x-auto ${className}`}
+      className={`math-block-scroll my-3 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] ${className}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
-}
+});

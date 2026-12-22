@@ -122,6 +122,10 @@ const Math1Ch3SolutionSheet3E = dynamic<BuiltinLectureComponentProps>(
   () => import("./courses/math-1st/chapter-03/solutions-3e/Math1Ch3SolutionSheet3E"),
   { loading: LectureLoadingFallback }
 );
+const Math1Ch3SolutionSheet3F = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/math-1st/chapter-03/solutions-3f/Math1Ch3SolutionSheet3F"),
+  { loading: LectureLoadingFallback }
+);
 const Math1Ch7Lecture01 = dynamic<BuiltinLectureComponentProps>(
   () => import("./courses/math-1st/chapter-07/lecture-01/Math1Ch7Lecture01"),
   { loading: LectureLoadingFallback }
@@ -158,6 +162,7 @@ export const LECTURE_COMPONENT_REGISTRY: Record<
   "math-1-ch03-straight-lec07": Math1Ch3Lecture07,
   "math-1-ch03-straight-lec08": Math1Ch3Lecture08,
   "math-1-ch03-straight-sol3e": Math1Ch3SolutionSheet3E,
+  "math-1-ch03-straight-sol3f": Math1Ch3SolutionSheet3F,
   "math-1-ch07-trig-lec01": Math1Ch7Lecture01,
   "math-1-ch07-trig-sol01": Math1Ch7SolutionSheet01,
   "phy-1-ch02-vector-lab": VectorAdditionLecture,
@@ -194,6 +199,7 @@ export const SELF_HEADED_LECTURE_KEYS = new Set<string>([
   "math-1-ch03-straight-lec07",
   "math-1-ch03-straight-lec08",
   "math-1-ch03-straight-sol3e",
+  "math-1-ch03-straight-sol3f",
   "math-1-ch07-trig-lec01",
   "math-1-ch07-trig-sol01",
 ]);

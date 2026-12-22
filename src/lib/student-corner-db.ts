@@ -364,6 +364,7 @@ async function ensureCornerPgReady(): Promise<void> {
           "math-1-ch03-straight-lec07",
           "math-1-ch03-straight-lec08",
           "math-1-ch03-straight-sol3e",
+          "math-1-ch03-straight-sol3f",
           "math-1-ch07-trig-lec01",
           "math-1-ch07-trig-sol01",
         ]);
