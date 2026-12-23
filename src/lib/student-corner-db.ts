@@ -363,10 +363,16 @@ async function ensureCornerPgReady(): Promise<void> {
           "math-1-ch03-straight-lec06",
           "math-1-ch03-straight-lec07",
           "math-1-ch03-straight-lec08",
+          "math-1-ch03-straight-sol3a",
+          "math-1-ch03-straight-sol3b",
+          "math-1-ch03-straight-sol3c",
+          "math-1-ch03-straight-sol3d",
           "math-1-ch03-straight-sol3e",
           "math-1-ch03-straight-sol3f",
           "math-1-ch07-trig-lec01",
+          "math-1-ch07-trig-lec02",
           "math-1-ch07-trig-sol01",
+          "math-1-ch07-trig-sol02",
         ]);
         for (const featured of seeded.filter((m) =>
           featuredKeys.has(m.componentKey)
@@ -377,6 +383,7 @@ async function ensureCornerPgReady(): Promise<void> {
              VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
              ON CONFLICT (id) DO UPDATE SET
                category = EXCLUDED.category,
+               lecture_no = EXCLUDED.lecture_no,
                title = CASE WHEN bs_materials.title LIKE '%অনুচ্ছেদ ৩.১%' THEN EXCLUDED.title ELSE bs_materials.title END,
                description = CASE WHEN bs_materials.description LIKE '%মূল বই%' OR bs_materials.description LIKE '%অনুচ্ছেদ%' THEN EXCLUDED.description ELSE bs_materials.description END`,
             [

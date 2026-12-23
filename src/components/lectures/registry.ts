@@ -118,6 +118,22 @@ const Math1Ch3Lecture08 = dynamic<BuiltinLectureComponentProps>(
   () => import("./courses/math-1st/chapter-03/lecture-08/Math1Ch3Lecture08"),
   { loading: LectureLoadingFallback }
 );
+const Math1Ch3SolutionSheet3A = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/math-1st/chapter-03/solutions-3a/Math1Ch3SolutionSheet3A"),
+  { loading: LectureLoadingFallback }
+);
+const Math1Ch3SolutionSheet3B = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/math-1st/chapter-03/solutions-3b/Math1Ch3SolutionSheet3B"),
+  { loading: LectureLoadingFallback }
+);
+const Math1Ch3SolutionSheet3C = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/math-1st/chapter-03/solutions-3c/Math1Ch3SolutionSheet3C"),
+  { loading: LectureLoadingFallback }
+);
+const Math1Ch3SolutionSheet3D = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/math-1st/chapter-03/solutions-3d/Math1Ch3SolutionSheet3D"),
+  { loading: LectureLoadingFallback }
+);
 const Math1Ch3SolutionSheet3E = dynamic<BuiltinLectureComponentProps>(
   () => import("./courses/math-1st/chapter-03/solutions-3e/Math1Ch3SolutionSheet3E"),
   { loading: LectureLoadingFallback }
@@ -130,8 +146,16 @@ const Math1Ch7Lecture01 = dynamic<BuiltinLectureComponentProps>(
   () => import("./courses/math-1st/chapter-07/lecture-01/Math1Ch7Lecture01"),
   { loading: LectureLoadingFallback }
 );
+const Math1Ch7Lecture02 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/math-1st/chapter-07/lecture-02/Math1Ch7Lecture02"),
+  { loading: LectureLoadingFallback }
+);
 const Math1Ch7SolutionSheet01 = dynamic<BuiltinLectureComponentProps>(
   () => import("./courses/math-1st/chapter-07/solutions-01/Math1Ch7SolutionSheet01"),
+  { loading: LectureLoadingFallback }
+);
+const Math1Ch7SolutionSheet02 = dynamic<BuiltinLectureComponentProps>(
+  () => import("./courses/math-1st/chapter-07/solutions-02/Math1Ch7SolutionSheet02"),
   { loading: LectureLoadingFallback }
 );
 
@@ -161,10 +185,16 @@ export const LECTURE_COMPONENT_REGISTRY: Record<
   "math-1-ch03-straight-lec06": Math1Ch3Lecture06,
   "math-1-ch03-straight-lec07": Math1Ch3Lecture07,
   "math-1-ch03-straight-lec08": Math1Ch3Lecture08,
+  "math-1-ch03-straight-sol3a": Math1Ch3SolutionSheet3A,
+  "math-1-ch03-straight-sol3b": Math1Ch3SolutionSheet3B,
+  "math-1-ch03-straight-sol3c": Math1Ch3SolutionSheet3C,
+  "math-1-ch03-straight-sol3d": Math1Ch3SolutionSheet3D,
   "math-1-ch03-straight-sol3e": Math1Ch3SolutionSheet3E,
   "math-1-ch03-straight-sol3f": Math1Ch3SolutionSheet3F,
   "math-1-ch07-trig-lec01": Math1Ch7Lecture01,
+  "math-1-ch07-trig-lec02": Math1Ch7Lecture02,
   "math-1-ch07-trig-sol01": Math1Ch7SolutionSheet01,
+  "math-1-ch07-trig-sol02": Math1Ch7SolutionSheet02,
   "phy-1-ch02-vector-lab": VectorAdditionLecture,
   "chem-1-ch02-bohr-atom": BohrAtomLecture,
   "math-1-ch09-derivative-lab": DerivativeLabLecture,
@@ -198,10 +228,16 @@ export const SELF_HEADED_LECTURE_KEYS = new Set<string>([
   "math-1-ch03-straight-lec06",
   "math-1-ch03-straight-lec07",
   "math-1-ch03-straight-lec08",
+  "math-1-ch03-straight-sol3a",
+  "math-1-ch03-straight-sol3b",
+  "math-1-ch03-straight-sol3c",
+  "math-1-ch03-straight-sol3d",
   "math-1-ch03-straight-sol3e",
   "math-1-ch03-straight-sol3f",
   "math-1-ch07-trig-lec01",
+  "math-1-ch07-trig-lec02",
   "math-1-ch07-trig-sol01",
+  "math-1-ch07-trig-sol02",
 ]);
 
 export function getLectureComponent(

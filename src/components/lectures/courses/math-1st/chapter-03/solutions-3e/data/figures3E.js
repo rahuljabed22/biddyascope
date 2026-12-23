@@ -60,7 +60,7 @@ export const FIGURES_3E = {
   },
   8: {
     bounds: [-3, 5, -5, 3],
-    lines: [{ a: 1.732, b: 1, c: 3 - 3.464, color: 'primary', label: 'm = −√3', t: 0.25, dx: 26, dy: 4 }],
+    lines: [{ a: 1.732, b: 1, c: 3 - 3.464, color: 'primary', label: '√3x + y + 3 − 2√3 = 0', t: 0.25, dx: 26, dy: 4 }],
     angles: [{ v: [0.27, 0], deg1: 0, deg2: 120, r: 22, label: '120°', color: 'warning' }],
     points: [{ x: 2, y: -3, label: '(2, −3)', color: 'danger', pos: 'r' }],
     caption: '(2, −3) বিন্দুগামী ও +x অক্ষের সাথে 120° স্থূলকোণ উৎপন্নকারী রেখা',
@@ -127,7 +127,7 @@ export const FIGURES_3E = {
   },
   15: {
     bounds: [-9, 2, -2, 6],
-    lines: [{ a: 1.732, b: -1, c: 2 + 10.392, color: 'primary', label: 'm = √3', t: 0.72, dx: -26, dy: -4 }],
+    lines: [{ a: 1.732, b: -1, c: 2 + 10.392, color: 'primary', label: '√3x − y + 6√3 + 2 = 0', t: 0.72, dx: -26, dy: -4 }],
     angles: [{ v: [-7.15, 0], deg1: 0, deg2: 60, r: 20, label: '60°', color: 'warning' }],
     points: [{ x: -6, y: 2, label: '(−6, 2)', color: 'danger', pos: 'tl' }],
     caption: '(−6, 2) বিন্দুগামী ও 60° নতিকোণবিশিষ্ট রেখা y = √3x + 6√3 + 2',
@@ -143,7 +143,7 @@ export const FIGURES_3E = {
   },
   17: {
     bounds: [-3, 5, -1, 8],
-    lines: [{ a: 1.732, b: -1, c: 6 - 3.464, color: 'primary', label: 'PQ', t: 0.75, dx: -16, dy: -6 }],
+    lines: [{ a: 1.732, b: -1, c: 6 - 3.464, color: 'primary', label: 'PQ: √3x − y + 6 − 2√3 = 0', t: 0.75, dx: -16, dy: -6 }],
     angles: [{ v: [-1.464, 0], deg1: 0, deg2: 60, r: 22, label: '60°', color: 'warning' }],
     points: [
       { x: 2, y: 6, label: 'Q(2, 6)', color: 'danger', pos: 'r' },
@@ -163,7 +163,7 @@ export const FIGURES_3E = {
   },
   19: {
     bounds: [-1, 7, -1, 4.5],
-    lines: [{ a: 1, b: -2, c: 0, color: 'primary', label: 'মূলবিন্দুগামী রেখা', t: 0.78, dy: -8 }],
+    lines: [{ a: 1, b: -2, c: 0, color: 'primary', label: 'y = (b/a)x (মূলবিন্দুগামী)', t: 0.78, dy: -8 }],
     points: [
       { x: 2, y: 1, label: "B(a',b')", color: 'success', pos: 'br' },
       { x: 4, y: 2, label: "C(a−a',b−b')", color: 'warning', pos: 'tl' },
@@ -249,8 +249,8 @@ export const FIGURES_3E = {
     bounds: [-1, 5.5, -1, 6],
     lines: [
       { a: 5, b: 4, c: -20, color: 'primary', label: '5x+4y=20', t: 0.25, dx: 30, dy: -4 },
-      { a: 5, b: -8, c: 0, color: 'warning', dash: true, label: 'OP', t: 0.85, dy: -6 },
-      { a: 5, b: -2, c: 0, color: 'danger', dash: true, label: 'OQ', t: 0.85, dx: 14 },
+      { a: 5, b: -8, c: 0, color: 'warning', dash: true, label: 'OP: 5x − 8y = 0', t: 0.85, dy: -6 },
+      { a: 5, b: -2, c: 0, color: 'danger', dash: true, label: 'OQ: 5x − 2y = 0', t: 0.85, dx: 14 },
     ],
     points: [
       { x: 4, y: 0, label: 'A(4,0)', color: 'success', pos: 'br' },
@@ -264,8 +264,8 @@ export const FIGURES_3E = {
     bounds: [-5, 1.5, -1, 4],
     lines: [
       { a: 3, b: -4, c: 12, color: 'primary', label: '3x−4y+12=0', t: 0.35, dx: -32, dy: -8 },
-      { a: 3, b: 8, c: 0, color: 'warning', dash: true, label: 'OP', t: 0.18, dy: -6 },
-      { a: 3, b: 2, c: 0, color: 'danger', dash: true, label: 'OQ', t: 0.18, dx: -14 },
+      { a: 3, b: 8, c: 0, color: 'warning', dash: true, label: 'OP: 3x + 8y = 0', t: 0.18, dy: -6 },
+      { a: 3, b: 2, c: 0, color: 'danger', dash: true, label: 'OQ: 3x + 2y = 0', t: 0.18, dx: -14 },
     ],
     points: [
       { x: -4, y: 0, label: 'A(−4,0)', color: 'success', pos: 'bl' },
@@ -342,8 +342,8 @@ export const FIGURES_3E = {
   33: {
     bounds: [-2, 6.5, -1.5, 5.5],
     lines: [
-      { a: 3, b: -4, c: 1, color: 'primary', label: 'L₁', t: 0.78, dy: -7 },
-      { a: -5, b: 6, c: 1, color: 'success', label: 'L₂', t: 0.25, dy: -7 },
+      { a: 3, b: -4, c: 1, color: 'primary', label: '3x − 4y + 1 = 0', t: 0.78, dy: -7 },
+      { a: -5, b: 6, c: 1, color: 'success', label: '5x − 6y − 1 = 0', t: 0.25, dy: -7 },
       { a: 3, b: 6, c: 1, color: 'danger', dash: true, label: 'AB: 3x+6y+1=0', t: 0.7, dy: 12 },
     ],
     points: [
@@ -356,8 +356,8 @@ export const FIGURES_3E = {
   34: {
     bounds: [-2.5, 2.5, -2.8, 1.5],
     lines: [
-      { a: 4, b: 3, c: 6, color: 'primary', label: 'PR', t: 0.25, dx: -14 },
-      { a: 1, b: 2, c: -1, color: 'success', label: 'QS', t: 0.78, dy: -7 },
+      { a: 4, b: 3, c: 6, color: 'primary', label: 'PR: 4x + 3y + 6 = 0', t: 0.25, dx: -14 },
+      { a: 1, b: 2, c: -1, color: 'success', label: 'QS: x + 2y − 1 = 0', t: 0.78, dy: -7 },
     ],
     segments: [
       { from: [-1.5, 0], to: [1, 0], color: 'danger', width: 3, label: 'PQ=5/2', dy: -7 },
@@ -493,7 +493,7 @@ export const FIGURES_3E = {
   45: {
     bounds: [-1, 8.5, -1, 4.5],
     lines: [
-      { a: 3, b: 7, c: -21, color: 'primary', width: 3, label: '3x + 7y − 21 = 0', t: 0.55, dy: -9 },
+      { a: 3, b: 7, c: -21, color: 'primary', width: 3, label: '3x + 7y − 21 = 0 (অভিন্ন রেখা)', t: 0.55, dy: -9 },
       { a: 3, b: 7, c: -21, color: 'danger', dash: true, width: 1.6 },
     ],
     points: [
@@ -584,9 +584,9 @@ export const FIGURES_3E = {
     bounds: [-0.5, 4.5, -0.5, 4],
     polygons: [{ pts: [[3, 1], [2, 3], [1, 2]], fill: 'warning', stroke: 'warning' }],
     lines: [
-      { a: 1, b: 2, c: -5, color: 'primary', label: 'L₁', t: 0.85, dy: -6 },
-      { a: 2, b: 1, c: -7, color: 'success', label: 'L₂', t: 0.18, dx: 14 },
-      { a: 1, b: -1, c: 1, color: 'danger', label: 'L₃', t: 0.82, dy: -7 },
+      { a: 1, b: 2, c: -5, color: 'primary', label: 'x + 2y = 5', t: 0.85, dy: -6 },
+      { a: 2, b: 1, c: -7, color: 'success', label: '2x + y = 7', t: 0.18, dx: 14 },
+      { a: 1, b: -1, c: 1, color: 'danger', label: 'x − y + 1 = 0', t: 0.82, dy: -7 },
     ],
     points: [
       { x: 3, y: 1, label: 'A(3,1)', color: 'fg', pos: 'br' },
@@ -613,7 +613,7 @@ export const FIGURES_3E = {
   },
   54: {
     bounds: [-13, 15, -9, 6],
-    lines: [{ a: 5, b: -12, c: -29, color: 'primary', label: 'm = 5/12', t: 0.72, dy: -9 }],
+    lines: [{ a: 5, b: -12, c: -29, color: 'primary', label: '5x − 12y − 29 = 0', t: 0.72, dy: -9 }],
     segments: [
       { from: [1, -2], to: [13, 3], color: 'success', width: 2.6, label: '+13', dy: -6 },
       { from: [1, -2], to: [-11, -7], color: 'danger', width: 2.6, label: '−13', dy: 12 },

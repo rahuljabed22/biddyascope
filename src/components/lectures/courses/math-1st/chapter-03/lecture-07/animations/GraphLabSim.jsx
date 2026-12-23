@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from 'react';
+import { drawCanvasPill } from '../../components/canvasLabel.js';
 
 const TABS = [
   { id: 'yb', label: '১) y = b' },
@@ -43,6 +44,7 @@ export default function GraphLabSim({ isDark }) {
 
       const pal = {
         fg: isDark ? '#f8fafc' : '#0f172a',
+        cardBg: isDark ? '#0f172a' : '#ffffff',
         muted: isDark ? '#94a3b8' : '#475569',
         primary: isDark ? '#3b82f6' : '#2563eb',
         success: isDark ? '#34d399' : '#059669',
@@ -78,9 +80,8 @@ export default function GraphLabSim({ isDark }) {
         ctx.fillStyle = pal.success;
         ctx.beginPath(); ctx.arc(cx, toY(valB), 4.8, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(toX(2), toY(valB), 4.8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = pal.fg;
-        ctx.fillText(`(0, ${valB})`, cx + 6, toY(valB) - 6);
-        ctx.fillText(`(2, ${valB})`, toX(2) + 6, toY(valB) - 6);
+        drawCanvasPill(ctx, `(0, ${valB})`, cx + 8, toY(valB) - 10, { fg: pal.fg, bg: pal.cardBg, border: pal.success, maxW: w, maxH: h });
+        drawCanvasPill(ctx, `(2, ${valB})`, toX(2) + 8, toY(valB) - 10, { fg: pal.fg, bg: pal.cardBg, border: pal.success, maxW: w, maxH: h });
       } else if (tab === 'xa') {
         ctx.strokeStyle = pal.primary;
         ctx.lineWidth = 2.8;
@@ -88,9 +89,8 @@ export default function GraphLabSim({ isDark }) {
         ctx.fillStyle = pal.primary;
         ctx.beginPath(); ctx.arc(toX(valA), cy, 4.8, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(toX(valA), toY(2), 4.8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = pal.fg;
-        ctx.fillText(`(${valA}, 0)`, toX(valA) + 6, cy + 14);
-        ctx.fillText(`(${valA}, 2)`, toX(valA) + 6, toY(2) - 4);
+        drawCanvasPill(ctx, `(${valA}, 0)`, toX(valA) + 10, cy + 16, { fg: pal.fg, bg: pal.cardBg, border: pal.primary, maxW: w, maxH: h });
+        drawCanvasPill(ctx, `(${valA}, 2)`, toX(valA) + 10, toY(2) - 8, { fg: pal.fg, bg: pal.cardBg, border: pal.primary, maxW: w, maxH: h });
       } else if (tab === 'ymx') {
         const ct = Math.cos(rad);
         const st = Math.sin(rad);
@@ -109,8 +109,7 @@ export default function GraphLabSim({ isDark }) {
           ctx.strokeStyle = pal.danger;
           ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(cx, cy, 24, Math.PI, -rad, false); ctx.stroke();
-          ctx.fillStyle = pal.danger;
-          ctx.fillText(`${180 - valDeg}°`, cx - 44, cy - 10);
+          drawCanvasPill(ctx, `${180 - valDeg}°`, cx - 54, cy - 12, { fg: pal.danger, bg: pal.cardBg, border: pal.danger, maxW: w, maxH: h });
         }
 
         ctx.strokeStyle = pal.primary;
@@ -120,8 +119,7 @@ export default function GraphLabSim({ isDark }) {
         ctx.lineTo(toX(ct * 8), toY(st * 8));
         ctx.stroke();
 
-        ctx.fillStyle = pal.warning;
-        ctx.fillText(`θ=${valDeg}°`, cx + Math.cos(rad / 2) * 44 - 14, cy - Math.sin(rad / 2) * 44);
+        drawCanvasPill(ctx, `θ=${valDeg}°`, cx + Math.cos(rad / 2) * 48, cy - Math.sin(rad / 2) * 48, { fg: pal.warning, bg: pal.cardBg, border: pal.warning, align: 'center', maxW: w, maxH: h });
       } else {
         const dx = -intA;
         const dy = intB;
@@ -138,9 +136,8 @@ export default function GraphLabSim({ isDark }) {
         ctx.fillStyle = pal.success;
         ctx.beginPath(); ctx.arc(cx, toY(intB), 5, 0, Math.PI * 2); ctx.fill();
 
-        ctx.fillStyle = pal.fg;
-        ctx.fillText(`(${intA}, 0)`, Math.min(w - 48, toX(intA) + 5), cy + 15);
-        ctx.fillText(`(0, ${intB})`, cx + 6, Math.max(14, toY(intB) - 6));
+        drawCanvasPill(ctx, `(${intA}, 0)`, toX(intA) + 8, cy + 18, { fg: pal.fg, bg: pal.cardBg, border: pal.primary, maxW: w, maxH: h });
+        drawCanvasPill(ctx, `(0, ${intB})`, cx + 10, toY(intB) - 8, { fg: pal.fg, bg: pal.cardBg, border: pal.success, maxW: w, maxH: h });
       }
     };
 

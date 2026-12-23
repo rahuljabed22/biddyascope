@@ -216,15 +216,15 @@ export const PATTERN_3 = {
         },
         {
           note: 'ধাপ ২ — সব ১৩টি পদ পরিষ্কারভাবে লিখি:',
-          tex: '\\text{বামপক্ষ} = (\\sin^2 15^\\circ + \\sin^2 20^\\circ + \\sin^2 25^\\circ + \\sin^2 30^\\circ + \\sin^2 35^\\circ + \\sin^2 40^\\circ) + \\sin^2 45^\\circ + (\\sin^2 50^\\circ + \\sin^2 55^\\circ + \\sin^2 60^\\circ + \\sin^2 65^\\circ + \\sin^2 70^\\circ + \\sin^2 75^\\circ)',
+          tex: '\\begin{aligned}\\text{বামপক্ষ} &= (\\sin^2 15^\\circ + \\sin^2 20^\\circ + \\sin^2 25^\\circ + \\sin^2 30^\\circ + \\sin^2 35^\\circ + \\sin^2 40^\\circ) \\\\ &\\quad + \\sin^2 45^\\circ + (\\sin^2 50^\\circ + \\sin^2 55^\\circ + \\sin^2 60^\\circ + \\sin^2 65^\\circ + \\sin^2 70^\\circ + \\sin^2 75^\\circ)\\end{aligned}',
         },
         {
           note: 'ধাপ ৩ — শেষ ৬টির প্রতিটিকে $(90^\\circ - \\theta)$ লিখি (কারণ $\\sin^2(90^\\circ - \\theta) = \\cos^2\\theta$):',
-          tex: '\\sin^2 50^\\circ = \\cos^2 40^\\circ,\\; \\sin^2 55^\\circ = \\cos^2 35^\\circ,\\; \\sin^2 60^\\circ = \\cos^2 30^\\circ,\\; \\sin^2 65^\\circ = \\cos^2 25^\\circ,\\; \\sin^2 70^\\circ = \\cos^2 20^\\circ,\\; \\sin^2 75^\\circ = \\cos^2 15^\\circ',
+          tex: '\\begin{aligned}\\sin^2 50^\\circ = \\cos^2 40^\\circ,\\quad \\sin^2 55^\\circ = \\cos^2 35^\\circ,\\quad \\sin^2 60^\\circ = \\cos^2 30^\\circ \\\\ \\sin^2 65^\\circ = \\cos^2 25^\\circ,\\quad \\sin^2 70^\\circ = \\cos^2 20^\\circ,\\quad \\sin^2 75^\\circ = \\cos^2 15^\\circ\\end{aligned}',
         },
         {
           note: 'ধাপ ৪ — ৬টি জোড়া একসাথে সাজিয়ে মান বসাই:',
-          tex: '\\text{বামপক্ষ} = (\\sin^2 15^\\circ+\\cos^2 15^\\circ) + (\\sin^2 20^\\circ+\\cos^2 20^\\circ) + (\\sin^2 25^\\circ+\\cos^2 25^\\circ) + (\\sin^2 30^\\circ+\\cos^2 30^\\circ) + (\\sin^2 35^\\circ+\\cos^2 35^\\circ) + (\\sin^2 40^\\circ+\\cos^2 40^\\circ) + \\sin^2 45^\\circ',
+          tex: '\\begin{aligned}\\text{বামপক্ষ} &= (\\sin^2 15^\\circ+\\cos^2 15^\\circ) + (\\sin^2 20^\\circ+\\cos^2 20^\\circ) + (\\sin^2 25^\\circ+\\cos^2 25^\\circ) \\\\ &\\quad + (\\sin^2 30^\\circ+\\cos^2 30^\\circ) + (\\sin^2 35^\\circ+\\cos^2 35^\\circ) + (\\sin^2 40^\\circ+\\cos^2 40^\\circ) + \\sin^2 45^\\circ\\end{aligned}',
         },
         {
           note: 'ধাপ ৫ — প্রতিটি জোড়া $= 1$ এবং $\\sin^2 45^\\circ = \\left(\\frac{1}{\\sqrt{2}}\\right)^2 = \\frac{1}{2}$:',
@@ -551,7 +551,7 @@ export const PATTERN_5 = {
       num: 37,
       q: 'যোগফল নির্ণয় করো: $\\tan\\theta + \\tan(\\pi+\\theta) + \\tan(2\\pi+\\theta) + \\dots + \\tan(n\\pi+\\theta)$',
       given: 'ধারাটি $0\\pi + \\theta$ থেকে শুরু হয়ে $n\\pi + \\theta$ পর্যন্ত চলেছে।',
-      logic: 'প্রতিটি পূর্ণ $\\pi$ যোগ করলে $\\tan$-এর মান কখনোই ঋণাত্মক হয় না (১ম বা ৩য় ঘরে থাকে)। আর সাবধানে পদসংখ্যা গুনতে হবে: $0$ থেকে $n$ পর্যন্ত মোট পদ **$(n+1)$টি**!',
+      logic: 'প্রতিটি পূর্ণ $\\pi$ যোগ করলে $\\tan$-এর মান কখনোই ঋণাত্মক হয় না (১ম বা ৩য় ঘরে থাকে)। আর সাবধানে পদসংখ্যা গুনতে হবে: $0$ থেকে $n$ পর্যন্ত মোট পদ $(n+1)$টি!',
       steps: [
         {
           note: 'ধাপ ১ — ধারাটির প্রতিটি পদ ভেঙে দেখি ($\\pi+\\theta$ ৩য় ঘরে $+$, $2\\pi+\\theta$ ১ম ঘরে $+$, $\\dots$):',

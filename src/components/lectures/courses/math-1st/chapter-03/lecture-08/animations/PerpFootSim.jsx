@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from 'react';
+import { drawCanvasPill } from '../../components/canvasLabel.js';
 
 export default function PerpFootSim({ isDark }) {
   const canvasRef = useRef(null);
@@ -29,6 +30,7 @@ export default function PerpFootSim({ isDark }) {
       const h = rect.height;
       const pal = {
         fg: isDark ? '#f8fafc' : '#0f172a',
+        cardBg: isDark ? '#0f172a' : '#ffffff',
         muted: isDark ? '#94a3b8' : '#475569',
         primary: isDark ? '#3b82f6' : '#2563eb',
         success: isDark ? '#34d399' : '#059669',
@@ -82,11 +84,9 @@ export default function PerpFootSim({ isDark }) {
         ctx.fillStyle = pal.success;
         ctx.beginPath(); ctx.arc(toX(fx), toY(fy), 5.2, 0, Math.PI * 2); ctx.fill();
 
-        ctx.font = 'bold 12px "Noto Sans Bengali", sans-serif';
-        ctx.fillStyle = pal.fg;
-        ctx.fillText(`P(${px},${py})`, Math.min(w - 58, toX(px) + 7), toY(py) + 12);
-        ctx.fillStyle = pal.success;
-        ctx.fillText(`N(${fx.toFixed(1)},${fy.toFixed(1)})`, Math.max(8, toX(fx) - 46), Math.max(15, toY(fy) - 10));
+        ctx.font = 'bold 11.5px "Noto Sans Bengali", sans-serif';
+        drawCanvasPill(ctx, `P(${px}, ${py})`, toX(px) + 10, toY(py) + 14, { fg: pal.fg, bg: pal.cardBg, border: pal.warning, maxW: w, maxH: h });
+        drawCanvasPill(ctx, `N(${fx.toFixed(1)}, ${fy.toFixed(1)})`, toX(fx) - 8, toY(fy) - 12, { fg: pal.success, bg: pal.cardBg, border: pal.success, align: 'right', maxW: w, maxH: h });
       } else {
         const cx = w * 0.42;
         const cy = h * 0.58;
@@ -124,12 +124,11 @@ export default function PerpFootSim({ isDark }) {
           [2, 1, pal.warning, 'M(2,1)', 8, -5],
           [0, 4, pal.success, '(0,4)', 8, 4],
         ];
-        ctx.font = 'bold 12px "Noto Sans Bengali", sans-serif';
+        ctx.font = 'bold 11.5px "Noto Sans Bengali", sans-serif';
         pts.forEach(([x, y, col, txt, dx, dy]) => {
           ctx.fillStyle = col;
           ctx.beginPath(); ctx.arc(toX(x), toY(y), 4.8, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = pal.fg;
-          ctx.fillText(txt, toX(x) + dx, toY(y) + dy);
+          drawCanvasPill(ctx, txt, toX(x) + dx, toY(y) + dy, { fg: pal.fg, bg: pal.cardBg, border: col, maxW: w, maxH: h });
         });
       }
     };

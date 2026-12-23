@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from 'react';
+import { drawCanvasPill } from '../../components/canvasLabel.js';
 
 export default function PencilLinesSim({ isDark }) {
   const canvasRef = useRef(null);
@@ -32,6 +33,7 @@ export default function PencilLinesSim({ isDark }) {
 
       const pal = {
         fg: isDark ? '#f8fafc' : '#0f172a',
+        cardBg: isDark ? '#0f172a' : '#ffffff',
         muted: isDark ? '#94a3b8' : '#475569',
         primary: isDark ? '#3b82f6' : '#2563eb',
         success: isDark ? '#34d399' : '#059669',
@@ -86,8 +88,13 @@ export default function PencilLinesSim({ isDark }) {
       ctx.beginPath(); ctx.arc(toX(3), toY(-2), 5.8, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
 
-      ctx.fillStyle = pal.fg;
-      ctx.fillText('P(3,−2)', toX(3) + 8, toY(-2) - 8);
+      drawCanvasPill(ctx, 'P(3, −2)', toX(3) + 12, toY(-2) - 10, {
+        fg: pal.fg,
+        bg: pal.cardBg,
+        border: pal.warning,
+        maxW: w,
+        maxH: h,
+      });
     };
 
     draw();

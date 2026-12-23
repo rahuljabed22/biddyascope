@@ -40,15 +40,18 @@ export function GeneralProofFig() {
           <text x="79" y="106" fontSize="12" fill="var(--muted)">O</text>
 
           <line x1="18" y1="42" x2="232" y2="42" stroke="var(--primary)" strokeWidth="2.4" />
-          <text x="18" y="34" fontSize="11.5" fontWeight="700" fill="var(--primary)">a = 0 (x-অক্ষের সমান্তরাল)</text>
+          <rect x="14" y="14" width="144" height="20" rx="4" fill="var(--card)" stroke="var(--primary)" strokeWidth="0.9" />
+          <text x="86" y="27.5" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--primary)">a = 0 (x-অক্ষের সমান্তরাল)</text>
 
           <line x1="176" y1="14" x2="176" y2="140" stroke="var(--warning)" strokeWidth="2.4" />
-          <text x="181" y="128" fontSize="11.5" fontWeight="700" fill="var(--warning)">b = 0</text>
-          <text x="181" y="141" fontSize="11" fill="var(--warning)">(উল্লম্ব)</text>
+          <rect x="182" y="108" width="60" height="32" rx="4" fill="var(--card)" stroke="var(--warning)" strokeWidth="0.9" />
+          <text x="212" y="121" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--warning)">b = 0</text>
+          <text x="212" y="135" textAnchor="middle" fontSize="10" fill="var(--warning)">(উল্লম্ব)</text>
 
           <line x1="44" y1="136" x2="164" y2="26" stroke="var(--success)" strokeWidth="2.4" />
           <circle cx="92" cy="92" r="4" fill="var(--success)" />
-          <text x="18" y="124" fontSize="11.5" fontWeight="700" fill="var(--success)">c = 0 (মূলবিন্দুগামী)</text>
+          <rect x="14" y="106" width="128" height="20" rx="4" fill="var(--card)" stroke="var(--success)" strokeWidth="0.9" />
+          <text x="78" y="119.5" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--success)">c = 0 (মূলবিন্দুগামী)</text>
         </svg>
         <div className="font-mono text-center text-[var(--muted)] mt-1">শর্ত: a ও b একসাথে 0 হতে পারবে না</div>
       </div>
@@ -72,9 +75,12 @@ export function ParaTriFig() {
 
           <polygon points="42,126 162,126 202,46 82,46" fill="var(--primary)" fillOpacity="0.12" stroke="var(--primary)" strokeWidth="2.2" />
           <line x1="162" y1="126" x2="82" y2="46" stroke="var(--danger)" strokeWidth="2.2" strokeDasharray="5,3" />
-          <text x="128" y="88" fontSize="11" fontWeight="700" fill="var(--danger)">কর্ণ AC</text>
-          <text x="46" y="82" fontSize="11" fontWeight="700" fill="var(--success)">y=2x</text>
-          <text x="124" y="39" fontSize="11" fontWeight="700" fill="var(--warning)">y = 2 (CB = 3)</text>
+          <rect x="128" y="74" width="52" height="18" rx="4" fill="var(--card)" stroke="var(--danger)" strokeWidth="0.9" />
+          <text x="154" y="86.5" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--danger)">কর্ণ AC</text>
+          <rect x="14" y="68" width="42" height="18" rx="4" fill="var(--card)" stroke="var(--success)" strokeWidth="0.9" />
+          <text x="35" y="80.5" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--success)">y = 2x</text>
+          <rect x="100" y="18" width="84" height="18" rx="4" fill="var(--card)" stroke="var(--warning)" strokeWidth="0.9" />
+          <text x="142" y="30.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warning)">y = 2 (CB=3)</text>
 
           <circle cx="42" cy="126" r="3.8" fill="var(--fg)" />
           <circle cx="162" cy="126" r="4.2" fill="var(--primary)" />
@@ -103,11 +109,14 @@ export function ParaTriFig() {
 
           <polygon points="46,126 106,54 190,54" fill="var(--success)" fillOpacity="0.18" />
           <line x1="18" y1="54" x2="234" y2="54" stroke="var(--warning)" strokeWidth="2.2" />
-          <text x="16" y="47" fontSize="11.5" fontWeight="700" fill="var(--warning)">y=b</text>
+          <rect x="6" y="30" width="34" height="18" rx="4" fill="var(--card)" stroke="var(--warning)" strokeWidth="0.9" />
+          <text x="23" y="42.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warning)">y = b</text>
           <line x1="30" y1="145" x2="136" y2="18" stroke="var(--danger)" strokeWidth="2.2" />
-          <text x="136" y="24" fontSize="11" fontWeight="700" fill="var(--danger)">y=m₁x</text>
+          <rect x="136" y="8" width="48" height="18" rx="4" fill="var(--card)" stroke="var(--danger)" strokeWidth="0.9" />
+          <text x="160" y="20.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--danger)">y = m₁x</text>
           <line x1="20" y1="139" x2="230" y2="34" stroke="var(--primary)" strokeWidth="2.2" />
-          <text x="196" y="34" fontSize="11" fontWeight="700" fill="var(--primary)">y=mx</text>
+          <rect x="196" y="18" width="46" height="18" rx="4" fill="var(--card)" stroke="var(--primary)" strokeWidth="0.9" />
+          <text x="219" y="30.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--primary)">y = mx</text>
 
           <line x1="148" y1="54" x2="148" y2="126" stroke="var(--muted)" strokeWidth="1.3" strokeDasharray="3,2" />
           <text x="152" y="96" fontSize="11" fontWeight="700" fill="var(--muted)">উচ্চতা b</text>

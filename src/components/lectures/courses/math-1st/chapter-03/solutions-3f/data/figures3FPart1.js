@@ -29,8 +29,8 @@ export const FIGURES_3F_PART1 = {
   3: {
     bounds: [-3, 5, -2, 5],
     lines: [
-      { a: 2, b: -3, c: 4, color: 'primary', dash: true, label: 'L₁', t: 0.85, dy: -7 },
-      { a: 1, b: 1, c: -3, color: 'purple', dash: true, label: 'L₂', t: 0.82, dy: -7 },
+      { a: 2, b: -3, c: 4, color: 'primary', dash: true, label: '2x − 3y + 4 = 0', t: 0.25, dy: -8 },
+      { a: 1, b: 1, c: -3, color: 'purple', dash: true, label: 'x + y − 3 = 0', t: 0.78, dy: -8 },
       { a: 2, b: -1, c: 0, color: 'success', width: 2.5, label: '2x−y=0', t: 0.84, dx: 26, dy: 4 },
     ],
     points: [
@@ -95,10 +95,10 @@ export const FIGURES_3F_PART1 = {
   8: {
     bounds: [-4, 6, -1, 6],
     lines: [
-      { a: 2, b: 3, c: -10, color: 'primary', label: 'L₁=0', t: 0.84, dy: -7 },
-      { a: 1, b: -2, c: 5, color: 'purple', label: 'L₂=0', t: 0.18, dy: -7 },
-      { a: 3, b: 1, c: -5, color: 'success', dash: true, label: 'k=1', t: 0.78, dx: 16, dy: 0 },
-      { a: 1, b: 5, c: -15, color: 'warning', dash: true, label: 'k=−1', t: 0.85, dy: -7 },
+      { a: 2, b: 3, c: -10, color: 'primary', label: '2x + 3y − 10 = 0', t: 0.82, dy: -8 },
+      { a: 1, b: -2, c: 5, color: 'purple', label: 'x − 2y + 5 = 0', t: 0.22, dy: -8 },
+      { a: 3, b: 1, c: -5, color: 'success', dash: true, label: 'k=1: 3x + y = 5', t: 0.76, dx: 20, dy: 0 },
+      { a: 1, b: 5, c: -15, color: 'warning', dash: true, label: 'k=−1: x + 5y = 15', t: 0.82, dy: 10 },
     ],
     points: [
       { x: 5 / 7, y: 20 / 7, label: 'স্থির (5/7, 20/7)', color: 'danger', pos: 'tr' },
@@ -119,7 +119,7 @@ export const FIGURES_3F_PART1 = {
     bounds: [-4, 4, -4, 3],
     lines: [
       { a: 5, b: 4, c: 6, color: 'primary', label: '5x+4y+6=0', t: 0.22, dx: 28, dy: -4 },
-      { a: 8, b: -10, c: -5, color: 'success', label: 'k=16/15 লম্ব রেখা', t: 0.76, dy: -9 },
+      { a: 8, b: -10, c: -5, color: 'success', label: '8x − 10y − 5 = 0 (k=16/15)', t: 0.76, dy: -9 },
     ],
     rightAngles: [
       { v: [-20 / 41, -73 / 82], p1: [-20 / 41 + 4, -73 / 82 - 5], p2: [-20 / 41 + 5, -73 / 82 + 4], color: 'danger' },
@@ -132,8 +132,8 @@ export const FIGURES_3F_PART1 = {
   11: {
     bounds: [-6, 7, -1, 8],
     lines: [
-      { a: 1, b: -3, c: 13, color: 'primary', label: 'x−3y+13=0 (m=1/3)', t: 0.74, dy: -8 },
-      { a: 3, b: 1, c: 7, color: 'success', label: 'm=−3', t: 0.78, dx: 22, dy: 0 },
+      { a: 1, b: -3, c: 13, color: 'primary', label: 'x − 3y + 13 = 0', t: 0.74, dy: -8 },
+      { a: 3, b: 1, c: 7, color: 'success', label: '3x + y + 7 = 0', t: 0.78, dx: 22, dy: 0 },
     ],
     rightAngles: [
       { v: [-3.4, 3.2], p1: [-3.4 + 3, 3.2 + 1], p2: [-3.4 + 1, 3.2 - 3], color: 'danger' },
@@ -250,8 +250,8 @@ export const FIGURES_3F_PART1 = {
   19: {
     bounds: [-2, 6, -2, 5],
     lines: [
-      { a: 2, b: -7, c: 11, color: 'primary', dash: true, label: 'L₁', t: 0.82, dy: -7 },
-      { a: 1, b: 3, c: -8, color: 'purple', dash: true, label: 'L₂', t: 0.82, dy: -7 },
+      { a: 2, b: -7, c: 11, color: 'primary', dash: true, label: '2x − 7y + 11 = 0', t: 0.78, dy: -8 },
+      { a: 1, b: 3, c: -8, color: 'purple', dash: true, label: 'x + 3y − 8 = 0', t: 0.78, dy: 10 },
       { a: 13, b: 0, c: -23, color: 'success', width: 2.5, label: '13x−23=0', t: 0.22, dx: 28, dy: 0 },
     ],
     points: [
@@ -262,8 +262,8 @@ export const FIGURES_3F_PART1 = {
   20: {
     bounds: [-3, 4, -2, 4],
     lines: [
-      { a: 2, b: -3, c: 4, color: 'primary', dash: true, label: 'L₁', t: 0.82, dy: -7 },
-      { a: 3, b: 3, c: -5, color: 'purple', dash: true, label: 'L₂', t: 0.82, dy: -7 },
+      { a: 2, b: -3, c: 4, color: 'primary', dash: true, label: '2x − 3y + 4 = 0', t: 0.78, dy: -8 },
+      { a: 3, b: 3, c: -5, color: 'purple', dash: true, label: '3x + 3y − 5 = 0', t: 0.78, dy: 10 },
       { a: 5, b: 0, c: -1, color: 'success', width: 2.5, label: '5x−1=0', t: 0.22, dx: 24, dy: 0 },
     ],
     points: [
@@ -533,7 +533,7 @@ export const FIGURES_3F_PART1 = {
   37: {
     bounds: [-4.5, 4, -5.5, 1.5],
     lines: [
-      { a: 1, b: -SQRT5, c: -2 * SQRT5, color: 'primary', label: 'AB', t: 0.85, dy: -8 },
+      { a: 1, b: -SQRT5, c: -2 * SQRT5, color: 'primary', label: 'AB: x − √5y = 2√5', t: 0.78, dy: -8 },
       { a: SQRT5, b: 1, c: 4 + 2 * SQRT5, color: 'success', width: 2.5, label: '√5x+y+4+2√5=0', t: 0.22, dx: 42, dy: 0 },
     ],
     rightAngles: [
@@ -591,7 +591,7 @@ export const FIGURES_3F_PART1 = {
       { from: [1, 2], to: [5, 4], color: 'primary', width: 2.3 },
     ],
     lines: [
-      { a: 2, b: 1, c: -9, color: 'success', width: 2.5, label: 'লম্বদ্বিখণ্ডক', t: 0.22, dx: 30, dy: 0 },
+      { a: 2, b: 1, c: -9, color: 'success', width: 2.5, label: '(a−c)x+(b−d)y=½(a²+b²−c²−d²)', t: 0.22, dx: 30, dy: 0 },
     ],
     rightAngles: [
       { v: [3, 3], p1: [5, 4], p2: [2, 5], color: 'danger' },

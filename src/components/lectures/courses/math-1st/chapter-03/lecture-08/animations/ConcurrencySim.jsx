@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from 'react';
+import { drawCanvasPill } from '../../components/canvasLabel.js';
 
 function intersect(A1, B1, C1, A2, B2, C2) {
   const det = A1 * B2 - A2 * B1;
@@ -37,6 +38,7 @@ export default function ConcurrencySim({ isDark }) {
 
       const pal = {
         fg: isDark ? '#f8fafc' : '#0f172a',
+        cardBg: isDark ? '#0f172a' : '#ffffff',
         muted: isDark ? '#94a3b8' : '#475569',
         primary: isDark ? '#3b82f6' : '#2563eb',
         success: isDark ? '#34d399' : '#059669',
@@ -104,8 +106,14 @@ export default function ConcurrencySim({ isDark }) {
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
       }
 
-      ctx.fillStyle = pal.fg;
-      ctx.fillText('(−1, ⅓)', toX(p12[0]) - 22, toY(p12[1]) - 11);
+      drawCanvasPill(ctx, '(−1, ⅓)', toX(p12[0]), toY(p12[1]) - 14, {
+        fg: pal.fg,
+        bg: pal.cardBg,
+        border: isConc ? pal.success : pal.warning,
+        align: 'center',
+        maxW: w,
+        maxH: h,
+      });
     };
 
     draw();

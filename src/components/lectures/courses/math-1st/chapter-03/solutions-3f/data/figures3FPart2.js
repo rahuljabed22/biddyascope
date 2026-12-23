@@ -54,7 +54,7 @@ export const FIGURES_3F_PART2 = {
   49: {
     bounds: [-1, 11.5, -4, 6],
     lines: [
-      { a: 1, b: 4, c: -2, color: 'primary', label: 'CD', t: 0.84, dy: 12 },
+      { a: 1, b: 4, c: -2, color: 'primary', label: 'CD: x + 4y = 2', t: 0.82, dy: 12 },
       { a: 3, b: -5, c: -7, color: 'success', width: 2.3, label: '3x−5y−7=0', t: 0.8, dy: -8 },
       { a: 5, b: 3, c: -23, color: 'purple', width: 2.3, label: '5x+3y−23=0', t: 0.22, dx: 30, dy: 0 },
     ],
@@ -75,8 +75,8 @@ export const FIGURES_3F_PART2 = {
     ],
     lines: [
       { a: 1, b: -1, c: 4, color: 'primary', label: 'x−y+4=0', t: 0.84, dy: -8 },
-      { a: 2 + SQRT3, b: 1, c: -(10 + 3 * SQRT3), color: 'success', width: 2.3, label: 'L₁', t: 0.2, dx: 14, dy: 0 },
-      { a: 2 - SQRT3, b: 1, c: -(10 - 3 * SQRT3), color: 'purple', width: 2.3, label: 'L₂', t: 0.82, dy: -7 },
+      { a: 2 + SQRT3, b: 1, c: -(10 + 3 * SQRT3), color: 'success', width: 2.3, label: '(2+√3)x+y=10+3√3', t: 0.22, dx: 24, dy: 0 },
+      { a: 2 - SQRT3, b: 1, c: -(10 - 3 * SQRT3), color: 'purple', width: 2.3, label: '(2−√3)x+y=10−3√3', t: 0.78, dy: -8 },
     ],
     angles: [
       { v: [3, 4], deg1: 105, deg2: 165, r: 18, label: '60°', color: 'warning' },
@@ -149,8 +149,8 @@ export const FIGURES_3F_PART2 = {
   55: {
     bounds: [-3, 3.5, -2.5, 2.5],
     lines: [
-      { a: 1, b: -2, c: -1, color: 'primary', dash: true, label: 'L₁', t: 0.85, dy: 12 },
-      { a: 2, b: 3, c: 2, color: 'purple', dash: true, label: 'L₂', t: 0.18, dy: -8 },
+      { a: 1, b: -2, c: -1, color: 'primary', dash: true, label: 'x − 2y − 1 = 0', t: 0.82, dy: 12 },
+      { a: 2, b: 3, c: 2, color: 'purple', dash: true, label: '2x + 3y + 2 = 0', t: 0.22, dy: -8 },
       { a: 7, b: -7, c: -3, color: 'success', width: 2.5, label: '7x−7y−3=0', t: 0.78, dx: -24, dy: -8 },
     ],
     angles: [
@@ -164,14 +164,14 @@ export const FIGURES_3F_PART2 = {
   56: {
     bounds: [-3, 3, -1.5, 3.5],
     lines: [
-      { a: 5, b: -9, c: 13, color: 'muted', dash: true, label: 'L₁', t: 0.86, dy: -7 },
-      { a: 9, b: -5, c: 11, color: 'muted', dash: true, label: 'L₂', t: 0.2, dx: -12, dy: 0 },
+      { a: 5, b: -9, c: 13, color: 'muted', dash: true, label: '5x − 9y + 13 = 0', t: 0.82, dy: -8 },
+      { a: 9, b: -5, c: 11, color: 'muted', dash: true, label: '9x − 5y + 11 = 0', t: 0.22, dx: -18, dy: 0 },
       { a: 7, b: -7, c: 12, color: 'success', width: 2.4, label: '7x−7y+12=0', t: 0.78, dx: -24, dy: -8 },
       { a: 2, b: 2, c: -1, color: 'purple', width: 2.4, label: '2x+2y−1=0', t: 0.78, dx: 24, dy: 4 },
     ],
     angles: [
-      { v: [-12 / 7, 0], deg1: 0, deg2: 45, r: 18, label: '45°', color: 'warning' },
-      { v: [0.5, 0], deg1: 135, deg2: 180, r: 18, label: '45°', color: 'warning' },
+      { v: [-12 / 7, 0], deg1: 0, deg2: 45, r: 17, label: '45°', color: 'warning' },
+      { v: [0.5, 0], deg1: 315, deg2: 360, r: 17, label: '45°', color: 'warning' },
     ],
     points: [
       { x: -17 / 28, y: 31 / 28, label: '(−17/28, 31/28)', color: 'danger', pos: 't' },
@@ -198,7 +198,7 @@ export const FIGURES_3F_PART2 = {
     bounds: [-3, 4, -3, 5],
     lines: [
       { a: 2, b: 1, c: 0, color: 'primary', label: 'y=−2x', t: 0.22, dx: -18, dy: 0 },
-      { a: 1, b: 3, c: 0, color: 'muted', dash: true, label: 'm=−1/3 (বর্জন)', t: 0.8, dy: 12 },
+      { a: 1, b: 3, c: 0, color: 'muted', dash: true, label: 'x + 3y = 0 (বর্জন)', t: 0.8, dy: 12 },
       { a: 3, b: -1, c: 0, color: 'success', width: 2.6, label: 'y=3x (m>0)', t: 0.8, dx: 26, dy: 0 },
     ],
     angles: [
@@ -236,7 +236,7 @@ export const FIGURES_3F_PART2 = {
   60: {
     bounds: [-5, 4, -2, 5.5],
     lines: [
-      { a: 3, b: -4, c: 12, color: 'primary', label: 'AB', t: 0.25, dy: -8 },
+      { a: 3, b: -4, c: 12, color: 'primary', label: 'AB: 3x − 4y + 12 = 0', t: 0.25, dy: -8 },
       { a: 7, b: -1, c: 9, color: 'success', width: 2.3, label: '7x−y+9=0', t: 0.82, dx: 26, dy: 0 },
       { a: 1, b: 7, c: -13, color: 'purple', width: 2.3, label: 'x+7y−13=0', t: 0.78, dy: 12 },
     ],
@@ -253,7 +253,7 @@ export const FIGURES_3F_PART2 = {
   61: {
     bounds: [-1, 7, -3, 4.5],
     lines: [
-      { a: 3, b: 4, c: -12, color: 'primary', label: 'AC', t: 0.28, dy: -8 },
+      { a: 3, b: 4, c: -12, color: 'primary', label: 'AC: 3x + 4y = 12', t: 0.28, dy: -8 },
       { a: 1, b: -7, c: -4, color: 'success', width: 2.4, label: 'x−7y−4=0', t: 0.22, dy: 12 },
       { a: 7, b: 1, c: -28, color: 'purple', width: 2.4, label: '7x+y−28=0', t: 0.24, dx: 28, dy: 0 },
     ],
@@ -283,8 +283,8 @@ export const FIGURES_3F_PART2 = {
     bounds: [-2, 5, -3, 4],
     lines: [
       { a: 1, b: -1, c: 0, color: 'primary', label: 'y=x (45°)', t: 0.82, dy: -8 },
-      { a: 2 + SQRT3, b: -1, c: -(3 + SQRT3), color: 'success', width: 2.3, label: '75° রেখা', t: 0.78, dx: 24, dy: 0 },
-      { a: 2 - SQRT3, b: -1, c: -(3 - SQRT3), color: 'purple', width: 2.3, label: '15° রেখা', t: 0.8, dy: 12 },
+      { a: 2 + SQRT3, b: -1, c: -(3 + SQRT3), color: 'success', width: 2.3, label: '(2+√3)x−y=3+√3', t: 0.78, dx: 24, dy: 0 },
+      { a: 2 - SQRT3, b: -1, c: -(3 - SQRT3), color: 'purple', width: 2.3, label: '(2−√3)x−y=3−√3', t: 0.8, dy: 12 },
     ],
     angles: [
       { v: [1, -1], deg1: 15, deg2: 75, r: 20, label: '60°', color: 'warning' },
@@ -298,8 +298,8 @@ export const FIGURES_3F_PART2 = {
     bounds: [-8, 8, -5, 9],
     lines: [
       { a: 1, b: 1, c: 7, color: 'primary', label: 'x+y=−7', t: 0.72, dy: 12 },
-      { a: SQRT3 - 2, b: -1, c: 11 - 3 * SQRT3, color: 'success', width: 2.3, label: 'L₁ (165°)', t: 0.22, dy: -8 },
-      { a: 2 + SQRT3, b: 1, c: -(11 + 3 * SQRT3), color: 'purple', width: 2.3, label: 'L₂ (105°)', t: 0.25, dx: 26, dy: 0 },
+      { a: SQRT3 - 2, b: -1, c: 11 - 3 * SQRT3, color: 'success', width: 2.3, label: '(√3−2)x−y=3√3−11', t: 0.24, dy: -8 },
+      { a: 2 + SQRT3, b: 1, c: -(11 + 3 * SQRT3), color: 'purple', width: 2.3, label: '(2+√3)x+y=11+3√3', t: 0.25, dx: 26, dy: 0 },
     ],
     angles: [
       { v: [3, 5], deg1: 105, deg2: 165, r: 20, label: '60°', color: 'warning' },
@@ -312,9 +312,9 @@ export const FIGURES_3F_PART2 = {
   65: {
     bounds: [-2, 5, -3, 5],
     lines: [
-      { a: 4, b: 1, c: -4, color: 'primary', label: 'AB', t: 0.22, dx: 14, dy: 0 },
-      { a: 3, b: 5, c: 2, color: 'success', width: 2.4, label: 'm₁=−3/5', t: 0.82, dy: 12 },
-      { a: 5, b: -3, c: -8, color: 'purple', width: 2.4, label: 'm₂=5/3', t: 0.82, dx: 24, dy: 0 },
+      { a: 4, b: 1, c: -4, color: 'primary', label: 'AB: 4x + y = 4', t: 0.22, dx: 18, dy: 0 },
+      { a: 3, b: 5, c: 2, color: 'success', width: 2.4, label: '3x + 5y + 2 = 0', t: 0.8, dy: 12 },
+      { a: 5, b: -3, c: -8, color: 'purple', width: 2.4, label: '5x − 3y − 8 = 0', t: 0.8, dx: 24, dy: 0 },
     ],
     rightAngles: [
       { v: [1, -1], p1: [4, 4], p2: [6, -4], color: 'danger' },
@@ -331,8 +331,8 @@ export const FIGURES_3F_PART2 = {
   66: {
     bounds: [-1, 10.5, -2, 10],
     lines: [
-      { a: 7, b: 13, c: -87, color: 'muted', dash: true, label: 'L₁', t: 0.2, dy: -7 },
-      { a: 5, b: -8, c: 7, color: 'muted', dash: true, label: 'L₂', t: 0.2, dy: 12 },
+      { a: 7, b: 13, c: -87, color: 'muted', dash: true, label: '7x + 13y = 87', t: 0.24, dy: -8 },
+      { a: 5, b: -8, c: 7, color: 'muted', dash: true, label: '5x − 8y + 7 = 0', t: 0.22, dy: 12 },
       { a: 1, b: 1, c: -9, color: 'success', width: 2.4, label: 'x+y=9', t: 0.78, dx: 18, dy: -6 },
       { a: 1, b: -1, c: -1, color: 'purple', width: 2.4, label: 'x−y=1', t: 0.78, dx: 18, dy: 10 },
     ],
@@ -347,8 +347,8 @@ export const FIGURES_3F_PART2 = {
   67: {
     bounds: [-0.4, 1.0, -0.3, 1.0],
     lines: [
-      { a: 3, b: -4, c: 1, color: 'primary', dash: true, label: 'L₁', t: 0.85, dy: -7 },
-      { a: 5, b: 1, c: -1, color: 'purple', dash: true, label: 'L₂', t: 0.25, dx: 14, dy: 0 },
+      { a: 3, b: -4, c: 1, color: 'primary', dash: true, label: '3x − 4y + 1 = 0', t: 0.8, dy: -8 },
+      { a: 5, b: 1, c: -1, color: 'purple', dash: true, label: '5x + y = 1', t: 0.25, dx: 18, dy: 0 },
       { a: 23, b: 23, c: -11, color: 'success', width: 2.5, label: '23x+23y=11', t: 0.78, dx: 24, dy: -6 },
     ],
     points: [
@@ -361,8 +361,8 @@ export const FIGURES_3F_PART2 = {
   68: {
     bounds: [-2, 4, -2, 4],
     lines: [
-      { a: 5, b: -4, c: -1, color: 'muted', dash: true, label: 'L₁', t: 0.82, dx: 14, dy: 0 },
-      { a: -8, b: 7, c: 1, color: 'muted', dash: true, label: 'L₂', t: 0.2, dx: -14, dy: 0 },
+      { a: 5, b: -4, c: -1, color: 'muted', dash: true, label: '5x − 4y − 1 = 0', t: 0.82, dx: 18, dy: 0 },
+      { a: -8, b: 7, c: 1, color: 'muted', dash: true, label: '−8x + 7y + 1 = 0', t: 0.2, dx: -20, dy: 0 },
       { a: 4, b: 3, c: -5, color: 'primary', label: '4x+3y−5=0', t: 0.24, dx: 26, dy: -6 },
       { a: 3, b: -4, c: 1, color: 'success', width: 2.5, label: '3x−4y+1=0', t: 0.78, dy: 12 },
     ],
@@ -377,8 +377,8 @@ export const FIGURES_3F_PART2 = {
   69: {
     bounds: [-1.5, 4, -1.5, 3.5],
     lines: [
-      { a: 4, b: -3, c: -1, color: 'muted', dash: true, label: 'L₁', t: 0.85, dx: 14, dy: 0 },
-      { a: 2, b: -5, c: 3, color: 'muted', dash: true, label: 'L₂', t: 0.85, dy: 12 },
+      { a: 4, b: -3, c: -1, color: 'muted', dash: true, label: '4x − 3y = 1', t: 0.82, dx: 18, dy: 0 },
+      { a: 2, b: -5, c: 3, color: 'muted', dash: true, label: '2x − 5y + 3 = 0', t: 0.82, dy: 12 },
       { a: 1, b: 1, c: -2, color: 'success', width: 2.4, label: 'x+y−2=0', t: 0.25, dx: 20, dy: -6 },
       { a: 1, b: -1, c: 0, color: 'purple', width: 2.4, label: 'x−y=0', t: 0.78, dx: -18, dy: -8 },
     ],
@@ -394,7 +394,7 @@ export const FIGURES_3F_PART2 = {
   70: {
     bounds: [-1, 10, -5, 4],
     lines: [
-      { a: 1, b: -2, c: -8, color: 'purple', dash: true, label: 'CD', t: 0.25, dy: 12 },
+      { a: 1, b: -2, c: -8, color: 'purple', dash: true, label: 'CD: x − 2y = 8', t: 0.25, dy: 12 },
       { a: 1, b: 2, c: -4, color: 'primary', label: 'AB: x+2y=4', t: 0.24, dy: -8 },
       { a: 2, b: -1, c: -13, color: 'success', width: 2.5, label: '2x−y−13=0', t: 0.8, dx: 26, dy: 0 },
     ],
@@ -412,7 +412,7 @@ export const FIGURES_3F_PART2 = {
     bounds: [-1, 4.5, -1, 3.5],
     lines: [
       { a: 2, b: 1, c: -3, color: 'primary', label: '2x+y−3=0', t: 0.22, dx: 26, dy: 0 },
-      { a: 1, b: -2, c: -1, color: 'success', dash: true, label: 'লম্ব', t: 0.85, dy: -7 },
+      { a: 1, b: -2, c: -1, color: 'success', dash: true, label: 'লম্ব: x − 2y = 1', t: 0.82, dy: -8 },
     ],
     segments: [
       { from: [3, 1], to: [7 / 5, 1 / 5], color: 'danger', width: 2.4 },
@@ -430,7 +430,7 @@ export const FIGURES_3F_PART2 = {
     bounds: [-1, 4, -0.5, 4],
     lines: [
       { a: 4, b: 3, c: -7, color: 'primary', label: '4x+3y−7=0', t: 0.82, dx: 28, dy: 0 },
-      { a: 3, b: -4, c: 6, color: 'success', dash: true },
+      { a: 3, b: -4, c: 6, color: 'success', dash: true, label: 'লম্ব: 3x − 4y + 6 = 0', t: 0.24, dy: -8 },
     ],
     segments: [
       { from: [2, 3], to: [2 / 5, 9 / 5], color: 'danger', width: 2.5, label: 'PN = 2', dx: 0, dy: -8 },
@@ -448,7 +448,7 @@ export const FIGURES_3F_PART2 = {
     bounds: [0, 5.5, 0, 6],
     lines: [
       { a: 3, b: 1, c: -10, color: 'primary', label: 'AB: 3x+y=10', t: 0.78, dx: 28, dy: 0 },
-      { a: 1, b: -3, c: 11, color: 'success', dash: true },
+      { a: 1, b: -3, c: 11, color: 'success', dash: true, label: 'লম্ব: x − 3y + 11 = 0', t: 0.22, dy: -8 },
     ],
     segments: [
       { from: [4, 5], to: [1.9, 4.3], color: 'danger', width: 2.4 },
@@ -468,7 +468,7 @@ export const FIGURES_3F_PART2 = {
     bounds: [-0.8, 4.2, -0.6, 4.8],
     lines: [
       { a: 4, b: 3, c: -12, color: 'primary', label: 'AB: 4x+3y=12', t: 0.25, dx: 28, dy: -6 },
-      { a: 3, b: -4, c: -2, color: 'success', dash: true },
+      { a: 3, b: -4, c: -2, color: 'success', dash: true, label: 'CD: 3x − 4y − 2 = 0', t: 0.22, dy: 10 },
     ],
     segments: [
       { from: [2, 1], to: [54 / 25, 28 / 25], color: 'danger', width: 2.5 },
@@ -508,7 +508,7 @@ export const FIGURES_3F_PART2 = {
     bounds: [-3, 7, -3.5, 5.5],
     lines: [
       { a: 1, b: -2, c: 7, color: 'primary', label: 'x−2y+7=0', t: 0.82, dy: -8 },
-      { a: 1, b: 1, c: -3, color: 'success', dash: true, label: 'AB-এর লম্বদ্বিখণ্ডক', t: 0.78, dx: 30, dy: 0 },
+      { a: 1, b: 1, c: -3, color: 'success', dash: true, label: 'লম্বদ্বিখণ্ডক: x + y = 3', t: 0.78, dx: 30, dy: 0 },
     ],
     segments: [
       { from: [-1 / 3, 10 / 3], to: [5, -1], color: 'warning', dash: true, width: 1.8, label: 'PA', dx: 10, dy: -6 },
@@ -525,7 +525,7 @@ export const FIGURES_3F_PART2 = {
     bounds: [-4, 4, 0, 5.5],
     lines: [
       { a: 4, b: -2, c: 7, color: 'primary', label: '4x−2y+7=0', t: 0.82, dx: 26, dy: 0 },
-      { a: 8, b: -2, c: 7, color: 'success', dash: true, label: 'লম্বদ্বিখণ্ডক', t: 0.22, dx: 26, dy: 0 },
+      { a: 8, b: -2, c: 7, color: 'success', dash: true, label: 'লম্বদ্বিখণ্ডক: 8x − 2y + 7 = 0', t: 0.22, dx: 26, dy: 0 },
     ],
     segments: [
       { from: [0, 3.5], to: [2, 3], color: 'warning', dash: true, width: 1.8, label: 'PA', dx: 0, dy: 12 },

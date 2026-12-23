@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from 'react';
+import { drawCanvasPill } from '../../components/canvasLabel.js';
 
 const PRESETS = [
   { label: 'θ = 0° (m = 0)', deg: 0, c: 2 },
@@ -40,6 +41,7 @@ export default function SlopeLabSim({ isDark }) {
 
       const pal = {
         fg: isDark ? '#f8fafc' : '#0f172a',
+        cardBg: isDark ? '#0f172a' : '#ffffff',
         muted: isDark ? '#94a3b8' : '#475569',
         primary: isDark ? '#3b82f6' : '#2563eb',
         success: isDark ? '#34d399' : '#059669',
@@ -75,8 +77,7 @@ export default function SlopeLabSim({ isDark }) {
         ctx.strokeStyle = lineCol;
         ctx.lineWidth = 2.8;
         ctx.beginPath(); ctx.moveTo(toX(vx), 10); ctx.lineTo(toX(vx), h - 10); ctx.stroke();
-        ctx.fillStyle = pal.fg;
-        ctx.fillText(`x = ${vx}`, Math.min(w - 46, toX(vx) + 7), 28);
+        drawCanvasPill(ctx, `x = ${vx}`, toX(vx) + 10, 28, { fg: lineCol, bg: pal.cardBg, border: lineCol, maxW: w, maxH: h });
       } else {
         const rad = (deg * Math.PI) / 180;
         const dx = Math.cos(rad);
@@ -95,8 +96,7 @@ export default function SlopeLabSim({ isDark }) {
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, toY(cVal)); ctx.stroke();
         ctx.fillStyle = pal.purple;
         ctx.beginPath(); ctx.arc(cx, toY(cVal), 5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = pal.fg;
-        ctx.fillText(`(0, ${cVal})`, cx + 8, toY(cVal) - 5);
+        drawCanvasPill(ctx, `(0, ${cVal})`, cx + 10, toY(cVal) - 8, { fg: pal.fg, bg: pal.cardBg, border: pal.purple, maxW: w, maxH: h });
 
         // Angle arc at x-intercept (or origin if deg=0)
         if (Math.abs(m) > 0.08) {
@@ -105,8 +105,7 @@ export default function SlopeLabSim({ isDark }) {
             ctx.strokeStyle = pal.warning;
             ctx.lineWidth = 2.2;
             ctx.beginPath(); ctx.arc(toX(x0), cy, 22, 0, -rad, true); ctx.stroke();
-            ctx.fillStyle = pal.warning;
-            ctx.fillText(`θ=${deg}°`, toX(x0) + 24, cy - 8);
+            drawCanvasPill(ctx, `θ=${deg}°`, toX(x0) + 28, cy - 10, { fg: pal.warning, bg: pal.cardBg, border: pal.warning, maxW: w, maxH: h });
           }
         }
       }

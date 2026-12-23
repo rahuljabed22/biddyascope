@@ -71,9 +71,11 @@ export function BasicFormsFig() {
           <line x1="12" y1="92" x2="154" y2="92" stroke="var(--muted)" strokeWidth="1.2" />
           <line x1="48" y1="122" x2="48" y2="10" stroke="var(--muted)" strokeWidth="1.2" />
           <line x1="16" y1="42" x2="150" y2="42" stroke="var(--primary)" strokeWidth="2.6" />
-          <text x="58" y="34" fontSize="11.5" fontWeight="700" fill="var(--primary)">y = b (m=0)</text>
+          <rect x="16" y="16" width="84" height="19" rx="4" fill="var(--card)" stroke="var(--primary)" strokeWidth="0.9" />
+          <text x="58" y="29" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--primary)">y = b (m=0)</text>
           <line x1="118" y1="14" x2="118" y2="118" stroke="var(--success)" strokeWidth="2.6" />
-          <text x="122" y="74" fontSize="11.5" fontWeight="700" fill="var(--success)">x=a</text>
+          <rect x="123" y="61" width="34" height="18" rx="4" fill="var(--card)" stroke="var(--success)" strokeWidth="0.9" />
+          <text x="140" y="73.5" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--success)">x = a</text>
           <text x="36" y="106" fontSize="12" fill="var(--muted)">O</text>
         </svg>
         <div className="font-mono text-[var(--muted)]">x-অক্ষ: y=0 · y-অক্ষ: x=0</div>

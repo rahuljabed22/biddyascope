@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from 'react';
+import { drawCanvasPill } from '../../components/canvasLabel.js';
 
 export default function AngleLinesSim({ isDark }) {
   const canvasRef = useRef(null);
@@ -37,6 +38,7 @@ export default function AngleLinesSim({ isDark }) {
 
       const pal = {
         fg: isDark ? '#f8fafc' : '#0f172a',
+        cardBg: isDark ? '#0f172a' : '#ffffff',
         muted: isDark ? '#94a3b8' : '#475569',
         primary: isDark ? '#3b82f6' : '#2563eb',
         success: isDark ? '#34d399' : '#059669',
@@ -86,19 +88,15 @@ export default function AngleLinesSim({ isDark }) {
         ctx.strokeStyle = pal.primary;
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(ax, axisY, 22, 0, -r1, true); ctx.stroke();
-        ctx.fillStyle = pal.primary;
-        ctx.fillText('θ₁', ax + 24, axisY - 8);
-        ctx.fillStyle = pal.fg;
-        ctx.fillText('A', ax - 4, axisY + 15);
+        drawCanvasPill(ctx, 'θ₁', ax + 26, axisY - 8, { fg: pal.primary, bg: pal.cardBg, border: pal.primary, maxW: w, maxH: h });
+        drawCanvasPill(ctx, 'A', ax, axisY + 17, { fg: pal.fg, bg: pal.cardBg, align: 'center', padX: 3, padY: 1, maxW: w, maxH: h });
       }
       if (cxPt > 25 && cxPt < w - 25) {
         ctx.strokeStyle = pal.success;
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(cxPt, axisY, 22, 0, -r2, true); ctx.stroke();
-        ctx.fillStyle = pal.success;
-        ctx.fillText('θ₂', cxPt + 24, axisY - 8);
-        ctx.fillStyle = pal.fg;
-        ctx.fillText('C', cxPt - 4, axisY + 15);
+        drawCanvasPill(ctx, 'θ₂', cxPt + 26, axisY - 8, { fg: pal.success, bg: pal.cardBg, border: pal.success, maxW: w, maxH: h });
+        drawCanvasPill(ctx, 'C', cxPt, axisY + 17, { fg: pal.fg, bg: pal.cardBg, align: 'center', padX: 3, padY: 1, maxW: w, maxH: h });
       }
 
       if (!isParallel) {
@@ -112,9 +110,8 @@ export default function AngleLinesSim({ isDark }) {
 
         ctx.fillStyle = pal.fg;
         ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillText('E', ex + 8, ey - 8);
-        ctx.fillStyle = pal.warning;
-        ctx.fillText(`θ=${diff.toFixed(0)}°`, ex - 18, ey + 42);
+        drawCanvasPill(ctx, 'E', ex + 10, ey - 10, { fg: pal.fg, bg: pal.cardBg, border: pal.muted, maxW: w, maxH: h });
+        drawCanvasPill(ctx, `θ=${diff.toFixed(0)}°`, ex, ey + 44, { fg: pal.warning, bg: pal.cardBg, border: pal.warning, align: 'center', maxW: w, maxH: h });
       }
     };
 
