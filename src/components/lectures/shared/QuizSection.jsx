@@ -39,8 +39,8 @@ export default function QuizSection({
   };
 
   return (
-    <div className="my-6 rounded-2xl border border-[var(--card-border)] bg-[var(--surface)] p-4 sm:p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[var(--card-border)]">
+    <div className="my-5 pt-4 border-t border-[var(--card-border)] space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--card-border)]">
         <div className="flex items-center gap-2">
           <Award className="w-5 h-5 text-[var(--primary)] shrink-0" />
           <div>
@@ -77,15 +77,15 @@ export default function QuizSection({
         </div>
       </div>
 
-      {/* Questions list */}
-      <div className="space-y-4">
+      {/* Questions list — open box-free editorial rows */}
+      <div className="divide-y divide-[var(--card-border)]">
         {visibleList.map(({ item, idx: qIdx }) => {
           const picked = selected[qIdx];
           const isAnswered = picked !== undefined;
           return (
-            <div key={qIdx} className="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-3.5 sm:p-4">
-              <p className="font-semibold text-sm sm:text-base text-[var(--fg)] mb-3 leading-snug">{item.q}</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div key={qIdx} className="py-3.5 first:pt-1">
+              <p className="font-semibold text-sm sm:text-[15px] text-[var(--fg)] mb-2.5 leading-snug">{item.q}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
                 {item.options.map((opt, oIdx) => {
                   const isCorrect = oIdx === item.answer;
                   const isPicked = picked === oIdx;

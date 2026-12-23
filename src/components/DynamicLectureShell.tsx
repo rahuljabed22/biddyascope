@@ -55,8 +55,11 @@ export default function DynamicLectureShell({
 
   const isMathProblem = material.category === "math_problem";
 
-  const containerWidth =
-    material.materialType === "nextjs" ? "max-w-7xl" : "max-w-5xl";
+  const containerWidth = isSelfHeaded
+    ? "max-w-[1440px]"
+    : material.materialType === "nextjs"
+    ? "max-w-7xl"
+    : "max-w-5xl";
 
   return (
     <div className="min-h-screen bg-[#FAFAF8] text-[#111827] flex flex-col">
@@ -128,9 +131,7 @@ export default function DynamicLectureShell({
 
       {/* Main Dynamic Lecture Content */}
       <main
-        className={`flex-1 w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 ${
-          material.materialType === "nextjs" ? "max-w-7xl" : "max-w-5xl"
-        }`}
+        className={`flex-1 w-full mx-auto px-2.5 sm:px-5 lg:px-6 py-4 sm:py-6 space-y-6 ${containerWidth}`}
       >
         {/* Lecture Breadcrumb & Heading (hidden for self-headed mobile-first course lectures) */}
         {!isSelfHeaded && (

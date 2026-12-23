@@ -23,11 +23,11 @@ function Heading({ id, children }) {
 
 function WorkedBox({ title, children }) {
   return (
-    <div className="my-5 rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
-      <div className="text-sm sm:text-base font-bold text-[var(--primary)] pb-2 border-b border-[var(--card-border)]">
+    <div className="my-4 pl-3.5 sm:pl-4 border-l-2 border-[var(--primary)]/50 space-y-2">
+      <div className="text-sm sm:text-base font-bold text-[var(--primary)] pb-1 border-b border-dashed border-[var(--card-border)]">
         {title}
       </div>
-      <div className="space-y-2.5 text-sm sm:text-[15px] leading-relaxed text-[var(--fg)]">{children}</div>
+      <div className="space-y-2 text-sm sm:text-[15px] leading-relaxed text-[var(--fg)]">{children}</div>
     </div>
   );
 }

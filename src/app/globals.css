@@ -246,3 +246,48 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ============================================================================
+   GLOBAL OPEN-CANVAS EDITORIAL STANDARD (All Course Lectures & Problem Sheets)
+   Removes unnecessary nested rectangles while preserving interactive simulations
+   ============================================================================ */
+
+/* Classic open booktabs table container (no outer rounded rectangle box) */
+.chem-note-scope article .overflow-x-auto:has(> table.note-table) {
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-top: 1.5px solid var(--border);
+  border-bottom: 1.5px solid var(--border);
+}
+
+.chem-note-scope article table.note-table th {
+  background-color: transparent;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Flatten static worked-example / proof boxes into clean open left-rail blocks */
+.chem-note-scope article > div.rounded-xl[class*="bg-[var(--card)]"]:not(:has(canvas, input, button)),
+.chem-note-scope article > div.rounded-2xl[class*="bg-[var(--card)]"]:not(:has(canvas, input, button)),
+.chem-note-scope article > div[class*="space-y-"] > div.rounded-xl[class*="bg-[var(--card)]"]:not(:has(canvas, input, button)),
+.chem-note-scope article > div[class*="space-y-"] > div.rounded-2xl[class*="bg-[var(--card)]"]:not(:has(canvas, input, button)) {
+  background-color: transparent;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  border-left: 2px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  border-radius: 0;
+  padding: 0.3rem 0 0.3rem 0.9rem;
+}
+
+/* Flatten static 2-col feature/comparison grid cards into clean open top-ruled columns */
+.chem-note-scope article .grid > div.rounded-xl[class*="bg-[var(--card)]"]:not(:has(canvas, input, button)),
+.chem-note-scope article .grid > div.rounded-2xl[class*="bg-[var(--card)]"]:not(:has(canvas, input, button)) {
+  background-color: transparent;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  border-top: 1.5px solid var(--card-border);
+  border-radius: 0;
+  padding: 0.65rem 0.25rem 0.25rem 0;
+}

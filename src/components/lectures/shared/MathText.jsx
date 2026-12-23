@@ -28,7 +28,7 @@ export const MathBlock = memo(function MathBlock({ tex, className = '' }) {
   );
   return (
     <div
-      className={`math-block-scroll my-3 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] ${className}`}
+      className={`math-block-scroll my-1.5 py-0.5 text-center ${className}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

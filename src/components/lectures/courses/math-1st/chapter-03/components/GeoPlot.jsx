@@ -38,7 +38,7 @@ const GeoPlot = memo(function GeoPlot({ spec }) {
   } = layout;
 
   return (
-    <figure className="my-3 rounded-xl border border-[var(--card-border)] bg-[var(--surface)] p-2.5 sm:p-3.5">
+    <figure className="my-2.5 py-1">
       <div className="w-full flex justify-center">
         <svg
           viewBox={`0 0 ${W} ${H}`}

@@ -35,14 +35,14 @@ export default function Callout({ type = 'info', title, children }) {
   const Icon = cfg.icon;
 
   return (
-    <div className={`my-5 rounded-r-xl border border-[var(--card-border)] ${cfg.border} ${cfg.bg} p-4`}>
+    <div className={`my-3.5 pl-3.5 py-1.5 ${cfg.border}`}>
       {title && (
-        <div className="flex items-center gap-2 font-semibold text-sm mb-2 text-[var(--fg)]">
+        <div className="flex items-center gap-2 font-semibold text-sm mb-1 text-[var(--fg)]">
           <Icon className={`w-4 h-4 shrink-0 ${cfg.iconColor}`} />
           <span>{title}</span>
         </div>
       )}
-      <div className="text-sm leading-relaxed text-[var(--muted)] space-y-2">{children}</div>
+      <div className="text-sm leading-relaxed text-[var(--muted)] space-y-1.5">{children}</div>
     </div>
   );
 }

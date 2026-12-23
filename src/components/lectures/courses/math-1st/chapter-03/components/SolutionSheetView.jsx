@@ -124,58 +124,50 @@ export default function SolutionSheetView({
         </div>
       )}
 
-      {/* Pattern Groups */}
+      {/* Pattern Groups — Demo 3 Open Zero-Box + Desktop 2-Column Split Steps */}
       {filteredPatterns.map((group) => (
-        <section key={group.id} className="space-y-4">
+        <section key={group.id} className="pt-2">
           <h2
             id={group.id}
-            className="scroll-mt-20 pt-6 pb-2.5 text-xl sm:text-2xl font-bold text-[var(--fg)] border-b border-[var(--card-border)]"
+            className="scroll-mt-16 pt-5 pb-2 text-lg sm:text-xl font-bold text-[var(--fg)] border-b-2 border-[var(--fg)]/20"
           >
             {group.title}
           </h2>
 
           {!normalizedQuery && (
-            <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2.5">
-              <div className="text-sm font-bold text-[var(--primary)]">প্যাটার্ন চেনার সিগন্যাল ও মূল সূত্র</div>
-              <p className="text-xs sm:text-sm text-[var(--muted)]">{group.signal}</p>
-              <div className="space-y-2 pt-1">
+            <div className="my-3 pl-3.5 border-l-2 border-[var(--primary)] space-y-1.5 text-xs sm:text-sm">
+              <div>
+                <strong className="text-[var(--primary)]">প্যাটার্ন চেনার সিগন্যাল: </strong>
+                <span className="text-[var(--muted)]">{group.signal}</span>
+              </div>
+              <div className="pt-0.5 flex flex-wrap gap-x-6 gap-y-1">
                 {group.formulas.map((f, i) => (
-                  <div key={i} className="pb-2 last:pb-0 border-b last:border-b-0 border-[var(--card-border)]">
-                    <div className="overflow-x-auto py-0.5">
-                      <MathInline tex={f.tex} />
-                    </div>
-                    <div className="text-xs text-[var(--muted)] mt-1">{f.note}</div>
+                  <div key={i} className="text-xs text-[var(--muted)] overflow-x-auto">
+                    <span className="text-[var(--fg)]"><MathInline tex={f.tex} /></span>
+                    {f.note && <span className="ml-1.5">— {f.note}</span>}
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Problems List */}
-          <div className="space-y-4">
+          {/* Problems List — Zero Outer Cards */}
+          <div className="divide-y divide-[var(--card-border)]">
             {group.problems.map((p) => {
               const showSolution = !practiceMode || Boolean(revealed[p.num]);
               return (
-                <div
-                  key={p.num}
-                  id={`prob-${p.num}`}
-                  className="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-3"
-                >
-                  <div className="flex items-start gap-2.5">
-                    <span className="shrink-0 inline-flex items-center justify-center min-w-[68px] px-2.5 py-1 rounded-lg bg-[var(--primary)]/12 text-[var(--primary)] text-xs font-bold mt-0.5">
-                      সমস্যা {toBn(p.num)}
-                    </span>
-                    <div className="font-semibold text-[var(--fg)] leading-relaxed flex-1 min-w-0 overflow-x-auto">
-                      <RichMathText text={p.q} />
-                    </div>
+                <div key={p.num} id={`prob-${p.num}`} className="py-4 sm:py-5 space-y-2.5">
+                  <div className="font-semibold text-[var(--fg)] leading-relaxed overflow-x-auto">
+                    <span className="font-bold text-[var(--primary)] mr-1.5">সমস্যা {toBn(p.num)}।</span>
+                    <RichMathText text={p.q} />
                   </div>
 
                   {practiceMode && (
-                    <div className="pt-1">
+                    <div>
                       <button
                         type="button"
                         onClick={() => toggleReveal(p.num)}
-                        className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--surface)] text-xs font-semibold text-[var(--primary)] flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] text-xs font-semibold text-[var(--primary)] inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         {showSolution ? (
                           <>
@@ -191,40 +183,49 @@ export default function SolutionSheetView({
                   )}
 
                   {showSolution && (
-                    <div className="pt-2.5 border-t border-[var(--card-border)] space-y-3">
-                      {p.given && (
-                        <div className="text-xs sm:text-sm text-[var(--muted)]">
-                          <span className="font-semibold text-[var(--fg)]">দেওয়া আছে: </span>
-                          <RichMathText text={p.given} />
+                    <div className="space-y-2.5 text-sm sm:text-[15px]">
+                      <div className="text-xs sm:text-sm text-[var(--muted)] space-y-1">
+                        {p.given && (
+                          <div>
+                            <strong className="text-[var(--fg)]">দেওয়া আছে: </strong>
+                            <RichMathText text={p.given} />
+                          </div>
+                        )}
+                        <div>
+                          <strong className="text-[var(--fg)]">কৌশল ও যুক্তি: </strong>
+                          <RichMathText text={p.logic} />
                         </div>
-                      )}
-
-                      <div className="rounded-lg bg-[var(--surface)] border border-[var(--card-border)] p-3 text-xs sm:text-sm text-[var(--muted)]">
-                        <span className="font-semibold text-[var(--primary)]">কৌশল ও যুক্তি: </span>
-                        <RichMathText text={p.logic} />
                       </div>
 
                       {figures && figures[p.num] && <GeoPlot spec={figures[p.num]} />}
 
-                      <div className="space-y-2.5">
+                      {/* Demo 3: Desktop 2-Col Split (Left = Logic Note, Right = Open Math) | Mobile = Open 1-Col */}
+                      <div className="border-t border-[var(--card-border)]/70 divide-y divide-dashed divide-[var(--card-border)]/80">
                         {p.steps.map((st, idx) => (
                           <div
                             key={idx}
-                            className="pl-3 border-l-2 border-[var(--primary)]/40 space-y-1.5"
+                            className="py-1.5 sm:py-2 md:grid md:grid-cols-[minmax(200px,35%)_1fr] md:gap-4 md:items-center"
                           >
-                            <div className="text-xs sm:text-sm text-[var(--fg)] leading-relaxed">
-                              <RichMathText text={st.note} />
-                            </div>
-                            <MathBlock tex={st.tex} className="!my-1 !py-2 !px-3" />
+                            {st.note ? (
+                              <div className="text-xs sm:text-[13.5px] text-[var(--muted)] leading-relaxed md:pr-4 md:border-r md:border-[var(--card-border)]">
+                                <RichMathText text={st.note} />
+                              </div>
+                            ) : (
+                              <div className="hidden md:block md:pr-4 md:border-r md:border-[var(--card-border)]" />
+                            )}
+                            <MathBlock tex={st.tex} className="!my-0 !py-0.5 text-sm sm:text-[15px]" />
                           </div>
                         ))}
                       </div>
 
-                      <div className="pt-2 border-t border-[var(--card-border)] flex flex-wrap items-center gap-2 text-sm">
-                        <span className="font-bold text-[var(--success)]">উত্তর:</span>
-                        <span className="overflow-x-auto">
-                          <MathInline tex={p.ans} />
-                        </span>
+                      <div className="pt-1.5 flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                          <span className="font-bold text-[var(--success)]">উত্তর:</span>
+                          <span className="font-semibold text-[var(--fg)] overflow-x-auto">
+                            <MathInline tex={p.ans} />
+                          </span>
+                        </div>
+                        <span className="text-[var(--muted)] select-none shrink-0" aria-hidden="true">∎</span>
                       </div>
                     </div>
                   )}

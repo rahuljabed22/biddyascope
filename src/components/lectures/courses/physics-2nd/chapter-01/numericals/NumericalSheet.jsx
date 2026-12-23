@@ -235,63 +235,48 @@ export default function NumericalSheet() {
         </div>
       )}
 
-      {/* Concept Groups */}
+      {/* Concept Groups — Demo 3 Open Zero-Box + Desktop 2-Column Split */}
       {filteredGroups.map((group) => (
-        <section key={group.id} className="space-y-4">
+        <section key={group.id} className="pt-2">
           <h2
             id={group.id}
-            className="scroll-mt-20 pt-6 pb-2.5 text-xl sm:text-2xl font-bold text-[var(--fg)] border-b border-[var(--card-border)]"
+            className="scroll-mt-16 pt-5 pb-2 text-lg sm:text-xl font-bold text-[var(--fg)] border-b-2 border-[var(--fg)]/20"
           >
             {group.title}
           </h2>
 
-          {/* Group Formula Reference Card */}
+          {/* Open Group Formula Strip */}
           {!normalizedQuery && (
-            <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-2.5">
-              <div className="text-sm font-bold text-[var(--primary)]">একনজরে এই অংশের মূল সূত্রসমূহ</div>
-              <div className="space-y-2">
+            <div className="my-3 pl-3.5 border-l-2 border-[var(--primary)] space-y-1 text-xs sm:text-sm">
+              <div className="font-bold text-[var(--primary)]">একনজরে এই অংশের মূল সূত্রসমূহ</div>
+              <div className="flex flex-wrap gap-x-6 gap-y-1">
                 {group.formulas.map((f, i) => (
-                  <div key={i} className="pb-2 last:pb-0 border-b last:border-b-0 border-[var(--card-border)]">
-                    <div className="overflow-x-auto py-0.5">
-                      <MathInline tex={f.tex} />
-                    </div>
-                    <div className="text-xs text-[var(--muted)] mt-1">{f.note}</div>
+                  <div key={i} className="text-xs text-[var(--muted)] overflow-x-auto">
+                    <span className="text-[var(--fg)]"><MathInline tex={f.tex} /></span>
+                    {f.note && <span className="ml-1.5">— {f.note}</span>}
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Problems List */}
-          <div className="space-y-4">
+          {/* Problems List — Zero Outer Cards */}
+          <div className="divide-y divide-[var(--card-border)]">
             {group.problems.map((p) => {
               const showSolution = !practiceMode || Boolean(revealed[p.num]);
               return (
-                <div
-                  key={p.num}
-                  id={`prob-${p.num}`}
-                  className="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-4 sm:p-5 space-y-3"
-                >
-                  {/* Problem Statement */}
-                  <div className="flex items-start gap-2.5">
-                    <span className="shrink-0 inline-flex items-center justify-center min-w-[68px] px-2.5 py-1 rounded-lg bg-[var(--primary)]/12 text-[var(--primary)] text-xs font-bold mt-0.5">
-                      সমস্যা {toBn(p.num)}
-                    </span>
-                    <div className="font-semibold text-[var(--fg)] leading-relaxed flex-1 min-w-0">
-                      <RichMathText text={p.q} />
-                    </div>
+                <div key={p.num} id={`prob-${p.num}`} className="py-4 sm:py-5 space-y-2.5">
+                  <div className="font-semibold text-[var(--fg)] leading-relaxed">
+                    <span className="font-bold text-[var(--primary)] mr-1.5">সমস্যা {toBn(p.num)}।</span>
+                    <RichMathText text={p.q} />
                   </div>
 
-                  {/* Co-located P-V Diagram if present */}
-                  {p.diagram && <PvDiagram type={p.diagram} />}
-
-                  {/* Practice Mode Toggle per Card */}
                   {practiceMode && (
-                    <div className="pt-1">
+                    <div>
                       <button
                         type="button"
                         onClick={() => toggleReveal(p.num)}
-                        className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--surface)] text-xs font-semibold text-[var(--primary)] flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] text-xs font-semibold text-[var(--primary)] inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         {showSolution ? (
                           <>
@@ -306,30 +291,35 @@ export default function NumericalSheet() {
                     </div>
                   )}
 
-                  {/* Step-by-Step Logical Solution */}
+                  {/* Demo 3: Desktop 2-Col Split (Left = Given + Logic + Diagram, Right = Open Math Steps + Answer) */}
                   {showSolution && (
-                    <div className="pt-3 border-t border-[var(--card-border)] space-y-2.5 text-sm sm:text-[15px]">
-                      <div className="text-[var(--muted)]">
-                        <strong className="text-[var(--fg)]">দেওয়া আছে: </strong>
-                        <RichMathText text={p.given} />
+                    <div className="pt-2 border-t border-[var(--card-border)]/70 md:grid md:grid-cols-[minmax(220px,36%)_1fr] md:gap-5 md:items-start space-y-2.5 md:space-y-0 text-sm sm:text-[15px]">
+                      <div className="text-xs sm:text-[13.5px] text-[var(--muted)] space-y-1.5 md:pr-4 md:border-r md:border-[var(--card-border)]">
+                        <div>
+                          <strong className="text-[var(--fg)]">দেওয়া আছে: </strong>
+                          <RichMathText text={p.given} />
+                        </div>
+                        <div>
+                          <strong className="text-[var(--fg)]">সহজ যুক্তি: </strong>
+                          <RichMathText text={p.logic} />
+                        </div>
+                        {p.diagram && <PvDiagram type={p.diagram} />}
                       </div>
 
-                      <div className="text-[var(--muted)]">
-                        <strong className="text-[var(--fg)]">সহজ যুক্তি: </strong>
-                        <RichMathText text={p.logic} />
-                      </div>
-
-                      <div className="space-y-1.5">
+                      <div className="space-y-1 min-w-0">
                         {p.steps.map((tex, sIdx) => (
-                          <MathBlock key={sIdx} tex={tex} className="my-1.5 py-2.5 text-sm" />
+                          <MathBlock key={sIdx} tex={tex} className="!my-1 !py-0.5 text-sm sm:text-[15px]" />
                         ))}
-                      </div>
 
-                      <div className="rounded-lg bg-[var(--success)]/10 border border-[var(--success)]/30 px-3.5 py-2 text-sm flex flex-wrap items-center gap-2">
-                        <span className="font-bold text-[var(--success)]">উত্তর:</span>
-                        <span className="font-semibold text-[var(--fg)] overflow-x-auto">
-                          <MathInline tex={p.ans} />
-                        </span>
+                        <div className="pt-2 flex items-center justify-between gap-2 text-sm sm:text-[15px]">
+                          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                            <span className="font-bold text-[var(--success)]">উত্তর:</span>
+                            <span className="font-semibold text-[var(--fg)] overflow-x-auto">
+                              <MathInline tex={p.ans} />
+                            </span>
+                          </div>
+                          <span className="text-[var(--muted)] select-none shrink-0" aria-hidden="true">∎</span>
+                        </div>
                       </div>
                     </div>
                   )}

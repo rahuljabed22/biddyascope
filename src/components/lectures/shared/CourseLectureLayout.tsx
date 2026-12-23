@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from "lucide-react";
 
 export interface CourseSectionItem {
   id: string;
@@ -26,6 +26,7 @@ export default function CourseLectureLayout({
 }: Props) {
   const [isDark, setIsDark] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeSectionId, setActiveSectionId] = useState(
     sections[0]?.id || "intro"
   );
@@ -116,21 +117,37 @@ export default function CourseLectureLayout({
       </div>
 
       {/* Ultra-Simple Mobile-First Lecture Sub-Bar */}
-      <div className="border-b border-[var(--card-border)] bg-[var(--surface)] px-4 h-13 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div className="border-b border-[var(--card-border)] bg-[var(--surface)] px-3 sm:px-5 h-12 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
           {sections.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setDrawerOpen((v) => !v)}
-              className="lg:hidden min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg border border-[var(--card-border)] bg-[var(--card)] text-[var(--fg)] cursor-pointer"
-              aria-label="সূচিপত্র"
-            >
-              {drawerOpen ? (
-                <X className="w-4 h-4" />
-              ) : (
-                <Menu className="w-4 h-4" />
-              )}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen((v) => !v)}
+                className="lg:hidden min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border border-[var(--card-border)] bg-[var(--card)] text-[var(--fg)] cursor-pointer"
+                aria-label="সূচিপত্র"
+              >
+                {drawerOpen ? (
+                  <X className="w-4 h-4" />
+                ) : (
+                  <Menu className="w-4 h-4" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSidebarOpen((v) => !v)}
+                className="hidden lg:inline-flex min-h-[34px] px-2.5 items-center gap-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] text-xs font-medium text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
+                aria-label={sidebarOpen ? "সূচিপত্র লুকান" : "সূচিপত্র দেখান"}
+                title={sidebarOpen ? "সূচিপত্র লুকান (পূর্ণ প্রস্থ)" : "সূচিপত্র দেখান"}
+              >
+                {sidebarOpen ? (
+                  <PanelLeftClose className="w-4 h-4" />
+                ) : (
+                  <PanelLeftOpen className="w-4 h-4" />
+                )}
+                <span>{sidebarOpen ? "মেনু লুকাও" : "মেনু দেখাও"}</span>
+              </button>
+            </>
           )}
           <span className="font-bold text-sm sm:text-base truncate">
             {lectureNumber}
@@ -140,7 +157,7 @@ export default function CourseLectureLayout({
         <button
           type="button"
           onClick={() => setIsDark((d) => !d)}
-          className="min-h-[38px] min-w-[38px] px-3 flex items-center justify-center gap-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--card)] text-[var(--fg)] cursor-pointer"
+          className="min-h-[36px] min-w-[36px] px-2.5 flex items-center justify-center gap-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--card)] text-[var(--fg)] cursor-pointer"
           aria-label="থিম বদলান"
         >
           {isDark ? (
@@ -169,20 +186,20 @@ export default function CourseLectureLayout({
         </div>
       )}
 
-      {/* Main Content */}
-      <div className="px-4 sm:px-6 py-6 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {sections.length > 0 && (
-          <aside className="hidden lg:block lg:col-span-3 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-2">
+      {/* Wide Open-Canvas Main Content (Zero Wasted Side Space) */}
+      <div className="px-3 sm:px-5 lg:px-6 py-4 sm:py-6 flex items-start gap-6 lg:gap-7">
+        {sections.length > 0 && sidebarOpen && (
+          <aside className="hidden lg:block w-56 xl:w-60 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-3 border-r border-[var(--card-border)]">
             {renderToc(false)}
           </aside>
         )}
 
         <div
-          className={
-            sections.length > 0
-              ? "lg:col-span-9 min-w-0 max-w-3xl"
-              : "lg:col-span-12 min-w-0 max-w-3xl mx-auto"
-          }
+          className={`flex-1 min-w-0 ${
+            sections.length > 0 && sidebarOpen
+              ? "max-w-[1140px]"
+              : "max-w-[1280px] mx-auto"
+          }`}
         >
           {renderContent(isDark)}
         </div>
