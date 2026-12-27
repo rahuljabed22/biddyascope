@@ -348,6 +348,7 @@ async function ensureCornerPgReady(): Promise<void> {
           "chem-2-ch01-env-lec01",
           "chem-2-ch01-env-lec02",
           "chem-2-ch01-env-lec03",
+          "chem-2-ch01-env-lec04",
           "phy-1-ch02-vec-lec01",
           "phy-1-ch02-vec-lec02",
           "phy-1-ch02-vec-lec03",
