@@ -913,27 +913,33 @@ export function renderGeoPlotSvgString(spec, opts = {}) {
     )
     .join('');
 
-  const calloutsSvg = L.callouts
+  const calloutArrowsSvg = L.callouts
     .map((c) => {
-      const rx = (c.cx - c.w / 2).toFixed(1);
-      const ry = (c.cy - c.h / 2).toFixed(1);
       const isEq = c.kind === 'line' || c.kind === 'circle' || c.kind === 'curve';
       const arrMarker = isEq ? `url(#${uid}-arr)` : `url(#${uid}-arr-sm)`;
       const arrStroke = isEq ? '#000000' : '#333333';
       const arrWidth = isEq ? '1.2' : '0.95';
+      return `${c.arrowPath ? `<path d="${c.arrowPath}" fill="none" stroke="${arrStroke}" stroke-width="${arrWidth}" marker-end="${arrMarker}"/>` : ''}${
+        c.anchorDot ? `<circle cx="${c.anchorDot.x.toFixed(1)}" cy="${c.anchorDot.y.toFixed(1)}" r="2.5" fill="#000000"/>` : ''
+      }`;
+    })
+    .join('');
+
+  const calloutPillsSvg = L.callouts
+    .map((c) => {
+      const rx = (c.cx - c.w / 2).toFixed(1);
+      const ry = (c.cy - c.h / 2).toFixed(1);
+      const isEq = c.kind === 'line' || c.kind === 'circle' || c.kind === 'curve';
       const borderStroke = isEq ? '#000000' : '#555555';
       const borderWidth = isEq ? '1.0' : '0.7';
       const fLine = (10.4 * fontScale).toFixed(1);
       const fPt = (9.9 * fontScale).toFixed(1);
       const textDy = (3.5 * fontScale).toFixed(1);
-      return `
-        ${c.arrowPath ? `<path d="${c.arrowPath}" fill="none" stroke="${arrStroke}" stroke-width="${arrWidth}" marker-end="${arrMarker}"/>` : ''}
-        ${c.anchorDot ? `<circle cx="${c.anchorDot.x.toFixed(1)}" cy="${c.anchorDot.y.toFixed(1)}" r="2.5" fill="#000000"/>` : ''}
-        <rect x="${rx}" y="${ry}" width="${c.w.toFixed(1)}" height="${c.h.toFixed(1)}" rx="4" fill="${pillBg}" fill-opacity="1" stroke="${borderStroke}" stroke-width="${borderWidth}"/>
-        <text x="${c.cx.toFixed(1)}" y="${(c.cy + Number(textDy)).toFixed(1)}" text-anchor="middle" font-size="${isEq ? fLine : fPt}" font-weight="${isEq ? '700' : '600'}" fill="#000000">${escapeXml(c.text)}</text>
-      `;
+      return `<rect x="${rx}" y="${ry}" width="${c.w.toFixed(1)}" height="${c.h.toFixed(1)}" rx="4" fill="${pillBg}" fill-opacity="1" stroke="${borderStroke}" stroke-width="${borderWidth}"/><text x="${c.cx.toFixed(1)}" y="${(c.cy + Number(textDy)).toFixed(1)}" text-anchor="middle" font-size="${isEq ? fLine : fPt}" font-weight="${isEq ? '700' : '600'}" fill="#000000">${escapeXml(c.text)}</text>`;
     })
     .join('');
+
+  const calloutsSvg = `${calloutArrowsSvg}${calloutPillsSvg}`;
 
   return `
   <figure class="geo-fig">

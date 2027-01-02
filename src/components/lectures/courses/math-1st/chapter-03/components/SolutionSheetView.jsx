@@ -138,16 +138,30 @@ export default function SolutionSheetView({
             <div className="my-3 pl-3.5 border-l-2 border-[var(--primary)] space-y-1.5 text-xs sm:text-sm">
               <div>
                 <strong className="text-[var(--primary)]">প্যাটার্ন চেনার সিগন্যাল: </strong>
-                <span className="text-[var(--muted)]">{group.signal}</span>
+                <span className="text-[var(--muted)]"><RichMathText text={group.signal} /></span>
               </div>
-              <div className="pt-0.5 flex flex-wrap gap-x-6 gap-y-1">
-                {group.formulas.map((f, i) => (
-                  <div key={i} className="text-xs text-[var(--muted)] overflow-x-auto">
-                    <span className="text-[var(--fg)]"><MathInline tex={f.tex} /></span>
-                    {f.note && <span className="ml-1.5">— {f.note}</span>}
-                  </div>
-                ))}
-              </div>
+              {group.action && (
+                <div>
+                  <strong className="text-[var(--success)]">কোনটার পর কী করবে: </strong>
+                  <span className="text-[var(--muted)]"><RichMathText text={group.action} /></span>
+                </div>
+              )}
+              {group.trap && (
+                <div>
+                  <strong className="text-[var(--danger)]">কমন ভুল: </strong>
+                  <span className="text-[var(--muted)]"><RichMathText text={group.trap} /></span>
+                </div>
+              )}
+              {group.formulas && group.formulas.length > 0 && (
+                <div className="pt-0.5 flex flex-wrap gap-x-6 gap-y-1">
+                  {group.formulas.map((f, i) => (
+                    <div key={i} className="text-xs text-[var(--muted)] overflow-x-auto">
+                      <span className="text-[var(--fg)]"><MathInline tex={f.tex} /></span>
+                      {f.note && <span className="ml-1.5">— {f.note}</span>}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -222,7 +236,7 @@ export default function SolutionSheetView({
                         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                           <span className="font-bold text-[var(--success)]">উত্তর:</span>
                           <span className="font-semibold text-[var(--fg)] overflow-x-auto">
-                            <MathInline tex={p.ans} />
+                            {p.ans.includes('$') ? <RichMathText text={p.ans} /> : <MathInline tex={p.ans} />}
                           </span>
                         </div>
                         <span className="text-[var(--muted)] select-none shrink-0" aria-hidden="true">∎</span>

@@ -6,9 +6,141 @@ import Callout from '../../../../shared/Callout.jsx';
 import QuizSection from '../../../../shared/QuizSection.jsx';
 import CompoundRectSim from './animations/CompoundRectSim.jsx';
 import AngleBuilderSim from './animations/AngleBuilderSim.jsx';
+import LitmusXRaySim from './animations/LitmusXRaySim.jsx';
 import TanMagicSim from './animations/TanMagicSim.jsx';
 import ComponendoXRaySim from './animations/ComponendoXRaySim.jsx';
 import { LECTURE_02_QUIZ } from './quizData.js';
+import { PATTERN_DEEP_GUIDES } from './patternGuideData.js';
+
+function MathSpanText({ text }) {
+  if (!text) return null;
+  const parts = text.split(/(\$[^$]+\$)/g);
+  return (
+    <>
+      {parts.map((part, idx) =>
+        part.startsWith('$') && part.endsWith('$') && part.length > 2 ? (
+          <MathInline key={idx} tex={part.slice(1, -1)} />
+        ) : (
+          <React.Fragment key={idx}>{part}</React.Fragment>
+        )
+      )}
+    </>
+  );
+}
+
+function RichMathText({ text }) {
+  if (!text) return null;
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return (
+    <>
+      {parts.map((part, idx) => {
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          return (
+            <strong key={idx} className="text-[var(--fg)] font-semibold">
+              <MathSpanText text={part.slice(2, -2)} />
+            </strong>
+          );
+        }
+        return <MathSpanText key={idx} text={part} />;
+      })}
+    </>
+  );
+}
+
+function PatternDeepSection({ guide, afterSlot }) {
+  return (
+    <section id={guide.id} className="scroll-mt-16 pt-7 pb-5 border-b border-[var(--card-border)] space-y-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b-2 border-[var(--fg)]/15">
+        <h3 className="text-lg sm:text-xl font-bold text-[var(--fg)]">{guide.title}</h3>
+        <span className="text-xs font-semibold text-[var(--muted)]">
+          {guide.gate} · {guide.range}
+        </span>
+      </div>
+
+      {/* 1. Why it works (Deep Simple Intuition) */}
+      <div className="space-y-2 text-[15.5px] sm:text-base leading-relaxed text-[var(--fg)]">
+        <div className="font-bold text-[var(--primary)]">সহজ ভাষায় বুঝে নাও (কেন এটা কাজ করে):</div>
+        {guide.why.map((para, i) => (
+          <p key={i} className="text-[var(--fg)]/95">
+            <RichMathText text={para} />
+          </p>
+        ))}
+      </div>
+
+      {/* 2. Litmus Test & Roadmap side-by-side on desktop (open left-rail, zero nested boxes) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 pt-1">
+        <div className="pl-3.5 border-l-2 border-[var(--primary)] space-y-1.5 text-[14.5px] sm:text-[15.5px]">
+          <div className="font-bold text-[var(--primary)]">কী দেখে চিনবে (৫ সেকেন্ড টেস্ট):</div>
+          <ul className="list-disc pl-4 space-y-1.5 text-[var(--muted)]">
+            {guide.litmus.map((item, i) => (
+              <li key={i}>
+                <RichMathText text={item} />
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="pl-3.5 border-l-2 border-[var(--success)] space-y-1.5 text-[14.5px] sm:text-[15.5px]">
+          <div className="font-bold text-[var(--success)]">ধাপে ধাপে কী করবে:</div>
+          <ul className="list-disc pl-4 space-y-1.5 text-[var(--muted)]">
+            {guide.roadmap.map((item, i) => (
+              <li key={i}>
+                <RichMathText text={item} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* 3. Common Trap */}
+      <div className="pl-3.5 border-l-2 border-[var(--warning)] text-[14.5px] sm:text-[15.5px] text-[var(--muted)] leading-relaxed">
+        <strong className="text-[var(--warning)]">কমন ভুল ও বাঁচার উপায়: </strong>
+        <RichMathText text={guide.trap} />
+      </div>
+
+      {/* 4. Co-located Interactive Simulation (if assigned to this pattern) */}
+      {afterSlot}
+
+      {/* 5. Inline Zero-Skip Worked Example(s) — Demo 3 Split on Desktop */}
+      <div className="space-y-4 pt-1">
+        {guide.examples.map((ex, eIdx) => (
+          <div key={eIdx} className="pt-3 border-t border-dashed border-[var(--card-border)] space-y-2">
+            <div className="text-sm font-bold text-[var(--primary)]">{ex.label}</div>
+            <div className="font-semibold text-[15.5px] sm:text-base text-[var(--fg)] leading-relaxed">
+              প্রশ্ন: <RichMathText text={ex.q} />
+            </div>
+            <div className="text-sm sm:text-[15px] text-[var(--muted)]">
+              <strong className="text-[var(--fg)]">চেনার কারণ: </strong>
+              <RichMathText text={ex.check} />
+            </div>
+            <div className="border-t border-[var(--card-border)]/70 divide-y divide-dashed divide-[var(--card-border)]/80">
+              {ex.steps.map((st, sIdx) => (
+                <div
+                  key={sIdx}
+                  className="py-1.5 sm:py-2 md:grid md:grid-cols-[minmax(200px,35%)_1fr] md:gap-4 md:items-center"
+                >
+                  <div className="text-sm text-[var(--muted)] leading-relaxed md:pr-4 md:border-r md:border-[var(--card-border)]">
+                    <RichMathText text={st.note} />
+                  </div>
+                  <MathBlock tex={st.tex} className="!my-0 !py-0.5 text-[15px] sm:text-base" />
+                </div>
+              ))}
+            </div>
+            <div className="pt-1 flex items-center justify-between gap-2 text-sm">
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span className="font-bold text-[var(--success)]">উত্তর:</span>
+                <span className="font-semibold text-[var(--fg)] overflow-x-auto">
+                  <MathInline tex={ex.ans} />
+                </span>
+              </div>
+              <span className="text-[var(--muted)] select-none shrink-0" aria-hidden="true">∎</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 function Heading({ id, children }) {
   return (
@@ -39,7 +171,7 @@ export default function Lecture02({ isDark }) {
       <header className="pb-5 border-b border-[var(--card-border)]">
         <div className="text-sm font-semibold text-[var(--primary)] mb-1">লেকচার ২</div>
         <h1 className="text-2xl sm:text-3xl font-bold text-[var(--fg)] leading-snug">
-          যৌগিক কোণের ত্রিকোণমিতিক অনুপাত ও ৭-প্যাটার্ন এক্স-রে সিস্টেম
+          যৌগিক কোণের ত্রিকোণমিতিক অনুপাত ও ১১-প্যাটার্ন লিটমাস এক্স-রে সিস্টেম
         </h1>
       </header>
 
@@ -171,152 +303,142 @@ export default function Lecture02({ isDark }) {
         <MathBlock tex="\tan(A+B+C) = \frac{\tan A + \tan B + \tan C - \tan A\tan B\tan C}{1 - \tan B\tan C - \tan C\tan A - \tan A\tan B}" />
       </WorkedBox>
 
-      {/* SECTION 5 */}
-      <Heading id="pattern-1-2">৫. প্যাটার্ন ১ ও ২: জোড়া ত্রিভুজ এবং ডিগ্রি-মিনিটের মুখোশ খোলা</Heading>
-
-      <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base">
-        <li>
-          <strong>প্যাটার্ন ১ (সরাসরি সূত্র ও জোড়া ত্রিভুজ):</strong> <MathInline tex="15^\circ, 75^\circ, 105^\circ" />{' '}
-          থাকলে <MathInline tex="45^\circ \pm 30^\circ" /> ভাঙো। আর দুটি সূক্ষ্মকোণের অনুপাত (<MathInline tex="\cos A = \frac{4}{5}, \sin B = \frac{5}{13}" />)
-          থাকলে দুটি পাইথাগোরীয় ত্রিভুজ এঁকে মান বসাও।
-        </li>
-        <li>
-          <strong>প্যাটার্ন ২ (ছদ্মবেশী রিভার্স-সূত্র):</strong> ডিগ্রি-মিনিটের অদ্ভুত কোণ দেখলেই মনে রাখো{' '}
-          <strong><MathInline tex="1^\circ = 60'" /></strong>, তাই <MathInline tex="90^\circ = 89^\circ 60'" /> এবং{' '}
-          <MathInline tex="180^\circ = 179^\circ 60'" />। যে দুটি কোণের যোগফল <MathInline tex="90^\circ" /> বা{' '}
-          <MathInline tex="180^\circ" />, তার একটির মুখোশ খুললেই উল্টো সূত্র মিলে যাবে!
-        </li>
-      </ul>
-
-      <WorkedBox title="বিস্তারিত উদাহরণ (প্যাটার্ন ২ — ডিগ্রি-মিনিটের মুখোশ খোলা)">
-        <p><strong>প্রশ্ন:</strong> <MathInline tex="\sin 78^\circ 19' \cos 18^\circ 19' - \sin 11^\circ 41' \sin 18^\circ 19'" />-এর মান নির্ণয় করো।</p>
-        <p className="text-xs sm:text-sm text-[var(--muted)]">
-          লক্ষ করো: <MathInline tex="78^\circ 19' + 11^\circ 41' = 89^\circ 60' = 90^\circ" />! তাই{' '}
-          <MathInline tex="11^\circ 41' = 90^\circ - 78^\circ 19'" /> বসাই:
-        </p>
-        <MathBlock tex="\sin 11^\circ 41' = \sin(90^\circ - 78^\circ 19') = \cos 78^\circ 19'" />
-        <MathBlock tex="\text{প্রদত্ত রাশি} = \sin 78^\circ 19'\cos 18^\circ 19' - \cos 78^\circ 19'\sin 18^\circ 19' = \sin(78^\circ 19' - 18^\circ 19') = \sin 60^\circ = \frac{\sqrt{3}}{2}" />
-      </WorkedBox>
-
-      {/* SECTION 6 */}
-      <Heading id="pattern-3">৬. প্যাটার্ন ৩: সরাসরি বিস্তার, sin/cos রূপান্তর ও বর্গ-অনুসিদ্ধান্ত</Heading>
+      {/* SECTION 5: 3-GATE LITMUS SYSTEM */}
+      <Heading id="litmus-system">৫. ৩-গেটের ওভারশিওর লিটমাস টেস্ট সিস্টেম</Heading>
 
       <p>
-        বামপক্ষে <MathInline tex="\tan/\cot" />-এর যোগ-বিয়োগ অথচ ডানপক্ষে <MathInline tex="\sin, \cos" /> বা{' '}
-        <MathInline tex="\sin^2 A - \sin^2 B" /> থাকলে সাথে সাথে <MathInline tex="\frac{\sin}{\cos}" /> বা{' '}
-        <MathInline tex="\frac{\cos}{\sin}" /> ভেঙে ল.সা.গু করো! আর ভগ্নাংশের লবে <MathInline tex="\sin(B-C)" /> ও
-        হরে <MathInline tex="\cos B\cos C" /> থাকলে বিস্তার করে আলাদা ভাগ করলেই টেলিস্কোপিং হয়ে ০ আসে।
+        যৌগিক কোণের যেকোনো প্রশ্ন হাতে পেয়ে মুখস্থ বা অনুমান নয়—মাত্র <strong>৩টি মূল গেট</strong> ও কয়েকটি{' '}
+        <strong>হ্যাঁ/না লিটমাস টেস্ট</strong> চালালেই ৫ সেকেন্ডে ১০০% ওভারশিওর হয়ে যাবে অঙ্কটি ঠিক কোন পদ্ধতিতে করতে হবে:
       </p>
 
-      <WorkedBox title="বিস্তারিত উদাহরণ (প্যাটার্ন ৩)">
-        <p><strong>প্রশ্ন:</strong> প্রমাণ করো যে, <MathInline tex="\cot(A+B) + \cot(A-B) = \frac{\sin 2A}{\sin^2 A - \sin^2 B}" />।</p>
-        <MathBlock tex="\text{বামপক্ষ} = \frac{\cos(A+B)}{\sin(A+B)} + \frac{\cos(A-B)}{\sin(A-B)} = \frac{\sin(A-B)\cos(A+B) + \cos(A-B)\sin(A+B)}{\sin(A+B)\sin(A-B)}" />
-        <p className="text-xs sm:text-sm text-[var(--muted)]">
-          লবে সরাসরি <MathInline tex="\sin(X+Y)" /> সূত্র এবং হরে অনুসিদ্ধান্ত <MathInline tex="\sin(A+B)\sin(A-B) = \sin^2 A - \sin^2 B" /> বসাই:
+      <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base">
+        <li>
+          <strong>গেট ১ — “মান নির্ণয় করো”</strong> (কোনো “যদি” শর্ত বা ডানপক্ষ নেই) → শুধু{' '}
+          <strong>প্যাটার্ন ১</strong> (একক অচেনা কোণ / জোড়া ত্রিভুজ) অথবা <strong>প্যাটার্ন ২</strong> (মুখোশ খুলে উল্টো সংকোচন)।
+        </li>
+        <li>
+          <strong>গেট ২ — সরাসরি প্রমাণ (<MathInline tex="\text{বামপক্ষ} = \text{ডানপক্ষ}" />)</strong> → শুধু{' '}
+          <strong>প্যাটার্ন ২, ৩, ৪, ৫, ৬, ৭</strong>।
+        </li>
+        <li>
+          <strong>গেট ৩ — শর্তসাপেক্ষ প্রমাণ (“যদি … হয়, তবে প্রমাণ করো”)</strong> → শুধু{' '}
+          <strong>প্যাটার্ন ২(খ), ৪, ৫, ৮, ৯, ১০, ১১</strong>।
+        </li>
+      </ul>
+
+      {/* Co-located Visual #3: Interactive 3-Gate Litmus Decision Tree */}
+      <LitmusXRaySim />
+
+      {/* DEEP 11-PATTERN PLAYBOOK — EACH PATTERN WITH FULL EXPLANATION + INLINE WORKED EXAMPLE */}
+      {PATTERN_DEEP_GUIDES.map((guide) => {
+        let afterSlot = null;
+        if (guide.id === 'pat-7') afterSlot = <TanMagicSim />;
+        if (guide.id === 'pat-10') afterSlot = <ComponendoXRaySim />;
+        return <PatternDeepSection key={guide.id} guide={guide} afterSlot={afterSlot} />;
+      })}
+
+      {/* SECTION 6: CONFUSION BREAKERS & MASTER TABLE */}
+      <Heading id="confusion-breakers">৬. ৪টি কনফিউশন ব্রেকার ও ১১-প্যাটার্ন মাস্টার চিট-শিট</Heading>
+
+      <Callout type="tip" title="৪টি কনফিউশন ব্রেকার (যেখানে দুটি প্যাটার্ন গুলিয়ে যেতে পারে)">
+        <p>
+          <strong>১. প্যাটার্ন ৪ বনাম ৫ বনাম ৮:</strong> ভগ্নাংশের লবে যৌগিক <MathInline tex="\sin" /> ও হরে একক গুণফল → <strong>প্যাটার্ন ৪</strong> (আলাদা ভাগ); বামপক্ষে <MathInline tex="\tan/\cot" /> ও ডানপক্ষে <MathInline tex="\sin/\cos" /> → <strong>প্যাটার্ন ৫</strong> (<MathInline tex="\frac{\sin}{\cos}" /> ল.সা.গু); উত্তরে সরাসরি <MathInline tex="\tan(\alpha \pm \beta)" /> → <strong>প্যাটার্ন ৮</strong>।
         </p>
-        <MathBlock tex="= \frac{\sin\{(A-B)+(A+B)\}}{\sin^2 A - \sin^2 B} = \frac{\sin 2A}{\sin^2 A - \sin^2 B} = \text{ডানপক্ষ}" />
-      </WorkedBox>
-
-      {/* SECTION 7 */}
-      <Heading id="pattern-4-5">৭. প্যাটার্ন ৪ ও ৫: ম্যাজিক tan (A+B=C) এবং ৪৫° হ্যাক</Heading>
-
-      <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base">
-        <li>
-          <strong>প্যাটার্ন ৪ (ম্যাজিক <MathInline tex="\tan" />):</strong> তিনটি কোণের <MathInline tex="\tan" /> থাকলে
-          এবং দুটোর যোগফল তৃতীয়টির সমান (অথবা <MathInline tex="45^\circ" />) হলে, <strong>বড় কোণ = ছোট দুটির যোগফল</strong>{' '}
-          লিখে উভয় পক্ষে <MathInline tex="\tan" /> নিয়ে আর-গুণন করো!
-        </li>
-        <li>
-          <strong>প্যাটার্ন ৫ (<MathInline tex="45^\circ" /> হ্যাক):</strong> লব ও হরে{' '}
-          <MathInline tex="\frac{\cos\theta \pm \sin\theta}{\cos\theta \mp \sin\theta}" /> দেখলে লব ও হরকে{' '}
-          <MathInline tex="\cos\theta" /> দিয়ে ভাগ করে <MathInline tex="1 = \tan 45^\circ" /> বসালেই সরাসরি{' '}
-          <strong><MathInline tex="\tan(45^\circ \pm \theta)" /></strong>!
-        </li>
-      </ul>
-
-      {/* Co-located Visual #3 */}
-      <TanMagicSim />
-
-      {/* SECTION 8 */}
-      <Heading id="pattern-6-7">৮. প্যাটার্ন ৬ ও ৭: বিয়োজন-যোজন, উচ্চতর প্রমাণ ও মাস্টার চিট-শিট</Heading>
-
-      <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base">
-        <li>
-          <strong>প্যাটার্ন ৬ (<MathInline tex="\tan/\cot" /> উল্টো সম্পর্ক ও <MathInline tex="A+B+C=\pi" />):</strong>{' '}
-          <MathInline tex="\cot\alpha \pm \cot\beta" />-কে <MathInline tex="\frac{1}{\tan}" /> বানিয়ে ল.সা.গু করলেই{' '}
-          <MathInline tex="\tan\alpha\tan\beta" /> বের হয়। আর <MathInline tex="\cos\alpha\cos\beta - \sin\alpha\sin\beta = 1" />{' '}
-          থাকলে সাথে সাথে <MathInline tex="\cos(\alpha+\beta) = 1 \implies \alpha = -\beta" />!
-        </li>
-        <li>
-          <strong>প্যাটার্ন ৭ (বিস্তার, বিয়োজন-যোজন ও ভর্তি-ক্লাসিক):</strong> বাইরে <MathInline tex="a, b" /> সহগ থাকলে
-          বিস্তার করে চলক আলাদা করো; <MathInline tex="\frac{k-1}{k+1}" /> দেখলে <MathInline tex="\frac{\sin\theta\cos\varphi}{\cos\theta\sin\varphi} = \frac{k}{1}" />{' '}
-          লিখে <strong>বিয়োজন-যোজন</strong> করো!
-        </li>
-      </ul>
-
-      {/* Co-located Visual #4 */}
-      <ComponendoXRaySim />
+        <p>
+          <strong>২. প্যাটার্ন ২ বনাম ৬:</strong> ভগ্নাংশ <MathInline tex="\frac{\tan A\pm\tan B}{1\mp\tan A\tan B}" /> প্রশ্নেই দেওয়া থাকলে → <strong>প্যাটার্ন ২</strong> (গুটিয়ে লেখো); ভগ্নাংশ না থেকে ৩টি <MathInline tex="\tan" /> সমীকরণে থাকলে → <strong>প্যাটার্ন ৬</strong> (নিজে <MathInline tex="C=A+B" /> ধরে <MathInline tex="\tan" /> নিয়ে আর-গুণন)।
+        </p>
+        <p>
+          <strong>৩. প্যাটার্ন ৯(ক) বনাম ৯(খ):</strong> যৌগিক কোণ <strong>শর্তে</strong> থাকলে বিস্তার করে ভাগ (৯ক); আর যৌগিক কোণ <strong>উত্তরে</strong> থাকলে আর-গুণন করে <MathInline tex="a, b" /> কমন (৯খ)।
+        </p>
+        <p>
+          <strong>৪. প্যাটার্ন ২ বনাম ৩:</strong> <MathInline tex="\square\cdot\square \pm \square\cdot\square" /> কাঠামো থাকলে কখনো বিস্তার নয় (<strong>প্যাটার্ন ২</strong>); আলাদা <MathInline tex="\cos(120^\circ \pm A)" /> বা <MathInline tex="\cos(45^\circ \pm A)" /> থাকলে সরাসরি বিস্তার (<strong>প্যাটার্ন ৩</strong>)।
+        </p>
+      </Callout>
 
       <div className="overflow-x-auto my-4 rounded-xl border border-[var(--card-border)]">
         <table className="note-table">
           <thead>
             <tr>
-              <th>প্রশ্নে কী দেখবে (Signal)</th>
               <th>প্যাটার্ন</th>
+              <th>ওভারশিওর লিটমাস টেস্ট (৫ সেকেন্ড)</th>
               <th>প্রথম পদক্ষেপ (Action)</th>
               <th>সতর্কতা (Trap)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><MathInline tex="15^\circ, 75^\circ, 105^\circ" /> বা ২ অনুপাত</td>
-              <td className="font-semibold">প্যাটার্ন ১</td>
+              <td className="font-semibold">১. একক কোণ ও ত্রিভুজ</td>
+              <td><MathInline tex="15^\circ, 75^\circ, 105^\circ, 195^\circ, 375^\circ" /> বা ২ অনুপাত</td>
               <td><MathInline tex="45^\circ \pm 30^\circ" /> বা ২টি সমকোণী ত্রিভুজ</td>
               <td><MathInline tex="\cot(A-B)" />-এর হরে <MathInline tex="\cot B - \cot A" /></td>
             </tr>
             <tr>
-              <td>ডিগ্রি-মিনিট বা <MathInline tex="(x+120^\circ)" /></td>
-              <td className="font-semibold">প্যাটার্ন ২</td>
-              <td><MathInline tex="90^\circ = 89^\circ 60'" /> দিয়ে মুখোশ খোলো</td>
-              <td>মিনিট যোগে <MathInline tex="60' = 1^\circ" /> ভুলে <MathInline tex="100" /> ধরা</td>
+              <td className="font-semibold">২. উল্টো সংকোচন</td>
+              <td><MathInline tex="\square\cdot\square \pm \square\cdot\square" />, ডিগ্রি-মিনিট, বা <MathInline tex="\cos(\alpha+\beta)=1" /></td>
+              <td><MathInline tex="90^\circ/180^\circ/360^\circ" /> মুখোশ খুলে গুটিয়ে নাও</td>
+              <td>মিনিট যোগে <MathInline tex="60'=1^\circ" />; অযথা বিস্তার নয়</td>
             </tr>
             <tr>
-              <td><MathInline tex="\tan/\cot" /> যোগ <MathInline tex="\to \sin/\cos" /></td>
-              <td className="font-semibold">প্যাটার্ন ৩</td>
-              <td><MathInline tex="\sin/\cos" /> ভেঙে ল.সা.গু / আলাদা ভাগ</td>
-              <td>হরে <MathInline tex="\sin^2 A - \sin^2 B" /> অনুসিদ্ধান্ত না চেনা</td>
+              <td className="font-semibold">৩. প্রতিসম বিস্তার</td>
+              <td><MathInline tex="(120^\circ \pm A)" /> বা <MathInline tex="(45^\circ \pm A)" /> জোড়া</td>
+              <td>সরাসরি সূত্র খুলে বিপরীত পদ কাটো</td>
+              <td>হরের বিয়োগে বন্ধনীর ভেতরের চিহ্ন</td>
             </tr>
             <tr>
-              <td>৩টি <MathInline tex="\tan" /> (<MathInline tex="A+B=C" /> বা <MathInline tex="45^\circ" />)</td>
-              <td className="font-semibold">প্যাটার্ন ৪</td>
-              <td>বড় কোণ <MathInline tex="= A+B \to \tan \to" /> আর-গুণন</td>
-              <td><MathInline tex="\tan 70^\circ \tan 20^\circ = 1" /> না দেখা</td>
+              <td className="font-semibold">৪. আলাদা ভাগ</td>
+              <td>লবে <MathInline tex="\sin(X\pm Y)" />, হরে একক গুণফল</td>
+              <td>নিচে থাকলে উল্টাও → লব ভেঙে আলাদা ভাগ</td>
+              <td>আলাদা ভাগ না করে ল.সা.গু করতে যাওয়া</td>
             </tr>
             <tr>
-              <td><MathInline tex="\frac{\cos\theta \pm \sin\theta}{\cos\theta \mp \sin\theta}" /></td>
-              <td className="font-semibold">প্যাটার্ন ৫</td>
-              <td><MathInline tex="\cos\theta" /> দিয়ে ভাগ <MathInline tex="\to \tan(45^\circ \pm \theta)" /></td>
-              <td><MathInline tex="\sin 75^\circ, \sin 15^\circ" />-এ আগে <MathInline tex="90^\circ-\theta" /></td>
+              <td className="font-semibold">৫. <MathInline tex="\sin/\cos" /> ল.সা.গু</td>
+              <td><MathInline tex="\tan/\cot" /> যোগ → <MathInline tex="\sin 2A, \sin^2-\sin^2" /></td>
+              <td><MathInline tex="\frac{\sin}{\cos}" /> ভেঙে ল.সা.গু ও বর্গ-অনুসিদ্ধান্ত</td>
+              <td><MathInline tex="\sin^2 A-\sin^2 B" /> বনাম <MathInline tex="\cos^2 B-\sin^2 A" /></td>
             </tr>
             <tr>
-              <td><MathInline tex="\cot\alpha+\cot\beta = a" />, <MathInline tex="\cos(\alpha+\beta)=1" /></td>
-              <td className="font-semibold">প্যাটার্ন ৬</td>
-              <td><MathInline tex="\tan\alpha\tan\beta = \frac{b}{a}" /> বা <MathInline tex="\alpha = -\beta" /></td>
-              <td><MathInline tex="\cos(\alpha+\beta)=1" />-কে চিনতে না পারা</td>
+              <td className="font-semibold">৬. ম্যাজিক <MathInline tex="\tan" /></td>
+              <td>শুধু <MathInline tex="\tan" />, <MathInline tex="C=A+B" /> বা <MathInline tex="A+B=45^\circ" /></td>
+              <td>বড় কোণ <MathInline tex="=A+B \to \tan \to" /> আর-গুণন</td>
+              <td>LHS থেকে শুরু নয়; <MathInline tex="90^\circ" /> জোড়া <MathInline tex="=1" /></td>
             </tr>
             <tr>
-              <td><MathInline tex="\frac{k-1}{k+1}" /> বা <MathInline tex="a\cos(x+\alpha)" /></td>
-              <td className="font-semibold">প্যাটার্ন ৭</td>
-              <td>বিস্তার করে আলাদা / বিয়োজন-যোজন</td>
-              <td>রিভার্স-<MathInline tex="\tan" /> না দেখে অযথা বিস্তার</td>
+              <td className="font-semibold">৭. ৪৫° হ্যাক</td>
+              <td><MathInline tex="\frac{\cos\theta\pm\sin\theta}{\cos\theta\mp\sin\theta}" /> বা <MathInline tex="90^\circ" />-জোড়া</td>
+              <td><MathInline tex="\cos\theta" /> দিয়ে ভাগ → <MathInline tex="\tan(45^\circ \pm \theta)" /></td>
+              <td>হরে <MathInline tex="\sin\theta-\cos\theta" /> হলে <MathInline tex="(-)" /> কমন</td>
+            </tr>
+            <tr>
+              <td className="font-semibold">৮. <MathInline tex="\tan/\cot" /> জোড়া</td>
+              <td>শর্তে <MathInline tex="\tan/\cot" /> → উত্তরে <MathInline tex="\tan(\alpha\pm\beta)" /></td>
+              <td><MathInline tex="\cot=\frac{1}{\tan}" /> দিয়ে <MathInline tex="\tan\alpha\tan\beta" /> বের করে সূত্র</td>
+              <td>ল.সা.গু-র পর <MathInline tex="\sin^2+\cos^2=1" /> কমন</td>
+            </tr>
+            <tr>
+              <td className="font-semibold">৯. সহগ দর্পণ জুটি</td>
+              <td>৯ক: শর্তে যৌগিক; ৯খ: উত্তরে যৌগিক</td>
+              <td>৯ক: বিস্তার ও ভাগ · ৯খ: আর-গুণন ও <MathInline tex="a,b" /> কমন</td>
+              <td>দিক (বিস্তার বনাম আর-গুণন) গুলিয়ে ফেলা</td>
+            </tr>
+            <tr>
+              <td className="font-semibold">১০. বিয়োজন-যোজন</td>
+              <td>উত্তরে <MathInline tex="\frac{k-1}{k+1}" /> বা <MathInline tex="\frac{x-y}{x+y}" /></td>
+              <td><MathInline tex="\frac{\sin\theta\cos\varphi}{\cos\theta\sin\varphi} = \frac{k}{1}" />-এ বিয়োজন-যোজন</td>
+              <td>লবে বিয়োগ, হরে যোগ ক্রম ঠিক রাখা</td>
+            </tr>
+            <tr>
+              <td className="font-semibold">১১. ৩ বিশেষ রত্ন</td>
+              <td><MathInline tex="\sqrt{a^2+b^2}" /> / ২ সমীকরণে <MathInline tex="\cos A,\sin A" /> / <MathInline tex="-\frac{3}{2}" /></td>
+              <td><MathInline tex="R" />-কমন / <MathInline tex="(i)^2+(ii)^2" /> / <MathInline tex="(\sum\cos)^2+(\sum\sin)^2=0" /></td>
+              <td><MathInline tex="\sin B-\sin^3 B=\sin B\cos^2 B" /> না বসানো</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      {/* SECTION 9: QUIZ */}
-      <Heading id="quiz">৯. নিজেকে যাচাই করুন (২৫টি MCQ)</Heading>
-      <QuizSection questions={LECTURE_02_QUIZ} title="যৌগিক কোণ ও ৭-প্যাটার্ন কুইজ" />
+      {/* SECTION 7: QUIZ */}
+      <Heading id="quiz">৭. নিজেকে যাচাই করুন (২৫টি MCQ)</Heading>
+      <QuizSection questions={LECTURE_02_QUIZ} title="যৌগিক কোণ ও ১১-প্যাটার্ন লিটমাস কুইজ" />
     </article>
   );
 }

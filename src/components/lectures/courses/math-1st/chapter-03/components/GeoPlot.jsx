@@ -276,11 +276,11 @@ const GeoPlot = memo(function GeoPlot({ spec }) {
             />
           ))}
 
-          {/* Curved Leader Arrows + 100% Opaque Crisp Equation & Coordinate Tags */}
+          {/* Pass 1: Curved Leader Arrows + Anchor Dots (always behind text pills) */}
           {callouts.map((c, i) => {
             const isEq = c.kind === 'line' || c.kind === 'circle' || c.kind === 'curve';
             return (
-              <g key={`co-${i}`}>
+              <g key={`co-arr-${i}`}>
                 {c.arrowPath && (
                   <path
                     d={c.arrowPath}
@@ -294,6 +294,15 @@ const GeoPlot = memo(function GeoPlot({ spec }) {
                 {c.anchorDot && (
                   <circle cx={c.anchorDot.x} cy={c.anchorDot.y} r="2.7" fill={c.color} />
                 )}
+              </g>
+            );
+          })}
+
+          {/* Pass 2: 100% Opaque Crisp Equation & Coordinate Tags (always on top) */}
+          {callouts.map((c, i) => {
+            const isEq = c.kind === 'line' || c.kind === 'circle' || c.kind === 'curve';
+            return (
+              <g key={`co-pill-${i}`}>
                 <rect
                   x={c.cx - c.w / 2}
                   y={c.cy - c.h / 2}
